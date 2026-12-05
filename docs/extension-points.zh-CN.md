@@ -117,14 +117,19 @@ Tab 头部菜单项是注册为 `ITabItemHeaderContextMenuItemView` 的 WPF 菜�
 
 ```csharp
 [RegisterAs(typeof(ITabItemHeaderContextMenuItemView))]
-internal partial class ReportsTabHeaderMenuItem :
-    ITabItemHeaderContextMenuItemView
+internal partial class ReportsTabHeaderMenuItem
 {
-    public int Order => 20;
+    public ReportsTabHeaderMenuItem(ITabItemInstance tabItemInstance)
+        : base(tabItemInstance)
+    {
+        InitializeComponent();
+    }
+
+    public override int Order => TabItemHeaderContextMenuItemOrder.Close + 5;
 }
 ```
 
-`TabItemHeaderContextMenuItemsResolver` 会解析所有已注册 View，并按 `Order` 排序。由于 WPF ContextMenu 是 late-bound，如果菜单项需要当前 Tab 实例，优先使用 command parameter 和已有的 `ContextMenuItemBase` 模式。
+这类菜单项的 XAML 根元素是 `TabItemHeaderContextMenuItemBase`（`ZYC.Framework.Core.MenuItems`）。每次打开 Tab 头部右键菜单时，`TabItemHeaderContextMenuItemsResolver` 都会解析所有已注册 View，把当前 `ITabItemInstance` 传入构造函数，并按 `Order` 排序。基类通过 `TabItemInstance` 暴露该 Tab，并把它作为默认的 `CommandParameter`，因此命令类菜单项在 XAML 中只需设置 `Header` 和 `Command`。使用 `TabItemHeaderContextMenuItemOrder` 指定菜单项相对内置项的位置。
 
 ## 状态栏
 
@@ -151,7 +156,7 @@ lifetimeScope.Resolve<ITaskbarMenuManager>()
     .RegisterMenuItem(lifetimeScope.Resolve<ReportsTaskbarMenuItem>());
 ```
 
-任务栏菜单按 `Info.Anchor` 分组，按 `Info.Priority` 排序，并递归排序子项。这个表面适合托盘/窗口级命令，不适合本应放进主菜单的功能导航。
+任务栏菜单按 `Info.Anchor` 分组，按 `Info.Priority` 排序，并递归排序子项。这个表面适合托盘/窗口级命令，不适合本应放进主菜单的功能导航。使用 `TaskbarMenuPriority` 指定菜单项相对内置项的位置。
 
 ## 配置与状态
 

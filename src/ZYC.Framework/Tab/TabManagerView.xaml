@@ -12,7 +12,6 @@
              xmlns:commands="clr-namespace:ZYC.Framework.Core.Commands;assembly=ZYC.Framework.Core"
              xmlns:markupEx="clr-namespace:ZYC.Framework.Core.MarkupEx;assembly=ZYC.Framework.Core"
              xmlns:wpf="clr-namespace:Emoji.Wpf;assembly=Emoji.Wpf"
-             xmlns:tab="clr-namespace:ZYC.Framework.Tab"
              xmlns:shaders="clr-namespace:ZYC.Framework.Core.Shaders;assembly=ZYC.Framework.Core"
              xmlns:localizations="clr-namespace:ZYC.Framework.Core.Localizations;assembly=ZYC.Framework.Core"
              mc:Ignorable="d"
@@ -140,13 +139,10 @@
                                     <Grid Background="Transparent"
                                           MouseDown="OnTabHeaderMouseDown"
                                           Loaded="OnTabItemHeaderLoaded"
+                                          ContextMenuOpening="OnTabHeaderContextMenuOpening"
                                           AllowDrop="True">
                                         <Grid.ContextMenu>
-                                            <ContextMenu>
-                                                <ContextMenu.ItemsSource>
-                                                    <tab:TabItemHeaderContextMenuItemsResolver />
-                                                </ContextMenu.ItemsSource>
-                                            </ContextMenu>
+                                            <ContextMenu />
                                         </Grid.ContextMenu>
 
                                         <DockPanel VerticalAlignment="Center"

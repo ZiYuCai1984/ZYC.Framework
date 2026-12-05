@@ -15,7 +15,7 @@ internal class HideWindowTaskbarMenuItem : ITaskbarMenuItem
         Info = new MenuItemInfo
         {
             Title = "Hide Window",
-            Priority = 40
+            Priority = TaskbarMenuPriority.HideWindow
         };
     }
 

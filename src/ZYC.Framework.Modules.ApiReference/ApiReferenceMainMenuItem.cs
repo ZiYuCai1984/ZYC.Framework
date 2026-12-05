@@ -16,7 +16,8 @@ internal class ApiReferenceMainMenuItem : MainMenuItem
         {
             Title = ApiReferenceModuleConstants.Title,
             Icon = ApiReferenceModuleConstants.Icon,
-            Anchor = AboutMainMenuAnchors.About
+            Anchor = AboutMainMenuAnchors.About,
+            Priority = AboutMainMenuPriority.ApiReference
         };
 
         Command = lifetimeScope.CreateNavigateCommand(ApiReferenceModuleConstants.Uri);

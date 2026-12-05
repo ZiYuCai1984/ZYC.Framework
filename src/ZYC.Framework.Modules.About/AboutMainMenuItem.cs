@@ -17,7 +17,7 @@ internal class AboutMainMenuItem : MainMenuItem
             Icon = AboutModuleConstants.Icon,
             Anchor = AboutMainMenuAnchors.About,
             Localization = false,
-            Priority = 10
+            Priority = AboutMainMenuPriority.About
         };
 
         Command = lifetimeScope.CreateNavigateCommand(AboutModuleConstants.Uri);

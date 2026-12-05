@@ -4,12 +4,13 @@ using ZYC.Framework.Abstractions.Tab;
 namespace ZYC.Framework.Tab.BuildIn;
 
 [RegisterAs(typeof(ITabItemHeaderContextMenuItemView))]
-internal partial class LockTabItemHeaderContextMenuItem : ITabItemHeaderContextMenuItemView
+internal partial class LockTabItemHeaderContextMenuItem
 {
-    protected override void InternalOnMenuItemBaseLoaded()
+    public LockTabItemHeaderContextMenuItem(ITabItemInstance tabItemInstance)
+        : base(tabItemInstance)
     {
         InitializeComponent();
     }
 
-    public int Order => 40;
+    public override int Order => TabItemHeaderContextMenuItemOrder.Lock;
 }

@@ -117,14 +117,19 @@ Tab header menu items are WPF menu item views registered as `ITabItemHeaderConte
 
 ```csharp
 [RegisterAs(typeof(ITabItemHeaderContextMenuItemView))]
-internal partial class ReportsTabHeaderMenuItem :
-    ITabItemHeaderContextMenuItemView
+internal partial class ReportsTabHeaderMenuItem
 {
-    public int Order => 20;
+    public ReportsTabHeaderMenuItem(ITabItemInstance tabItemInstance)
+        : base(tabItemInstance)
+    {
+        InitializeComponent();
+    }
+
+    public override int Order => TabItemHeaderContextMenuItemOrder.Close + 5;
 }
 ```
 
-`TabItemHeaderContextMenuItemsResolver` resolves all registered views and orders them by `Order`. Because WPF context menus are late-bound, prefer command parameters and the existing `ContextMenuItemBase` pattern when the item needs the current tab instance.
+The XAML root of such an item is `TabItemHeaderContextMenuItemBase` (`ZYC.Framework.Core.MenuItems`). `TabItemHeaderContextMenuItemsResolver` resolves all registered views every time a tab header context menu opens, passes the current `ITabItemInstance` to their constructors, and orders them by `Order`. The base class exposes the tab as `TabItemInstance` and uses it as the default `CommandParameter`, so a command item only needs `Header` and `Command` in XAML. Use `TabItemHeaderContextMenuItemOrder` to place an item relative to the built-in ones.
 
 ## Status Bar
 
@@ -151,7 +156,7 @@ lifetimeScope.Resolve<ITaskbarMenuManager>()
     .RegisterMenuItem(lifetimeScope.Resolve<ReportsTaskbarMenuItem>());
 ```
 
-The taskbar menu groups by `Info.Anchor`, orders by `Info.Priority`, and recursively sorts sub-items. Use this surface for tray/window-level commands, not for feature navigation that belongs in the main menu.
+The taskbar menu groups by `Info.Anchor`, orders by `Info.Priority`, and recursively sorts sub-items. Use this surface for tray/window-level commands, not for feature navigation that belongs in the main menu. Use `TaskbarMenuPriority` to place an item relative to the built-in ones.
 
 ## Config and State
 
@@ -346,14 +351,19 @@ public override Task LoadAsync(ILifetimeScope lifetimeScope)
 
 ```csharp
 [RegisterAs(typeof(ITabItemHeaderContextMenuItemView))]
-internal partial class ReportsTabHeaderMenuItem :
-    ITabItemHeaderContextMenuItemView
+internal partial class ReportsTabHeaderMenuItem
 {
-    public int Order => 20;
+    public ReportsTabHeaderMenuItem(ITabItemInstance tabItemInstance)
+        : base(tabItemInstance)
+    {
+        InitializeComponent();
+    }
+
+    public override int Order => TabItemHeaderContextMenuItemOrder.Close + 5;
 }
 ```
 
-`TabItemHeaderContextMenuItemsResolver` は登録済み View をすべて解決し、`Order` で並べます。WPF のコンテキストメニューは late-bound なので、現在のタブ インスタンスが必要な項目では command parameter と既存の `ContextMenuItemBase` パターンを優先します。
+このような項目の XAML ルートは `TabItemHeaderContextMenuItemBase`（`ZYC.Framework.Core.MenuItems`）です。`TabItemHeaderContextMenuItemsResolver` はタブ ヘッダーのコンテキストメニューが開くたびに登録済み View をすべて解決し、現在の `ITabItemInstance` をコンストラクターに渡して `Order` で並べます。基底クラスはそのタブを `TabItemInstance` として公開し、既定の `CommandParameter` にも使うため、コマンド項目は XAML で `Header` と `Command` を指定するだけで済みます。組み込み項目との相対位置は `TabItemHeaderContextMenuItemOrder` で指定します。
 
 ## ステータスバー
 
@@ -380,7 +390,7 @@ lifetimeScope.Resolve<ITaskbarMenuManager>()
     .RegisterMenuItem(lifetimeScope.Resolve<ReportsTaskbarMenuItem>());
 ```
 
-タスクバー メニューは `Info.Anchor` でグループ化し、`Info.Priority` で並べ、子項目も再帰的にソートします。この面は tray/window レベルのコマンドに使い、機能ナビゲーションはメインメニューへ置きます。
+タスクバー メニューは `Info.Anchor` でグループ化し、`Info.Priority` で並べ、子項目も再帰的にソートします。この面は tray/window レベルのコマンドに使い、機能ナビゲーションはメインメニューへ置きます。組み込み項目との相対位置は `TaskbarMenuPriority` で指定します。
 
 ## 設定と状態
 
@@ -575,14 +585,19 @@ Tab 头部菜单项是注册为 `ITabItemHeaderContextMenuItemView` 的 WPF 菜�
 
 ```csharp
 [RegisterAs(typeof(ITabItemHeaderContextMenuItemView))]
-internal partial class ReportsTabHeaderMenuItem :
-    ITabItemHeaderContextMenuItemView
+internal partial class ReportsTabHeaderMenuItem
 {
-    public int Order => 20;
+    public ReportsTabHeaderMenuItem(ITabItemInstance tabItemInstance)
+        : base(tabItemInstance)
+    {
+        InitializeComponent();
+    }
+
+    public override int Order => TabItemHeaderContextMenuItemOrder.Close + 5;
 }
 ```
 
-`TabItemHeaderContextMenuItemsResolver` 会解析所有已注册 View，并按 `Order` 排序。由于 WPF ContextMenu 是 late-bound，如果菜单项需要当前 Tab 实例，优先使用 command parameter 和已有的 `ContextMenuItemBase` 模式。
+这类菜单项的 XAML 根元素是 `TabItemHeaderContextMenuItemBase`（`ZYC.Framework.Core.MenuItems`）。每次打开 Tab 头部右键菜单时，`TabItemHeaderContextMenuItemsResolver` 都会解析所有已注册 View，把当前 `ITabItemInstance` 传入构造函数，并按 `Order` 排序。基类通过 `TabItemInstance` 暴露该 Tab，并把它作为默认的 `CommandParameter`，因此命令类菜单项在 XAML 中只需设置 `Header` 和 `Command`。使用 `TabItemHeaderContextMenuItemOrder` 指定菜单项相对内置项的位置。
 
 ## 状态栏
 
@@ -609,7 +624,7 @@ lifetimeScope.Resolve<ITaskbarMenuManager>()
     .RegisterMenuItem(lifetimeScope.Resolve<ReportsTaskbarMenuItem>());
 ```
 
-任务栏菜单按 `Info.Anchor` 分组，按 `Info.Priority` 排序，并递归排序子项。这个表面适合托盘/窗口级命令，不适合本应放进主菜单的功能导航。
+任务栏菜单按 `Info.Anchor` 分组，按 `Info.Priority` 排序，并递归排序子项。这个表面适合托盘/窗口级命令，不适合本应放进主菜单的功能导航。使用 `TaskbarMenuPriority` 指定菜单项相对内置项的位置。
 
 ## 配置与状态
 
@@ -804,14 +819,19 @@ Tab 標頭選單項目是註冊為 `ITabItemHeaderContextMenuItemView` 的 WPF �
 
 ```csharp
 [RegisterAs(typeof(ITabItemHeaderContextMenuItemView))]
-internal partial class ReportsTabHeaderMenuItem :
-    ITabItemHeaderContextMenuItemView
+internal partial class ReportsTabHeaderMenuItem
 {
-    public int Order => 20;
+    public ReportsTabHeaderMenuItem(ITabItemInstance tabItemInstance)
+        : base(tabItemInstance)
+    {
+        InitializeComponent();
+    }
+
+    public override int Order => TabItemHeaderContextMenuItemOrder.Close + 5;
 }
 ```
 
-`TabItemHeaderContextMenuItemsResolver` 會解析所有已註冊 View，並依 `Order` 排序。由於 WPF ContextMenu 是 late-bound，如果選單項目需要目前 Tab 實例，優先使用 command parameter 和既有的 `ContextMenuItemBase` 模式。
+這類選單項目的 XAML 根元素是 `TabItemHeaderContextMenuItemBase`（`ZYC.Framework.Core.MenuItems`）。每次開啟 Tab 標頭右鍵選單時，`TabItemHeaderContextMenuItemsResolver` 都會解析所有已註冊 View，將目前 `ITabItemInstance` 傳入建構函式，並依 `Order` 排序。基底類別透過 `TabItemInstance` 公開該 Tab，並將它作為預設的 `CommandParameter`，因此命令類選單項目在 XAML 中只需設定 `Header` 和 `Command`。使用 `TabItemHeaderContextMenuItemOrder` 指定選單項目相對內建項目的位置。
 
 ## 狀態列
 
@@ -838,7 +858,7 @@ lifetimeScope.Resolve<ITaskbarMenuManager>()
     .RegisterMenuItem(lifetimeScope.Resolve<ReportsTaskbarMenuItem>());
 ```
 
-工作列選單依 `Info.Anchor` 分組，依 `Info.Priority` 排序，並遞迴排序子項。這個表面適合托盤/視窗級命令，不適合本應放進主選單的功能導覽。
+工作列選單依 `Info.Anchor` 分組，依 `Info.Priority` 排序，並遞迴排序子項。這個表面適合托盤/視窗級命令，不適合本應放進主選單的功能導覽。使用 `TaskbarMenuPriority` 指定選單項目相對內建項目的位置。
 
 ## 設定與狀態
 
@@ -1033,14 +1053,19 @@ public override Task LoadAsync(ILifetimeScope lifetimeScope)
 
 ```csharp
 [RegisterAs(typeof(ITabItemHeaderContextMenuItemView))]
-internal partial class ReportsTabHeaderMenuItem :
-    ITabItemHeaderContextMenuItemView
+internal partial class ReportsTabHeaderMenuItem
 {
-    public int Order => 20;
+    public ReportsTabHeaderMenuItem(ITabItemInstance tabItemInstance)
+        : base(tabItemInstance)
+    {
+        InitializeComponent();
+    }
+
+    public override int Order => TabItemHeaderContextMenuItemOrder.Close + 5;
 }
 ```
 
-`TabItemHeaderContextMenuItemsResolver`는 등록된 모든 뷰를 resolve하고 `Order`로 정렬합니다. WPF ContextMenu는 late-bound이므로 현재 탭 인스턴스가 필요한 항목에서는 command parameter와 기존 `ContextMenuItemBase` 패턴을 우선 사용하세요.
+이러한 항목의 XAML 루트는 `TabItemHeaderContextMenuItemBase`(`ZYC.Framework.Core.MenuItems`)입니다. `TabItemHeaderContextMenuItemsResolver`는 탭 헤더 컨텍스트 메뉴가 열릴 때마다 등록된 모든 뷰를 resolve하고, 현재 `ITabItemInstance`를 생성자에 전달한 뒤 `Order`로 정렬합니다. 기본 클래스는 해당 탭을 `TabItemInstance`로 노출하고 기본 `CommandParameter`로도 사용하므로, 명령 항목은 XAML에서 `Header`와 `Command`만 지정하면 됩니다. 기본 제공 항목을 기준으로 위치를 정하려면 `TabItemHeaderContextMenuItemOrder`를 사용하세요.
 
 ## 상태 표시줄
 
@@ -1067,7 +1092,7 @@ lifetimeScope.Resolve<ITaskbarMenuManager>()
     .RegisterMenuItem(lifetimeScope.Resolve<ReportsTaskbarMenuItem>());
 ```
 
-작업 표시줄 메뉴는 `Info.Anchor`로 그룹화하고 `Info.Priority`로 정렬하며 하위 항목도 재귀적으로 정렬합니다. 이 표면은 tray/window 수준 명령에 사용하고, 기능 내비게이션은 메인 메뉴에 둡니다.
+작업 표시줄 메뉴는 `Info.Anchor`로 그룹화하고 `Info.Priority`로 정렬하며 하위 항목도 재귀적으로 정렬합니다. 이 표면은 tray/window 수준 명령에 사용하고, 기능 내비게이션은 메인 메뉴에 둡니다. 기본 제공 항목을 기준으로 위치를 정하려면 `TaskbarMenuPriority`를 사용하세요.
 
 ## 구성과 상태
 

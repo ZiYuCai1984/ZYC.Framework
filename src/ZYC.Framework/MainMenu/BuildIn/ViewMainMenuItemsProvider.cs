@@ -29,27 +29,27 @@ internal class ViewMainMenuItemsProvider : MainMenuItemsProvider, IViewMainMenuI
         RegisterSubItem(
             new MainMenuItem(
                 "Left-Right Layout",
-                "BorderVertical", leftRightLayoutCommand, priority: 10));
+                "BorderVertical", leftRightLayoutCommand, priority: ViewMainMenuPriority.LeftRightLayout));
         RegisterSubItem(new MainMenuItem(
             "Top-Bottom Layout",
-            "BorderHorizontal", topBottomLayoutCommand, priority: 20));
+            "BorderHorizontal", topBottomLayoutCommand, priority: ViewMainMenuPriority.TopBottomLayout));
         RegisterSubItem(new MainMenuItem(
             "Matrix Layout",
-            "BorderInside", matrixLayoutCommand, priority: 30));
+            "BorderInside", matrixLayoutCommand, priority: ViewMainMenuPriority.MatrixLayout));
 
         RegisterSubItem(new MainMenuItem(
             "Save To Custom Layout",
-            null, saveCustomLayoutCommand, priority: 40));
+            null, saveCustomLayoutCommand, priority: ViewMainMenuPriority.SaveCustomLayout));
 
         RegisterSubItem(new MainMenuItem(
             "Manage Custom Layouts",
-            null, manageCustomLayoutsCommand, priority: 50));
+            null, manageCustomLayoutsCommand, priority: ViewMainMenuPriority.ManageCustomLayouts));
 
         RegisterSubItem(applyCustomLayoutMainMenuItemsProvider);
 
         RegisterSubItem(new MainMenuItem(
             "Reset Layout",
-            "BorderNoneVariant", resetLayoutCommand, priority: 70));
+            "BorderNoneVariant", resetLayoutCommand, priority: ViewMainMenuPriority.ResetLayout));
     }
 
     public override MenuItemInfo Info { get; }

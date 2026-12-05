@@ -1,18 +1,18 @@
-﻿using System.Windows.Markup;
-using Autofac;
+﻿using Autofac;
 using ZYC.Framework.Abstractions.Tab;
-using ZYC.Framework.Core.Resources;
 
 namespace ZYC.Framework.Tab;
 
-internal class TabItemHeaderContextMenuItemsResolver : MarkupExtension
+internal static class TabItemHeaderContextMenuItemsResolver
 {
-    public override object ProvideValue(IServiceProvider serviceProvider)
+    public static ITabItemHeaderContextMenuItemView[] Resolve(
+        ILifetimeScope lifetimeScope,
+        ITabItemInstance tabItemInstance)
     {
-        var lifetimeScope = LifetimeScopeResource.GetRootLifetimeScopeFromMainWindowDataContext();
+        //!WARNING Autofac passes the parameter to every element of the collection.
+        var items = lifetimeScope.Resolve<ITabItemHeaderContextMenuItemView[]>(
+            TypedParameter.From(tabItemInstance));
 
-        var items = lifetimeScope.Resolve<ITabItemHeaderContextMenuItemView[]>();
-
-        return items.OrderBy(t => t.Order);
+        return items.OrderBy(t => t.Order).ToArray();
     }
 }

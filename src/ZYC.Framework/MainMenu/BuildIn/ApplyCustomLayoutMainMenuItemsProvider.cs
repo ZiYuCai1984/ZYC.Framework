@@ -26,7 +26,7 @@ internal class ApplyCustomLayoutMainMenuItemsProvider : MainMenuItemsProvider, I
         Info = new MenuItemInfo
         {
             Title = "Apply Layout",
-            Priority = 60
+            Priority = ViewMainMenuPriority.ApplyCustomLayout
         };
 
         RefreshSubItems();
