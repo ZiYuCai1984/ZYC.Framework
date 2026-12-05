@@ -103,7 +103,7 @@ internal class StarQuickBarProvider : IStarQuickBarItemsProvider
     }
 
 
-    public bool CheckIsStared(Uri uri)
+    public bool CheckIsStarred(Uri uri)
     {
         foreach (var item in QuickMenuTitleItems)
         {

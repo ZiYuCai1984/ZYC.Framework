@@ -51,7 +51,7 @@ internal class CreateWorkspaceCommand : CommandBase<int>
     }
 
 
-    private void CreateBlancedWorkspace(int num)
+    private void CreateBalancedWorkspace(int num)
     {
         static bool ShouldSplitHorizontalByIndex(int splitIndex)
         {
@@ -154,7 +154,7 @@ internal class CreateWorkspaceCommand : CommandBase<int>
         switch (CreateWorkspaceOptions)
         {
             case CreateWorkspaceOptions.Balanced:
-                CreateBlancedWorkspace(num);
+                CreateBalancedWorkspace(num);
                 break;
             case CreateWorkspaceOptions.Recursive:
                 CreateRecursiveWorkspace(num);

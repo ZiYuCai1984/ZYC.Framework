@@ -118,7 +118,7 @@ internal class StarCommand : CommandBase, IDisposable
             return false;
         }
 
-        return StarQuickBarItemsProvider.CheckIsStared(tabItemInstance.Uri);
+        return StarQuickBarItemsProvider.CheckIsStarred(tabItemInstance.Uri);
     }
 
     public override bool CanExecute(object? parameter)

@@ -127,7 +127,7 @@ public static class ModuleTools
         }
 
 
-        //TODO Refactoring is required(register nuget moodule from nuget cache)
+        //TODO Refactoring is required(register nuget module from nuget cache)
         var assetsJsonPath = Path.Combine(settingsDirectory, ProductInfoExtended.NuGetModuleAssetsJsonFile);
         if (File.Exists(assetsJsonPath))
         {

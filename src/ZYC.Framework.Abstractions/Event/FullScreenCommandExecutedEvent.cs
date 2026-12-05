@@ -3,7 +3,7 @@
 /// <summary>
 ///     Event raised when a command to toggle or enter full-screen mode has been executed.
 /// </summary>
-public sealed class FullScreennCommandExecutedEvent
+public sealed class FullScreenCommandExecutedEvent
 {
 
 }

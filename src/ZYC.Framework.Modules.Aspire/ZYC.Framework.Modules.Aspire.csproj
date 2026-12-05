@@ -4,7 +4,7 @@
   <Sdk Name="Aspire.AppHost.Sdk" Version="$(V_Aspire)" />
 
   <PropertyGroup>
-    <NoWarn>$(NoWarn);MSB4011</NoWarn>
+    <NoWarn>$(NoWarn);MSB4011;ASPIRE010</NoWarn>
   </PropertyGroup>
 
   <PropertyGroup>

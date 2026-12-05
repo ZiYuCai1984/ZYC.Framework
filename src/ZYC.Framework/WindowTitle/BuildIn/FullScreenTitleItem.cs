@@ -24,7 +24,7 @@ internal class FullScreenTitleItem : WindowTitleItem, INotifyPropertyChanged, ID
         FullScreenCommand = fullScreenCommand;
         DesktopWindowState = desktopWindowState;
 
-        eventAggregator.Subscribe<FullScreennCommandExecutedEvent>(OnFullScreenCommandExecuted)
+        eventAggregator.Subscribe<FullScreenCommandExecutedEvent>(OnFullScreenCommandExecuted)
             .DisposeWith(CompositeDisposable);
     }
 
@@ -56,7 +56,7 @@ internal class FullScreenTitleItem : WindowTitleItem, INotifyPropertyChanged, ID
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
-    private void OnFullScreenCommandExecuted(FullScreennCommandExecutedEvent e)
+    private void OnFullScreenCommandExecuted(FullScreenCommandExecutedEvent e)
     {
         OnPropertyChanged(nameof(Icon));
     }
