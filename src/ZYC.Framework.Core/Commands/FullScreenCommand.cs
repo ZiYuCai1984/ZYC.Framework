@@ -30,6 +30,6 @@ public class FullScreenCommand : CommandBase
             MainWindow.SetWindowState(WindowState.Maximized);
         }
 
-        EventAggregator.Publish(new FullScreennCommandExecutedEvent());
+        EventAggregator.Publish(new FullScreenCommandExecutedEvent());
     }
 }

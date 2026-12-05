@@ -1,4 +1,5 @@
 ﻿using System.IO;
+using System.Reactive.Disposables;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -7,6 +8,37 @@ namespace ZYC.Framework.Core;
 
 public static class FrameworkElementTools
 {
+    /// <summary>
+    ///     Runs <paramref name="action" /> once, the first time <paramref name="element" /> is loaded.
+    ///     Runs it immediately when the element is already loaded.
+    /// </summary>
+    /// <returns>
+    ///     A subscription that cancels the pending call when disposed. It does nothing once the call has run.
+    /// </returns>
+    /// <remarks>
+    ///     The handler removes itself after the first <see cref="FrameworkElement.Loaded" /> event and is referenced
+    ///     only by <paramref name="element" />, so it never keeps the element alive. Dispose the result only when the
+    ///     element may be discarded before it is ever loaded and <paramref name="action" /> must not run after that
+    ///     (for example, in the element's own <c>Dispose</c>). Otherwise the result can be ignored.
+    /// </remarks>
+    public static IDisposable OnFirstLoaded(this FrameworkElement element, Action action)
+    {
+        if (element.IsLoaded)
+        {
+            action();
+            return Disposable.Empty;
+        }
+
+        void OnLoaded(object sender, RoutedEventArgs e)
+        {
+            element.Loaded -= OnLoaded;
+            action();
+        }
+
+        element.Loaded += OnLoaded;
+        return Disposable.Create(() => element.Loaded -= OnLoaded);
+    }
+
     public static void SaveToBmp(FrameworkElement visual, string fileName)
     {
         var encoder = new BmpBitmapEncoder();

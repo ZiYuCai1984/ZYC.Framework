@@ -51,7 +51,7 @@ internal class CreateWorkspaceCommand : CommandBase<int>
     }
 
 
-    private void CreateBlancedWorkspace(int num)
+    private void CreateBalancedWorkspace(int num)
     {
         static bool ShouldSplitHorizontalByIndex(int splitIndex)
         {
@@ -62,64 +62,54 @@ internal class CreateWorkspaceCommand : CommandBase<int>
             return k % 2 == 0;
         }
 
-        _ = Task.Run(async () =>
+        RunCreateSteps(num, async i =>
         {
-            using var handler = AppBusyWindow.Enqueue();
-            handler.ShowProgress = true;
-            handler.IsProgressIndeterminate = false;
-
-            for (var i = 0; i < num; ++i)
+            var node = RootWorkspaceNode.FindShallowestLeaf()!;
+            if (ShouldSplitHorizontalByIndex(i))
             {
-                handler.ProgressValue = (i + 1.0) / num;
-                handler.Title = $"Creating {i + 1.0}/{num}";
-
-                await AppContext.InvokeOnUIThreadAsync(async () =>
-                {
-                    var node = RootWorkspaceNode.FindShallowestLeaf()!;
-                    if (ShouldSplitHorizontalByIndex(i))
-                    {
-                        await ParallelWorkspaceManager.SplitHorizontalAsync(node);
-                    }
-                    else
-                    {
-                        await ParallelWorkspaceManager.SplitVerticalAsync(node);
-                    }
-                });
+                await ParallelWorkspaceManager.SplitHorizontalAsync(node);
+            }
+            else
+            {
+                await ParallelWorkspaceManager.SplitVerticalAsync(node);
             }
         });
     }
 
     private void CreateRecursiveWorkspace(int num)
     {
-        _ = Task.Run(async () =>
+        RunCreateSteps(num, async i =>
         {
-            using var handler = AppBusyWindow.Enqueue();
-            handler.ShowProgress = true;
-            handler.IsProgressIndeterminate = false;
+            var workspaceNode = ParallelWorkspaceManager.GetFocusedWorkspace();
 
-            for (var i = 0; i < num; ++i)
+            if ((i + 2) % 2 == 0)
             {
-                handler.ProgressValue = (i + 1.0) / num;
-                handler.Title = $"Creating {i + 1.0}/{num}";
-
-                await AppContext.InvokeOnUIThreadAsync(async () =>
-                {
-                    var workspaceNode = ParallelWorkspaceManager.GetFocusedWorkspace();
-
-                    if ((i + 2) % 2 == 0)
-                    {
-                        await ParallelWorkspaceManager.SplitHorizontalAsync(workspaceNode);
-                    }
-                    else
-                    {
-                        await ParallelWorkspaceManager.SplitVerticalAsync(workspaceNode);
-                    }
-                });
+                await ParallelWorkspaceManager.SplitHorizontalAsync(workspaceNode);
+            }
+            else
+            {
+                await ParallelWorkspaceManager.SplitVerticalAsync(workspaceNode);
             }
         });
     }
 
     private void CreateHorizontalVerticalWorkspace(int num, bool isHorizontal)
+    {
+        RunCreateSteps(num, async _ =>
+        {
+            var node = RootWorkspaceNode.FindShallowestLeaf()!;
+            if (isHorizontal)
+            {
+                await ParallelWorkspaceManager.SplitHorizontalAsync(node);
+            }
+            else
+            {
+                await ParallelWorkspaceManager.SplitVerticalAsync(node);
+            }
+        });
+    }
+
+    private void RunCreateSteps(int num, Func<int, Task> createStepAsync)
     {
         _ = Task.Run(async () =>
         {
@@ -132,18 +122,8 @@ internal class CreateWorkspaceCommand : CommandBase<int>
                 handler.ProgressValue = (i + 1.0) / num;
                 handler.Title = $"Creating {i + 1.0}/{num}";
 
-                await AppContext.InvokeOnUIThreadAsync(async () =>
-                {
-                    var node = RootWorkspaceNode.FindShallowestLeaf()!;
-                    if (isHorizontal)
-                    {
-                        await ParallelWorkspaceManager.SplitHorizontalAsync(node);
-                    }
-                    else
-                    {
-                        await ParallelWorkspaceManager.SplitVerticalAsync(node);
-                    }
-                });
+                var step = i;
+                await AppContext.InvokeOnUIThreadAsync(() => createStepAsync(step));
             }
         });
     }
@@ -154,7 +134,7 @@ internal class CreateWorkspaceCommand : CommandBase<int>
         switch (CreateWorkspaceOptions)
         {
             case CreateWorkspaceOptions.Balanced:
-                CreateBlancedWorkspace(num);
+                CreateBalancedWorkspace(num);
                 break;
             case CreateWorkspaceOptions.Recursive:
                 CreateRecursiveWorkspace(num);

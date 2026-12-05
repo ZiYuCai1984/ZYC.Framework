@@ -34,4 +34,24 @@ public class SettingGroup
     ///     Gets the settings in this group.
     /// </summary>
     public SettingItem[] SettingItems { get; }
+
+    /// <summary>
+    ///     Determines whether the group name or any setting name contains the filter text, ignoring case.
+    /// </summary>
+    /// <param name="filterText">The text to search for. Null or white space matches every group.</param>
+    /// <returns><see langword="true" /> when the group matches; otherwise, <see langword="false" />.</returns>
+    public bool MatchesFilter(string? filterText)
+    {
+        if (string.IsNullOrWhiteSpace(filterText))
+        {
+            return true;
+        }
+
+        if (Name.Contains(filterText, StringComparison.CurrentCultureIgnoreCase))
+        {
+            return true;
+        }
+
+        return SettingItems.Any(t => t.Name.Contains(filterText, StringComparison.CurrentCultureIgnoreCase));
+    }
 }

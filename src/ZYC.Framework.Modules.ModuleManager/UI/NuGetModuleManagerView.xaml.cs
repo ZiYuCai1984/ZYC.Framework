@@ -74,45 +74,43 @@ internal sealed partial class NuGetModuleManagerView
 
     public async Task RefreshNuGetModulesAsync()
     {
-        var handler = AppBusyWindow.Enqueue();
         var selectedPackageId = SelectedNuGetModule?.PackageId;
         var selectedVersion = SelectedNuGetModule?.Version;
 
-        handler.Title = $"{L.Translate("Fetching NuGet packages from")} {NugetConfig.Source}";
         try
         {
-            var modules = await NuGetModuleManager.GetModulesAsync();
-            NuGetModules.Clear();
-            foreach (var module in modules)
-            {
-                NuGetModules.Add(module);
-            }
+            await AppBusyWindow.RunAsync(
+                $"{L.Translate("Fetching NuGet packages from")} {NugetConfig.Source}",
+                async () =>
+                {
+                    var modules = await NuGetModuleManager.GetModulesAsync();
+                    NuGetModules.Clear();
+                    foreach (var module in modules)
+                    {
+                        NuGetModules.Add(module);
+                    }
 
-            OnPropertyChanged(nameof(ModulesCount));
-            SelectedNuGetModule = NuGetModules.FirstOrDefault(module =>
-                                    string.Equals(
-                                        module.PackageId,
-                                        selectedPackageId,
-                                        StringComparison.OrdinalIgnoreCase)
-                                    && string.Equals(
-                                        module.Version,
-                                        selectedVersion,
-                                        StringComparison.OrdinalIgnoreCase))
-                                ?? NuGetModules.FirstOrDefault(module =>
-                                    string.Equals(
-                                        module.PackageId,
-                                        selectedPackageId,
-                                        StringComparison.OrdinalIgnoreCase))
-                                ?? NuGetModules.FirstOrDefault();
+                    OnPropertyChanged(nameof(ModulesCount));
+                    SelectedNuGetModule = NuGetModules.FirstOrDefault(module =>
+                                            string.Equals(
+                                                module.PackageId,
+                                                selectedPackageId,
+                                                StringComparison.OrdinalIgnoreCase)
+                                            && string.Equals(
+                                                module.Version,
+                                                selectedVersion,
+                                                StringComparison.OrdinalIgnoreCase))
+                                        ?? NuGetModules.FirstOrDefault(module =>
+                                            string.Equals(
+                                                module.PackageId,
+                                                selectedPackageId,
+                                                StringComparison.OrdinalIgnoreCase))
+                                        ?? NuGetModules.FirstOrDefault();
+                });
         }
         catch (Exception e)
         {
-            ToastManager.PromptException(e);
-            Logger.Error(e);
-        }
-        finally
-        {
-            handler.Close();
+            ToastManager.PromptException(e, Logger);
         }
     }
 

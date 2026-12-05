@@ -2,7 +2,6 @@
 using Microsoft.Extensions.Logging;
 using Microsoft.Web.WebView2.Core;
 using ZYC.CoreToolkit.Extensions.Autofac.Attributes;
-using ZYC.Framework.Abstractions;
 using ZYC.Framework.Abstractions.Notification.Toast;
 using ZYC.Framework.Abstractions.Tab;
 using ZYC.Framework.Modules.WebBrowser.Abstractions;
@@ -101,8 +100,7 @@ internal partial class WebBrowserView
         }
         catch (Exception ex)
         {
-            Logger.Error(ex);
-            ToastManager.PromptException(ex);
+            ToastManager.PromptException(ex, Logger);
         }
     }
 
@@ -124,8 +122,7 @@ internal partial class WebBrowserView
         }
         catch (Exception ex)
         {
-            Logger.Error(ex);
-            ToastManager.PromptException(ex);
+            ToastManager.PromptException(ex, Logger);
         }
     }
 }

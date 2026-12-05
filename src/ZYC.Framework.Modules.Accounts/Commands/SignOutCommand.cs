@@ -1,6 +1,5 @@
 ﻿using Microsoft.Extensions.Logging;
 using ZYC.CoreToolkit.Extensions.Autofac.Attributes;
-using ZYC.Framework.Abstractions;
 using ZYC.Framework.Abstractions.Notification.Toast;
 using ZYC.Framework.Core.Commands;
 using ZYC.Framework.Modules.Accounts.Abstractions;
@@ -34,8 +33,7 @@ internal class SignOutCommand : AsyncCommandBase<string>
         }
         catch (Exception ex)
         {
-            ToastManager.PromptException(ex);
-            Logger.Error(ex);
+            ToastManager.PromptException(ex, Logger);
         }
     }
 }

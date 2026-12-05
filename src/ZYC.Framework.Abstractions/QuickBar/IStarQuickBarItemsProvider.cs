@@ -11,7 +11,7 @@ public interface IStarQuickBarItemsProvider : IQuickBarItemsProvider
     /// </summary>
     /// <param name="uri">The unique identifier of the resource.</param>
     /// <returns>True if the item is starred; otherwise, false.</returns>
-    bool CheckIsStared(Uri uri);
+    bool CheckIsStarred(Uri uri);
 
     /// <summary>
     ///     Removes a starred item from the QuickBar based on its unique <see cref="Uri" />.

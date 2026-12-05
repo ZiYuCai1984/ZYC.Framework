@@ -110,8 +110,7 @@ internal partial class MCPServerStatusBarItemView : IMCPServerManager
             {
                 exception = e;
 
-                Logger.Error(e);
-                ToastManager.PromptException(e);
+                ToastManager.PromptException(e, Logger);
             }
             finally
             {

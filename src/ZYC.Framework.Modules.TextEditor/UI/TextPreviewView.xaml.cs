@@ -1,11 +1,10 @@
 ﻿using System.IO;
 using System.Windows;
-using System.Windows.Threading;
 using Microsoft.Extensions.Logging;
 using ZYC.CoreToolkit.Extensions.Autofac.Attributes;
-using ZYC.Framework.Abstractions;
 using ZYC.Framework.Abstractions.Notification.Toast;
 using ZYC.Framework.Abstractions.Tab;
+using ZYC.Framework.Core;
 using ZYC.Framework.Modules.TextEditor.Abstractions;
 
 namespace ZYC.Framework.Modules.TextEditor.UI;
@@ -13,8 +12,7 @@ namespace ZYC.Framework.Modules.TextEditor.UI;
 [Register]
 internal partial class TextPreviewView
 {
-    private readonly DispatcherTimer _reloadTimer;
-    private FileSystemWatcher? _watcher;
+    private readonly DebouncedFileWatcher _fileWatcher;
     private DateTime _lastKnownWriteUtc;
     private readonly string _currentFilePath;
 
@@ -33,11 +31,7 @@ internal partial class TextPreviewView
         FilePathText = _currentFilePath;
         SyncStatusText = "Loading...";
 
-        _reloadTimer = new DispatcherTimer
-        {
-            Interval = TimeSpan.FromMilliseconds(250)
-        };
-        _reloadTimer.Tick += OnReloadTimerTick;
+        _fileWatcher = new DebouncedFileWatcher(Dispatcher, OnWatchedFileChanged);
     }
 
     private ILogger<TextPreviewView> Logger { get; }
@@ -58,7 +52,7 @@ internal partial class TextPreviewView
 
     protected override void InternalOnLoaded()
     {
-        ConfigureWatcher(_currentFilePath);
+        _fileWatcher.Watch(_currentFilePath);
         _ = LoadDocumentAsync(force: true);
     }
 
@@ -66,9 +60,7 @@ internal partial class TextPreviewView
     {
         base.Dispose();
 
-        _reloadTimer.Tick -= OnReloadTimerTick;
-        _reloadTimer.Stop();
-        DisposeWatcher();
+        _fileWatcher.Dispose();
     }
 
     private async Task LoadDocumentAsync(bool force)
@@ -105,54 +97,8 @@ internal partial class TextPreviewView
         {
             SyncStatusText = "Failed to synchronize from disk.";
             OnPropertyChanged(nameof(SyncStatusText));
-            ToastManager.PromptException(ex);
-            Logger.Error(ex);
+            ToastManager.PromptException(ex, Logger);
         }
-    }
-
-    private void ConfigureWatcher(string filePath)
-    {
-        DisposeWatcher();
-
-        var directory = Path.GetDirectoryName(filePath);
-        var fileName = Path.GetFileName(filePath);
-        if (string.IsNullOrWhiteSpace(directory)
-            || string.IsNullOrWhiteSpace(fileName)
-            || !Directory.Exists(directory))
-        {
-            return;
-        }
-
-        _watcher = new FileSystemWatcher(directory, fileName)
-        {
-            NotifyFilter =
-                NotifyFilters.LastWrite |
-                NotifyFilters.Size |
-                NotifyFilters.CreationTime |
-                NotifyFilters.FileName
-        };
-
-        _watcher.Changed += OnWatcherChanged;
-        _watcher.Created += OnWatcherChanged;
-        _watcher.Deleted += OnWatcherChanged;
-        _watcher.Renamed += OnWatcherRenamed;
-        _watcher.EnableRaisingEvents = true;
-    }
-
-    private void DisposeWatcher()
-    {
-        if (_watcher is null)
-        {
-            return;
-        }
-
-        _watcher.EnableRaisingEvents = false;
-        _watcher.Changed -= OnWatcherChanged;
-        _watcher.Created -= OnWatcherChanged;
-        _watcher.Deleted -= OnWatcherChanged;
-        _watcher.Renamed -= OnWatcherRenamed;
-        _watcher.Dispose();
-        _watcher = null;
     }
 
     private void SetMissingState()
@@ -171,36 +117,15 @@ internal partial class TextPreviewView
         OnPropertyChanged(nameof(PageTitle));
     }
 
-    private void RestartReloadTimer()
-    {
-        Dispatcher.InvokeAsync(() =>
-        {
-            _reloadTimer.Stop();
-            _reloadTimer.Start();
-        });
-    }
-
-    private void OnWatcherChanged(object sender, FileSystemEventArgs e)
-    {
-        RestartReloadTimer();
-    }
-
-    private void OnWatcherRenamed(object sender, RenamedEventArgs e)
-    {
-        RestartReloadTimer();
-    }
-
-    private async void OnReloadTimerTick(object? sender, EventArgs e)
+    private async void OnWatchedFileChanged()
     {
         try
         {
-            _reloadTimer.Stop();
             await LoadDocumentAsync(force: false);
         }
         catch (Exception ex)
         {
-            Logger.Error(ex);
-            ToastManager.PromptException(ex);
+            ToastManager.PromptException(ex, Logger);
         }
     }
 
@@ -212,8 +137,7 @@ internal partial class TextPreviewView
         }
         catch (Exception ex)
         {
-            Logger.Error(ex);
-            ToastManager.PromptException(ex);
+            ToastManager.PromptException(ex, Logger);
         }
     }
 
@@ -230,8 +154,7 @@ internal partial class TextPreviewView
         }
         catch (Exception ex)
         {
-            Logger.Error(ex);
-            ToastManager.PromptException(ex);
+            ToastManager.PromptException(ex, Logger);
         }
     }
 }

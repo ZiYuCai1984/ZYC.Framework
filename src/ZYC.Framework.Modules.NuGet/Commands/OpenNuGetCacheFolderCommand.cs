@@ -1,9 +1,9 @@
-﻿using System.Diagnostics;
-using Microsoft.Extensions.Logging;
+﻿using Microsoft.Extensions.Logging;
 using ZYC.CoreToolkit.Extensions.Autofac.Attributes;
 using ZYC.Framework.Abstractions;
 using ZYC.Framework.Abstractions.Notification.Toast;
 using ZYC.Framework.Abstractions.Tab;
+using ZYC.Framework.Core;
 using ZYC.Framework.Core.Commands;
 using ZYC.Framework.Modules.FileExplorer.Abstractions;
 
@@ -42,19 +42,11 @@ internal class OpenNuGetCacheFolderCommand : CommandBase
 
         try
         {
-            if (FileExplorerConfig.UseBuiltInFileExplorer)
-            {
-                TabManager.NavigateAsync(path);
-            }
-            else
-            {
-                Process.Start("explorer.exe", path);
-            }
+            ExplorerTools.OpenFolder(TabManager, path, FileExplorerConfig.UseBuiltInFileExplorer);
         }
         catch (Exception e)
         {
-            ToastManager.PromptException(e);
-            Logger.Error(e);
+            ToastManager.PromptException(e, Logger);
         }
     }
 }

@@ -1,6 +1,5 @@
 ﻿using Microsoft.Extensions.Logging;
 using ZYC.CoreToolkit.Extensions.Autofac.Attributes;
-using ZYC.Framework.Abstractions;
 using ZYC.Framework.Abstractions.Notification.Toast;
 using ZYC.Framework.Abstractions.Tab;
 using ZYC.Framework.Core;
@@ -42,8 +41,7 @@ internal class SelectFileCommand : AsyncCommandBase
         }
         catch (Exception ex)
         {
-            ToastManager.PromptException(ex);
-            Logger.Error(ex);
+            ToastManager.PromptException(ex, Logger);
         }
     }
 }

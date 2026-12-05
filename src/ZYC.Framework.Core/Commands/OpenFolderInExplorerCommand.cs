@@ -1,5 +1,4 @@
-﻿using System.Diagnostics;
-using ZYC.CoreToolkit.Extensions.Autofac.Attributes;
+﻿using ZYC.CoreToolkit.Extensions.Autofac.Attributes;
 using ZYC.Framework.Abstractions;
 
 namespace ZYC.Framework.Core.Commands;
@@ -17,6 +16,6 @@ public class OpenFolderInExplorerCommand : CommandBase
     protected override void InternalExecute(object? parameter)
     {
         var dir = parameter?.ToString();
-        Process.Start("explorer.exe", dir ?? "");
+        ExplorerTools.OpenFolder(dir ?? "");
     }
 }

@@ -29,20 +29,15 @@ internal sealed partial class SecretsManagerView
         SecretGroupsCollectionViewSource.Filter += OnFilter;
 
 
-        Observable.FromEventPattern<PropertyChangedEventHandler, PropertyChangedEventArgs>(
-                h => PropertyChanged += h,
-                h => PropertyChanged -= h)
-            .Where(e => e.EventArgs.PropertyName == nameof(FilterText))
-            .Select(_ => FilterText)
-            .Throttle(TimeSpan.FromMilliseconds(250))
-            .DistinctUntilChanged()
-            .ObserveOnUI()
-            .Subscribe(_ =>
+        this.SubscribeFilterChanged(
+                () => FilterText,
+                () =>
                 {
                     SecretGroupsCollectionView.Refresh();
                     OnPropertyChanged(nameof(CollectionViewCount));
-                }
-            ).DisposeWith(CompositeDisposable);
+                },
+                nameof(FilterText))
+            .DisposeWith(CompositeDisposable);
     }
 
 
@@ -71,41 +66,9 @@ internal sealed partial class SecretsManagerView
 
     public ObservableCollection<SettingGroup> SecretGroups { get; set; } = [];
 
-    private bool FirstRending { get; set; } = true;
-
     private void OnFilter(object sender, FilterEventArgs e)
     {
-        if (e.Item is not SettingGroup settingGroup)
-        {
-            e.Accepted = false;
-            return;
-        }
-
-        var t = FilterText;
-        if (string.IsNullOrWhiteSpace(t))
-        {
-            e.Accepted = true;
-            return;
-        }
-
-        if (settingGroup.Name.Contains(t, StringComparison.CurrentCultureIgnoreCase))
-        {
-            e.Accepted = true;
-            return;
-        }
-
-        foreach (var settingItem in settingGroup.SettingItems)
-        {
-            if (!settingItem.Name.Contains(t, StringComparison.CurrentCultureIgnoreCase))
-            {
-                continue;
-            }
-
-            e.Accepted = true;
-            return;
-        }
-
-        e.Accepted = false;
+        e.Accepted = e.Item is SettingGroup settingGroup && settingGroup.MatchesFilter(FilterText);
     }
 
     private void OnTextBoxKeyDown(object sender, KeyEventArgs e)
@@ -130,14 +93,9 @@ internal sealed partial class SecretsManagerView
         item.ValueChangedCallbackAction.Invoke(item, textBox.Text);
     }
 
-    private void OnSecretsManagerViewLoaded(object sender, RoutedEventArgs e)
+    protected override void InternalOnLoaded()
     {
-        if (!FirstRending)
-        {
-            return;
-        }
-
-        FirstRending = false;
+        base.InternalOnLoaded();
 
         var secretGroups = SettingsManager.CreateSettingGroups(GetSecretsConfigs());
         foreach (var secretGroup in secretGroups)

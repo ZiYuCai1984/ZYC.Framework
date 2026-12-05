@@ -335,9 +335,9 @@ internal sealed class TaskManager : ITaskManager, IAsyncDisposable
         // 3) Persist: write back to tasks.json.
         await FlushAsync(ct);
 
-        var reuslt = toRemove.ToArray();
-        EventAggregator.Publish(new ManagedTaskClearUpCompletedEvent(reuslt));
-        return reuslt.ToArray();
+        var result = toRemove.ToArray();
+        EventAggregator.Publish(new ManagedTaskClearUpCompletedEvent(result));
+        return result.ToArray();
     }
 
     public bool Initialized { get; private set; }

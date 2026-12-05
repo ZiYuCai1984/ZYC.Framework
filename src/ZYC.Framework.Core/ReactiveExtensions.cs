@@ -41,6 +41,29 @@ public static class ReactiveExtensions
             .Select(e => (T)e.Sender!);
     }
 
+    /// <summary>
+    ///     Calls <paramref name="onChanged" /> on the UI thread after the named properties stop changing for 250 ms,
+    ///     skipping the call when <paramref name="valueSelector" /> returns the same value as last time.
+    ///     Intended for search boxes that filter a collection view.
+    /// </summary>
+    public static IDisposable SubscribeFilterChanged<TValue>(
+        this INotifyPropertyChanged source,
+        Func<TValue> valueSelector,
+        Action onChanged,
+        params string[] propertyNames)
+    {
+        return Observable
+            .FromEventPattern<PropertyChangedEventHandler, PropertyChangedEventArgs>(
+                h => source.PropertyChanged += h,
+                h => source.PropertyChanged -= h)
+            .Where(e => e.EventArgs.PropertyName is { } name && propertyNames.Contains(name))
+            .Select(_ => valueSelector())
+            .Throttle(TimeSpan.FromMilliseconds(250))
+            .DistinctUntilChanged()
+            .ObserveOnUI()
+            .Subscribe(_ => onChanged());
+    }
+
     public static IObservable<TSource> ObserveOnUI<TSource>(this IObservable<TSource> source)
     {
         if (UISynchronizationContext == null)

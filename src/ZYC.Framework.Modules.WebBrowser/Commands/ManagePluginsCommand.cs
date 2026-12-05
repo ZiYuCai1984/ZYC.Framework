@@ -34,8 +34,7 @@ internal class ManagePluginsCommand : CommandBase
         }
         catch (Exception ex)
         {
-            Logger.Error(ex);
-            ToastManager.PromptException(ex);
+            ToastManager.PromptException(ex, Logger);
         }
     }
 }

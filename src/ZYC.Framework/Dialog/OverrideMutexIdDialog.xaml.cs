@@ -70,8 +70,7 @@ public partial class OverrideMutexIdDialog : INotifyPropertyChanged
         }
         catch (Exception ex)
         {
-            Logger.Error(ex);
-            ToastManager.PromptException(ex);
+            ToastManager.PromptException(ex, Logger);
         }
     }
 

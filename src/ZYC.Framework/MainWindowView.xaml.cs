@@ -1,5 +1,4 @@
-﻿using System.Windows;
-using Autofac;
+﻿using Autofac;
 using ZYC.CoreToolkit.Extensions.Autofac.Attributes;
 using ZYC.Framework.Abstractions;
 using ZYC.Framework.Abstractions.Event;
@@ -21,13 +20,13 @@ internal partial class MainWindowView : IRootGrid, IRootAdornerLayer
         TaskbarContextMenu = taskbarContextMenu;
 
         InitializeComponent();
+
+        this.OnFirstLoaded(OnMainWindowViewFirstLoaded);
     }
 
     private ILifetimeScope LifetimeScope { get; }
 
     private TaskbarContextMenu TaskbarContextMenu { get; }
-
-    private bool FirstRending { get; set; } = true;
 
     public object GetRootAdornerLayer()
     {
@@ -39,15 +38,8 @@ internal partial class MainWindowView : IRootGrid, IRootAdornerLayer
         return RootGrid;
     }
 
-    private void OnMainWindowViewLoaded(object sender, RoutedEventArgs e)
+    private void OnMainWindowViewFirstLoaded()
     {
-        if (!FirstRending)
-        {
-            return;
-        }
-
-        FirstRending = false;
-
         if (!LifetimeScope.TryResolve<ISettingsManager>(out _))
         {
             LifetimeScope.Resolve<IToastManager>().PromptMessage(

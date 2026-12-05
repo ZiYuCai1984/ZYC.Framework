@@ -1,7 +1,6 @@
 ﻿using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Reactive.Disposables.Fluent;
-using System.Reactive.Linq;
 using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Controls;
@@ -34,19 +33,15 @@ internal sealed partial class LocalizationResourcesView
         ResourceEntriesCollectionViewSource.Source = ResourceEntries;
         ResourceEntriesCollectionViewSource.Filter += OnFilter;
 
-        Observable.FromEventPattern<PropertyChangedEventHandler, PropertyChangedEventArgs>(
-                h => PropertyChanged += h,
-                h => PropertyChanged -= h)
-            .Where(e => e.EventArgs.PropertyName == nameof(FilterText))
-            .Select(_ => FilterText)
-            .Throttle(TimeSpan.FromMilliseconds(250))
-            .DistinctUntilChanged()
-            .ObserveOnUI()
-            .Subscribe(_ =>
-            {
-                ResourceEntriesCollectionView.Refresh();
-                OnPropertyChanged(nameof(CollectionViewCount));
-            }).DisposeWith(CompositeDisposable);
+        this.SubscribeFilterChanged(
+                () => FilterText,
+                () =>
+                {
+                    ResourceEntriesCollectionView.Refresh();
+                    OnPropertyChanged(nameof(CollectionViewCount));
+                },
+                nameof(FilterText))
+            .DisposeWith(CompositeDisposable);
     }
 
     public LanguageType[] LanguageTypes { get; } = Enum.GetValues<LanguageType>();

@@ -70,8 +70,7 @@ internal class SaveMutexOverrideIdCommand : CommandBase<string>
         }
         catch (Exception ex)
         {
-            Logger.Error(ex);
-            ToastManager.PromptException(ex);
+            ToastManager.PromptException(ex, Logger);
         }
     }
 

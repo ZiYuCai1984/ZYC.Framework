@@ -5,7 +5,6 @@ using System.Windows;
 using Microsoft.Extensions.Logging;
 using NuGet.Versioning;
 using ZYC.CoreToolkit.Extensions.Autofac.Attributes;
-using ZYC.Framework.Abstractions;
 using ZYC.Framework.Abstractions.Notification.Banner;
 using ZYC.Framework.Abstractions.Notification.Toast;
 using ZYC.Framework.Modules.ModuleManager.Abstractions;
@@ -130,8 +129,7 @@ internal partial class ManualInstallNuGetModuleDialog : INotifyPropertyChanged
         }
         catch (Exception exception)
         {
-            Logger.Error(exception);
-            ToastManager.PromptException(exception);
+            ToastManager.PromptException(exception, Logger);
         }
         finally
         {

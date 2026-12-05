@@ -1,7 +1,6 @@
 ﻿using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Reactive.Disposables.Fluent;
-using System.Reactive.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
@@ -34,20 +33,15 @@ internal partial class SettingsView : ISettingsView
         SettingGroupsCollectionViewSource.Source = SettingGroups;
         SettingGroupsCollectionViewSource.Filter += OnFilter;
 
-        Observable.FromEventPattern<PropertyChangedEventHandler, PropertyChangedEventArgs>(
-                h => PropertyChanged += h,
-                h => PropertyChanged -= h)
-            .Where(e => e.EventArgs.PropertyName == nameof(FilterText))
-            .Select(_ => FilterText)
-            .Throttle(TimeSpan.FromMilliseconds(250))
-            .DistinctUntilChanged()
-            .ObserveOnUI()
-            .Subscribe(_ =>
+        this.SubscribeFilterChanged(
+                () => FilterText,
+                () =>
                 {
                     SettingGroupsCollectionView.Refresh();
                     OnPropertyChanged(nameof(CollectionViewCount));
-                }
-            ).DisposeWith(CompositeDisposable);
+                },
+                nameof(FilterText))
+            .DisposeWith(CompositeDisposable);
     }
 
 
@@ -99,37 +93,7 @@ internal partial class SettingsView : ISettingsView
 
     private void OnFilter(object sender, FilterEventArgs e)
     {
-        if (e.Item is not SettingGroup settingGroup)
-        {
-            e.Accepted = false;
-            return;
-        }
-
-        var t = FilterText;
-        if (string.IsNullOrWhiteSpace(t))
-        {
-            e.Accepted = true;
-            return;
-        }
-
-        if (settingGroup.Name.Contains(t, StringComparison.CurrentCultureIgnoreCase))
-        {
-            e.Accepted = true;
-            return;
-        }
-
-        foreach (var settingItem in settingGroup.SettingItems)
-        {
-            if (!settingItem.Name.Contains(t, StringComparison.CurrentCultureIgnoreCase))
-            {
-                continue;
-            }
-
-            e.Accepted = true;
-            return;
-        }
-
-        e.Accepted = false;
+        e.Accepted = e.Item is SettingGroup settingGroup && settingGroup.MatchesFilter(FilterText);
     }
 
     public override void Dispose()

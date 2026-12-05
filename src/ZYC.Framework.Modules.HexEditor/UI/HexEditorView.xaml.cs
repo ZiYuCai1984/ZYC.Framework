@@ -2,10 +2,8 @@
 using System.IO;
 using System.Windows;
 using System.Windows.Input;
-using System.Windows.Threading;
 using Microsoft.Extensions.Logging;
 using ZYC.CoreToolkit.Extensions.Autofac.Attributes;
-using ZYC.Framework.Abstractions;
 using ZYC.Framework.Abstractions.Notification.Toast;
 using ZYC.Framework.Core;
 using ZYC.Framework.Modules.HexEditor.Abstractions;
@@ -18,10 +16,12 @@ namespace ZYC.Framework.Modules.HexEditor.UI;
 [Register]
 internal sealed partial class HexEditorView
 {
+    private const NotifyFilters WatcherNotifyFilter =
+        DebouncedFileWatcher.DefaultNotifyFilter | NotifyFilters.Attributes;
+
     private readonly CancellationTokenSource _lifetimeCancellation = new();
-    private readonly DispatcherTimer _reloadTimer;
+    private readonly DebouncedFileWatcher _fileWatcher;
     private readonly DependencyPropertyDescriptor _modifiedDescriptor;
-    private FileSystemWatcher? _watcher;
     private string _currentFilePath;
     private DateTime _lastKnownWriteUtc;
     private long _lastKnownLength;
@@ -39,8 +39,7 @@ internal sealed partial class HexEditorView
         ToastManager = toastManager;
         _currentFilePath = instance.DocumentUri.LocalPath;
 
-        _reloadTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };
-        _reloadTimer.Tick += OnReloadTimerTick;
+        _fileWatcher = new DebouncedFileWatcher(Dispatcher, OnWatchedFileChanged);
         _modifiedDescriptor = DependencyPropertyDescriptor.FromProperty(
             HexEditorControl.IsModifiedProperty, typeof(HexEditorControl));
         _modifiedDescriptor.AddValueChanged(Editor, OnEditorModifiedChanged);
@@ -80,9 +79,7 @@ internal sealed partial class HexEditorView
 
         _isDisposed = true;
         _lifetimeCancellation.Cancel();
-        _reloadTimer.Stop();
-        _reloadTimer.Tick -= OnReloadTimerTick;
-        DisposeWatcher();
+        _fileWatcher.Dispose();
         _modifiedDescriptor.RemoveValueChanged(Editor, OnEditorModifiedChanged);
         Editor.Close();
         _lifetimeCancellation.Dispose();
@@ -100,9 +97,9 @@ internal sealed partial class HexEditorView
         SetStatus("Loading...");
         try
         {
-            if (_watcher is null)
+            if (!_fileWatcher.IsWatching)
             {
-                ConfigureWatcher();
+                _fileWatcher.Watch(_currentFilePath, WatcherNotifyFilter);
             }
 
             var document = await HexDocumentTools.ReadDocumentAsync(_currentFilePath, _lifetimeCancellation.Token);
@@ -220,7 +217,7 @@ internal sealed partial class HexEditorView
             // history) so undo and subsequent edits report the correct dirty state.
             await SetDocumentBytesAsync(bytes, new FileInfo(targetPath).IsReadOnly, true);
             Instance.SetDirty(false);
-            ConfigureWatcher();
+            _fileWatcher.Watch(_currentFilePath, WatcherNotifyFilter);
 
             if (pathChanged)
             {
@@ -285,69 +282,8 @@ internal sealed partial class HexEditorView
         await LoadDocumentAsync(true);
     }
 
-    private void ConfigureWatcher()
+    private async void OnWatchedFileChanged()
     {
-        DisposeWatcher();
-        var directory = Path.GetDirectoryName(_currentFilePath);
-        if (string.IsNullOrWhiteSpace(directory) || !Directory.Exists(directory))
-        {
-            return;
-        }
-
-        _watcher = new FileSystemWatcher(directory, Path.GetFileName(_currentFilePath))
-        {
-            NotifyFilter = NotifyFilters.LastWrite | NotifyFilters.Size | NotifyFilters.CreationTime
-                           | NotifyFilters.FileName | NotifyFilters.Attributes
-        };
-        _watcher.Changed += OnWatcherChanged;
-        _watcher.Created += OnWatcherChanged;
-        _watcher.Deleted += OnWatcherChanged;
-        _watcher.Renamed += OnWatcherRenamed;
-        _watcher.EnableRaisingEvents = true;
-    }
-
-    private void DisposeWatcher()
-    {
-        if (_watcher is null)
-        {
-            return;
-        }
-
-        _watcher.EnableRaisingEvents = false;
-        _watcher.Changed -= OnWatcherChanged;
-        _watcher.Created -= OnWatcherChanged;
-        _watcher.Deleted -= OnWatcherChanged;
-        _watcher.Renamed -= OnWatcherRenamed;
-        _watcher.Dispose();
-        _watcher = null;
-    }
-
-    private void RestartReloadTimer()
-    {
-        if (_isDisposed || Dispatcher.HasShutdownStarted)
-        {
-            return;
-        }
-
-        Dispatcher.InvokeAsync(() =>
-        {
-            if (_isDisposed)
-            {
-                return;
-            }
-
-            _reloadTimer.Stop();
-            _reloadTimer.Start();
-        });
-    }
-
-    private void OnWatcherChanged(object sender, FileSystemEventArgs e) => RestartReloadTimer();
-
-    private void OnWatcherRenamed(object sender, RenamedEventArgs e) => RestartReloadTimer();
-
-    private async void OnReloadTimerTick(object? sender, EventArgs e)
-    {
-        _reloadTimer.Stop();
         if (_isDisposed)
         {
             return;
@@ -355,7 +291,7 @@ internal sealed partial class HexEditorView
 
         if (IsBusy || Editor.IsOperationActive)
         {
-            _reloadTimer.Start();
+            _fileWatcher.Restart();
             return;
         }
 
@@ -394,8 +330,7 @@ internal sealed partial class HexEditorView
     private void ReportFailure(string status, Exception exception)
     {
         SetStatus(status);
-        Logger.Error(exception);
-        ToastManager.PromptException(exception);
+        ToastManager.PromptException(exception, Logger);
     }
 
     private async void OnReloadButtonClick(object sender, RoutedEventArgs e) => await ReloadFromDiskAsync();

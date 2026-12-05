@@ -1,6 +1,5 @@
 ﻿using System.Collections.Frozen;
 using System.Diagnostics;
-using System.Windows;
 using System.Windows.Threading;
 using Autofac;
 using ZYC.CoreToolkit.Extensions.Autofac.Attributes;
@@ -9,6 +8,7 @@ using ZYC.Framework.Abstractions.Event;
 using ZYC.Framework.Abstractions.State;
 using ZYC.Framework.Abstractions.Tab;
 using ZYC.Framework.Abstractions.Workspace;
+using ZYC.Framework.Core;
 using ZYC.Framework.Tab;
 
 namespace ZYC.Framework.Workspace;
@@ -31,6 +31,8 @@ internal partial class ParallelWorkspaceView : IParallelWorkspaceManager
         Logger = logger;
 
         InitializeComponent();
+
+        this.OnFirstLoaded(OnParallelWorkspaceViewFirstLoaded);
     }
 
     private IEventAggregator EventAggregator { get; }
@@ -43,23 +45,14 @@ internal partial class ParallelWorkspaceView : IParallelWorkspaceManager
 
     private IAppLogger<ParallelWorkspaceView> Logger { get; }
 
-    private bool FirstRending { get; set; } = true;
-
     private IDictionary<Guid, WorkspaceView> WorkspaceViewDictionary { get; } = new Dictionary<Guid, WorkspaceView>();
 
     private IDictionary<Guid, WorkspaceNode> WorkspaceDictionary { get; } = new Dictionary<Guid, WorkspaceNode>();
 
-    private async void OnParallelWorkspaceViewLoaded(object sender, RoutedEventArgs e)
+    private async void OnParallelWorkspaceViewFirstLoaded()
     {
         try
         {
-            if (!FirstRending)
-            {
-                return;
-            }
-
-            FirstRending = false;
-
             var root = LifetimeScope.Resolve<WorkspaceView>(
                 new TypedParameter(typeof(WorkspaceNode), RootWorkspaceNodeState),
                 new TypedParameter(typeof(WorkspaceView), null),

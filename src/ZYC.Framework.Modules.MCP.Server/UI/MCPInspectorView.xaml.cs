@@ -230,8 +230,7 @@ internal partial class MCPInspectorView
         }
         catch (Exception e)
         {
-            Logger.Error(e);
-            ToastManager.PromptException(e);
+            ToastManager.PromptException(e, Logger);
 
             await DisposeClientAsync();
         }
@@ -402,8 +401,7 @@ internal partial class MCPInspectorView
         }
         catch (Exception ex)
         {
-            Logger.Error(ex);
-            ToastManager.PromptException(ex);
+            ToastManager.PromptException(ex, Logger);
         }
     }
 
@@ -415,8 +413,7 @@ internal partial class MCPInspectorView
         }
         catch (Exception ex)
         {
-            Logger.Error(ex);
-            ToastManager.PromptException(ex);
+            ToastManager.PromptException(ex, Logger);
         }
     }
 }
