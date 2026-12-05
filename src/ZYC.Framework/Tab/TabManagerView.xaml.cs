@@ -330,4 +330,19 @@ internal partial class TabManagerView : INotifyPropertyChanged
         CloseTabItemCommand.Execute(instance);
         e.Handled = true;
     }
+
+    private void OnTabHeaderContextMenuOpening(object sender, ContextMenuEventArgs e)
+    {
+        var element = (FrameworkElement)sender;
+        //!WARNING WPF may replace an item container's DataContext with BindingOperations.DisconnectedSource while a closed tab header is being removed from the visual tree.
+        if (element.DataContext is not ITabItemInstance instance
+            || element.ContextMenu == null)
+        {
+            e.Handled = true;
+            return;
+        }
+
+        //!WARNING Items are resolved on every opening so that each one receives the current tab through its constructor and reflects the current state.
+        element.ContextMenu.ItemsSource = TabItemHeaderContextMenuItemsResolver.Resolve(LifetimeScope, instance);
+    }
 }

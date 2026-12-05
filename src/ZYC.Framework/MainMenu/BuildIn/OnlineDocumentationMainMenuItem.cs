@@ -15,7 +15,8 @@ internal class OnlineDocumentationMainMenuItem : MainMenuItem
         {
             Title = "Online Documentation",
             Icon = "Github",
-            Anchor = AboutMainMenuAnchors.About
+            Anchor = AboutMainMenuAnchors.About,
+            Priority = AboutMainMenuPriority.OnlineDocumentation
         };
 
         Command = lifetimeScope.CreateNavigateCommand(new Uri(ProductInfoExtended.DocumentUrl));

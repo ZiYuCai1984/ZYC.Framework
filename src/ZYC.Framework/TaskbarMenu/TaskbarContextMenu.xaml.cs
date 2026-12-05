@@ -20,8 +20,6 @@ internal partial class TaskbarContextMenu : ITaskbarMenuManager, IDisposable
         ILifetimeScope lifetimeScope,
         ShowWindowCommand showWindowCommand)
     {
-        InheritanceBehavior = InheritanceBehavior.SkipToThemeNext;
-
         ShowWindowCommand = showWindowCommand;
 
         InitializeComponent();
@@ -34,11 +32,11 @@ internal partial class TaskbarContextMenu : ITaskbarMenuManager, IDisposable
         //TaskbarIcon.DoubleClickCommand = showWindowCommand;
         TaskbarIcon.TrayMouseDoubleClick += OnTaskbarIconTrayMouseDoubleClick;
 
-        RegisterMenuItem(lifetimeScope.Resolve<FreezeWindowTaskbarItem>());
-        RegisterMenuItem(lifetimeScope.Resolve<UnfreezeWindowTaskbarItem>());
+        RegisterMenuItem(lifetimeScope.Resolve<FreezeWindowTaskbarMenuItem>());
+        RegisterMenuItem(lifetimeScope.Resolve<UnfreezeWindowTaskbarMenuItem>());
         RegisterMenuItem(lifetimeScope.Resolve<ShowWindowTaskbarMenuItem>());
         RegisterMenuItem(lifetimeScope.Resolve<HideWindowTaskbarMenuItem>());
-        RegisterMenuItem(lifetimeScope.Resolve<ExitProcessTaskbarItem>());
+        RegisterMenuItem(lifetimeScope.Resolve<ExitProcessTaskbarMenuItem>());
 
 
         AppContext.SetTaskbarIconReference(TaskbarIcon);

@@ -15,7 +15,7 @@ internal class ShowWindowTaskbarMenuItem : ITaskbarMenuItem
         Info = new MenuItemInfo
         {
             Title = "Show Window",
-            Priority = 30
+            Priority = TaskbarMenuPriority.ShowWindow
         };
     }
 

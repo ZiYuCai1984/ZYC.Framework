@@ -20,7 +20,8 @@ internal class UpdateMainMenuItem : MainMenuItem, INotifyPropertyChanged, IDispo
         {
             Title = UpdateModuleConstants.Title,
             Icon = UpdateModuleConstants.Icon,
-            Anchor = AboutMainMenuAnchors.Update
+            Anchor = AboutMainMenuAnchors.Update,
+            Priority = AboutMainMenuPriority.Update
         };
 
         Command = lifetimeScope.CreateNavigateCommand(UpdateModuleConstants.Uri);

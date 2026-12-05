@@ -117,14 +117,19 @@ public override Task LoadAsync(ILifetimeScope lifetimeScope)
 
 ```csharp
 [RegisterAs(typeof(ITabItemHeaderContextMenuItemView))]
-internal partial class ReportsTabHeaderMenuItem :
-    ITabItemHeaderContextMenuItemView
+internal partial class ReportsTabHeaderMenuItem
 {
-    public int Order => 20;
+    public ReportsTabHeaderMenuItem(ITabItemInstance tabItemInstance)
+        : base(tabItemInstance)
+    {
+        InitializeComponent();
+    }
+
+    public override int Order => TabItemHeaderContextMenuItemOrder.Close + 5;
 }
 ```
 
-`TabItemHeaderContextMenuItemsResolver`는 등록된 모든 뷰를 resolve하고 `Order`로 정렬합니다. WPF ContextMenu는 late-bound이므로 현재 탭 인스턴스가 필요한 항목에서는 command parameter와 기존 `ContextMenuItemBase` 패턴을 우선 사용하세요.
+이러한 항목의 XAML 루트는 `TabItemHeaderContextMenuItemBase`(`ZYC.Framework.Core.MenuItems`)입니다. `TabItemHeaderContextMenuItemsResolver`는 탭 헤더 컨텍스트 메뉴가 열릴 때마다 등록된 모든 뷰를 resolve하고, 현재 `ITabItemInstance`를 생성자에 전달한 뒤 `Order`로 정렬합니다. 기본 클래스는 해당 탭을 `TabItemInstance`로 노출하고 기본 `CommandParameter`로도 사용하므로, 명령 항목은 XAML에서 `Header`와 `Command`만 지정하면 됩니다. 기본 제공 항목을 기준으로 위치를 정하려면 `TabItemHeaderContextMenuItemOrder`를 사용하세요.
 
 ## 상태 표시줄
 
@@ -151,7 +156,7 @@ lifetimeScope.Resolve<ITaskbarMenuManager>()
     .RegisterMenuItem(lifetimeScope.Resolve<ReportsTaskbarMenuItem>());
 ```
 
-작업 표시줄 메뉴는 `Info.Anchor`로 그룹화하고 `Info.Priority`로 정렬하며 하위 항목도 재귀적으로 정렬합니다. 이 표면은 tray/window 수준 명령에 사용하고, 기능 내비게이션은 메인 메뉴에 둡니다.
+작업 표시줄 메뉴는 `Info.Anchor`로 그룹화하고 `Info.Priority`로 정렬하며 하위 항목도 재귀적으로 정렬합니다. 이 표면은 tray/window 수준 명령에 사용하고, 기능 내비게이션은 메인 메뉴에 둡니다. 기본 제공 항목을 기준으로 위치를 정하려면 `TaskbarMenuPriority`를 사용하세요.
 
 ## 구성과 상태
 

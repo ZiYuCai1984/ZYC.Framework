@@ -117,14 +117,19 @@ public override Task LoadAsync(ILifetimeScope lifetimeScope)
 
 ```csharp
 [RegisterAs(typeof(ITabItemHeaderContextMenuItemView))]
-internal partial class ReportsTabHeaderMenuItem :
-    ITabItemHeaderContextMenuItemView
+internal partial class ReportsTabHeaderMenuItem
 {
-    public int Order => 20;
+    public ReportsTabHeaderMenuItem(ITabItemInstance tabItemInstance)
+        : base(tabItemInstance)
+    {
+        InitializeComponent();
+    }
+
+    public override int Order => TabItemHeaderContextMenuItemOrder.Close + 5;
 }
 ```
 
-`TabItemHeaderContextMenuItemsResolver` は登録済み View をすべて解決し、`Order` で並べます。WPF のコンテキストメニューは late-bound なので、現在のタブ インスタンスが必要な項目では command parameter と既存の `ContextMenuItemBase` パターンを優先します。
+このような項目の XAML ルートは `TabItemHeaderContextMenuItemBase`（`ZYC.Framework.Core.MenuItems`）です。`TabItemHeaderContextMenuItemsResolver` はタブ ヘッダーのコンテキストメニューが開くたびに登録済み View をすべて解決し、現在の `ITabItemInstance` をコンストラクターに渡して `Order` で並べます。基底クラスはそのタブを `TabItemInstance` として公開し、既定の `CommandParameter` にも使うため、コマンド項目は XAML で `Header` と `Command` を指定するだけで済みます。組み込み項目との相対位置は `TabItemHeaderContextMenuItemOrder` で指定します。
 
 ## ステータスバー
 
@@ -151,7 +156,7 @@ lifetimeScope.Resolve<ITaskbarMenuManager>()
     .RegisterMenuItem(lifetimeScope.Resolve<ReportsTaskbarMenuItem>());
 ```
 
-タスクバー メニューは `Info.Anchor` でグループ化し、`Info.Priority` で並べ、子項目も再帰的にソートします。この面は tray/window レベルのコマンドに使い、機能ナビゲーションはメインメニューへ置きます。
+タスクバー メニューは `Info.Anchor` でグループ化し、`Info.Priority` で並べ、子項目も再帰的にソートします。この面は tray/window レベルのコマンドに使い、機能ナビゲーションはメインメニューへ置きます。組み込み項目との相対位置は `TaskbarMenuPriority` で指定します。
 
 ## 設定と状態
 

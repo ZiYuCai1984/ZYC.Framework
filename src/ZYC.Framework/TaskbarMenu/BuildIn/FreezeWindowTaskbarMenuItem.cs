@@ -7,24 +7,24 @@ using ZYC.Framework.Commands;
 namespace ZYC.Framework.TaskbarMenu.BuildIn;
 
 [RegisterSingleInstance]
-internal class UnfreezeWindowTaskbarItem : ITaskbarMenuItem
+internal class FreezeWindowTaskbarMenuItem : ITaskbarMenuItem
 {
-    public UnfreezeWindowTaskbarItem(UnfreezeWindowCommand unFreezeWindowCommand)
+    public FreezeWindowTaskbarMenuItem(FreezeWindowCommand freezeWindowCommand)
     {
-        UnfreezeWindowCommand = unFreezeWindowCommand;
+        FreezeWindowCommand = freezeWindowCommand;
 
         Info = new MenuItemInfo
         {
-            Title = "Unfreeze",
-            Priority = 20
+            Title = "Freeze",
+            Priority = TaskbarMenuPriority.FreezeWindow
         };
     }
 
-    private UnfreezeWindowCommand UnfreezeWindowCommand { get; }
+    private FreezeWindowCommand FreezeWindowCommand { get; }
 
     public MenuItemInfo Info { get; }
 
-    public ICommand Command => UnfreezeWindowCommand;
+    public ICommand Command => FreezeWindowCommand;
 
     public ITaskbarMenuItem[] SubItems { get; } = [];
 }

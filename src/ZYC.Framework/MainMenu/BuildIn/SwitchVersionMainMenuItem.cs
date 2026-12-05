@@ -33,7 +33,7 @@ internal class SwitchVersionMainMenuItem : MainMenuItemsProvider
             Title = "Switch Version",
             Icon = null,
             Anchor = AboutMainMenuAnchors.Update,
-            Priority = -10
+            Priority = AboutMainMenuPriority.SwitchVersion
         };
 
         try

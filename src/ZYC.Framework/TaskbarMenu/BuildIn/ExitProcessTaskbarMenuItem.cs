@@ -7,16 +7,16 @@ using ZYC.Framework.Core.Commands;
 namespace ZYC.Framework.TaskbarMenu.BuildIn;
 
 [RegisterSingleInstance]
-internal class ExitProcessTaskbarItem : ITaskbarMenuItem
+internal class ExitProcessTaskbarMenuItem : ITaskbarMenuItem
 {
-    public ExitProcessTaskbarItem(ExitProcessCommand exitProcessCommand)
+    public ExitProcessTaskbarMenuItem(ExitProcessCommand exitProcessCommand)
     {
         ExitProcessCommand = exitProcessCommand;
 
         Info = new MenuItemInfo
         {
             Title = "Exit",
-            Priority = 90
+            Priority = TaskbarMenuPriority.ExitProcess
         };
     }
 

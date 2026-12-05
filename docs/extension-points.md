@@ -117,14 +117,19 @@ Tab header menu items are WPF menu item views registered as `ITabItemHeaderConte
 
 ```csharp
 [RegisterAs(typeof(ITabItemHeaderContextMenuItemView))]
-internal partial class ReportsTabHeaderMenuItem :
-    ITabItemHeaderContextMenuItemView
+internal partial class ReportsTabHeaderMenuItem
 {
-    public int Order => 20;
+    public ReportsTabHeaderMenuItem(ITabItemInstance tabItemInstance)
+        : base(tabItemInstance)
+    {
+        InitializeComponent();
+    }
+
+    public override int Order => TabItemHeaderContextMenuItemOrder.Close + 5;
 }
 ```
 
-`TabItemHeaderContextMenuItemsResolver` resolves all registered views and orders them by `Order`. Because WPF context menus are late-bound, prefer command parameters and the existing `ContextMenuItemBase` pattern when the item needs the current tab instance.
+The XAML root of such an item is `TabItemHeaderContextMenuItemBase` (`ZYC.Framework.Core.MenuItems`). `TabItemHeaderContextMenuItemsResolver` resolves all registered views every time a tab header context menu opens, passes the current `ITabItemInstance` to their constructors, and orders them by `Order`. The base class exposes the tab as `TabItemInstance` and uses it as the default `CommandParameter`, so a command item only needs `Header` and `Command` in XAML. Use `TabItemHeaderContextMenuItemOrder` to place an item relative to the built-in ones.
 
 ## Status Bar
 
@@ -151,7 +156,7 @@ lifetimeScope.Resolve<ITaskbarMenuManager>()
     .RegisterMenuItem(lifetimeScope.Resolve<ReportsTaskbarMenuItem>());
 ```
 
-The taskbar menu groups by `Info.Anchor`, orders by `Info.Priority`, and recursively sorts sub-items. Use this surface for tray/window-level commands, not for feature navigation that belongs in the main menu.
+The taskbar menu groups by `Info.Anchor`, orders by `Info.Priority`, and recursively sorts sub-items. Use this surface for tray/window-level commands, not for feature navigation that belongs in the main menu. Use `TaskbarMenuPriority` to place an item relative to the built-in ones.
 
 ## Config and State
 
