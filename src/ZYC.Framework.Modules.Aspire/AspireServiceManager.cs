@@ -69,8 +69,7 @@ internal sealed partial class AspireServiceManager : IAspireServiceManager, IDis
         }
         catch (Exception e)
         {
-            ToastManager.PromptException(e);
-            Logger.Error(e);
+            ToastManager.PromptException(e, Logger);
         }
         finally
         {

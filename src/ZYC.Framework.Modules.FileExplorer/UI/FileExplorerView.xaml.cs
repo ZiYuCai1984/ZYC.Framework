@@ -1,5 +1,4 @@
 ﻿using System.Diagnostics;
-using System.Windows;
 using Microsoft.WindowsAPICodePack.Controls;
 using Microsoft.WindowsAPICodePack.Shell;
 using ZYC.CoreToolkit;
@@ -39,8 +38,6 @@ internal partial class FileExplorerView : IDisposable
     private IFileExplorerTabItemInstance FileExplorerTabItemInstance { get; }
     private IAppContext AppContext { get; }
 
-    private bool FirstRending { get; set; } = true;
-
     private bool Disposing { get; set; }
 
     public Task NavigateAsync(Uri uri)
@@ -64,7 +61,6 @@ internal partial class FileExplorerView : IDisposable
 
         Disposing = true;
 
-        Loaded -= OnFileExplorerViewLoaded;
         ExplorerBrowser.NavigationComplete -= OnExplorerBrowserNavigationComplete;
 
         ExplorerBrowser.Dispose();
@@ -72,16 +68,6 @@ internal partial class FileExplorerView : IDisposable
         var content = Content;
         Content = null;
         content?.TryDispose();
-    }
-
-    private void OnFileExplorerViewLoaded(object sender, RoutedEventArgs e)
-    {
-        if (!FirstRending)
-        {
-            return;
-        }
-
-        FirstRending = false;
     }
 
     private async void OnExplorerBrowserNavigationComplete(object? sender, NavigationCompleteEventArgs e)

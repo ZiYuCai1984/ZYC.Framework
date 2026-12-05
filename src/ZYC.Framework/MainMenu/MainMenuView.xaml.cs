@@ -9,6 +9,7 @@ using System.Windows.Input;
 using ZYC.CoreToolkit.Extensions.Autofac.Attributes;
 using ZYC.Framework.Abstractions.Config;
 using ZYC.Framework.Abstractions.MainMenu;
+using ZYC.Framework.Core;
 
 namespace ZYC.Framework.MainMenu;
 
@@ -39,6 +40,8 @@ internal partial class MainMenuView : INotifyPropertyChanged
 
         MainMenuDisplayItems.Add(new CollectionContainer { Collection = VisibleMainMenuItems });
         MainMenuDisplayItems.Add(OverflowMenuItem);
+
+        this.OnFirstLoaded(OnMainMenuViewFirstLoaded);
     }
 
     private IHamburgerMenuManager HamburgerMenuManager { get; }
@@ -62,18 +65,13 @@ internal partial class MainMenuView : INotifyPropertyChanged
 
     private bool UpdatingMenuItems { get; set; }
 
-    private bool FirstRending { get; set; } = true;
+    private bool MenuItemsLoaded { get; set; }
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
-    private void OnMainMenuViewLoaded(object sender, RoutedEventArgs e)
+    private void OnMainMenuViewFirstLoaded()
     {
-        if (!FirstRending)
-        {
-            return;
-        }
-
-        FirstRending = false;
+        MenuItemsLoaded = true;
 
         MainMenuItems = MainMenuManager.GetSortedItems();
         OnPropertyChanged(nameof(MainMenuItems));
@@ -84,7 +82,7 @@ internal partial class MainMenuView : INotifyPropertyChanged
 
     private void OnMainMenuLayoutUpdated(object? sender, EventArgs e)
     {
-        if (!IsLoaded || FirstRending || UpdatingMenuItems || !MainMenuHost.IsVisible
+        if (!IsLoaded || !MenuItemsLoaded || UpdatingMenuItems || !MainMenuHost.IsVisible
             || !MainMenuHost.IsArrangeValid || !MeasurementMenu.IsMeasureValid
             || !OverflowMeasurementMenu.IsMeasureValid
             || (MainMenuItems.Length > 0

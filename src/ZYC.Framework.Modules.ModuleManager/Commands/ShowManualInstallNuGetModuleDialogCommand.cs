@@ -33,8 +33,7 @@ internal class ShowManualInstallNuGetModuleDialogCommand : CommandBase
         }
         catch (Exception exception)
         {
-            Logger.Error(exception);
-            ToastManager.PromptException(exception);
+            ToastManager.PromptException(exception, Logger);
         }
     }
 }

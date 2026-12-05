@@ -104,8 +104,7 @@ internal partial class ManagePluginsDialog : INotifyPropertyChanged
         }
         catch (Exception ex)
         {
-            Logger.Error(ex);
-            ToastManager.PromptException(ex);
+            ToastManager.PromptException(ex, Logger);
         }
     }
 
@@ -129,8 +128,7 @@ internal partial class ManagePluginsDialog : INotifyPropertyChanged
         }
         catch (Exception ex)
         {
-            Logger.Error(ex);
-            ToastManager.PromptException(ex);
+            ToastManager.PromptException(ex, Logger);
         }
     }
 
@@ -157,8 +155,7 @@ internal partial class ManagePluginsDialog : INotifyPropertyChanged
         }
         catch (Exception ex)
         {
-            Logger.Error(ex);
-            ToastManager.PromptException(ex);
+            ToastManager.PromptException(ex, Logger);
         }
     }
 

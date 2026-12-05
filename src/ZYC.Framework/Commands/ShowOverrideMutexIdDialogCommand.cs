@@ -34,8 +34,7 @@ internal class ShowOverrideMutexIdDialogCommand : AsyncCommandBase
         }
         catch (Exception ex)
         {
-            Logger.Error(ex);
-            ToastManager.PromptException(ex);
+            ToastManager.PromptException(ex, Logger);
         }
 
         return Task.CompletedTask;

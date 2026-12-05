@@ -34,8 +34,7 @@ internal class SignInCommand : AsyncCommandBase<string>
         }
         catch (Exception ex)
         {
-            ToastManager.PromptException(ex);
-            Logger.Error(ex);
+            ToastManager.PromptException(ex, Logger);
         }
     }
 

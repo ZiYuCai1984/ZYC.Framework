@@ -4,7 +4,6 @@ using System.Windows;
 using Microsoft.Extensions.Logging;
 using ZYC.CoreToolkit;
 using ZYC.CoreToolkit.Extensions.Autofac.Attributes;
-using ZYC.Framework.Abstractions;
 using ZYC.Framework.Abstractions.Config;
 using ZYC.Framework.Abstractions.Notification.Toast;
 using ZYC.Framework.Abstractions.State;
@@ -96,8 +95,7 @@ internal sealed partial class SaveCustomLayoutDialog : INotifyPropertyChanged
         }
         catch (Exception ex)
         {
-            Logger.Error(ex);
-            ToastManager.PromptException(ex);
+            ToastManager.PromptException(ex, Logger);
         }
     }
 

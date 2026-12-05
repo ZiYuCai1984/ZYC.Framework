@@ -2,7 +2,6 @@
 using System.Text;
 using System.Windows;
 using System.Windows.Input;
-using System.Windows.Threading;
 using Microsoft.Extensions.Logging;
 using ZYC.CoreToolkit.Extensions.Autofac.Attributes;
 using ZYC.Framework.Abstractions;
@@ -17,8 +16,7 @@ namespace ZYC.Framework.Modules.TextEditor.UI;
 [Register]
 internal partial class TextEditorView
 {
-    private readonly DispatcherTimer _reloadTimer;
-    private FileSystemWatcher? _watcher;
+    private readonly DebouncedFileWatcher _fileWatcher;
     private bool _hasExternalChange;
     private bool _isLoading;
     private DateTime _lastKnownWriteUtc;
@@ -40,11 +38,7 @@ internal partial class TextEditorView
         FilePathText = _currentFilePath;
         StatusText = "Loading...";
 
-        _reloadTimer = new DispatcherTimer
-        {
-            Interval = TimeSpan.FromMilliseconds(250)
-        };
-        _reloadTimer.Tick += OnReloadTimerTick;
+        _fileWatcher = new DebouncedFileWatcher(Dispatcher, OnWatchedFileChanged);
     }
 
     private ILogger<TextEditorView> Logger { get; }
@@ -62,7 +56,7 @@ internal partial class TextEditorView
 
     protected override void InternalOnLoaded()
     {
-        ConfigureWatcher(_currentFilePath);
+        _fileWatcher.Watch(_currentFilePath);
         _ = LoadDocumentAsync(force: true, triggeredByExternalChange: false);
     }
 
@@ -70,9 +64,7 @@ internal partial class TextEditorView
     {
         base.Dispose();
 
-        _reloadTimer.Tick -= OnReloadTimerTick;
-        _reloadTimer.Stop();
-        DisposeWatcher();
+        _fileWatcher.Dispose();
     }
 
     private async Task HandleExternalFileChangeAsync()
@@ -218,7 +210,7 @@ internal partial class TextEditorView
             IsReadOnlyDocument = new FileInfo(targetPath).IsReadOnly;
 
             TextDocumentTools.ApplySyntaxHighlighting(Editor, targetPath);
-            ConfigureWatcher(targetPath);
+            _fileWatcher.Watch(targetPath);
             UpdatePageTitle();
 
             StatusText = $"Saved at {DateTime.Now:HH:mm:ss} ({_documentEncodingName})";
@@ -245,54 +237,8 @@ internal partial class TextEditorView
         {
             StatusText = "Failed to save file.";
             OnPropertyChanged(nameof(StatusText));
-            ToastManager.PromptException(ex);
-            Logger.Error(ex);
+            ToastManager.PromptException(ex, Logger);
         }
-    }
-
-    private void ConfigureWatcher(string filePath)
-    {
-        DisposeWatcher();
-
-        var directory = Path.GetDirectoryName(filePath);
-        var fileName = Path.GetFileName(filePath);
-        if (string.IsNullOrWhiteSpace(directory)
-            || string.IsNullOrWhiteSpace(fileName)
-            || !Directory.Exists(directory))
-        {
-            return;
-        }
-
-        _watcher = new FileSystemWatcher(directory, fileName)
-        {
-            NotifyFilter =
-                NotifyFilters.LastWrite |
-                NotifyFilters.Size |
-                NotifyFilters.CreationTime |
-                NotifyFilters.FileName
-        };
-
-        _watcher.Changed += OnWatcherChanged;
-        _watcher.Created += OnWatcherChanged;
-        _watcher.Deleted += OnWatcherChanged;
-        _watcher.Renamed += OnWatcherRenamed;
-        _watcher.EnableRaisingEvents = true;
-    }
-
-    private void DisposeWatcher()
-    {
-        if (_watcher is null)
-        {
-            return;
-        }
-
-        _watcher.EnableRaisingEvents = false;
-        _watcher.Changed -= OnWatcherChanged;
-        _watcher.Created -= OnWatcherChanged;
-        _watcher.Deleted -= OnWatcherChanged;
-        _watcher.Renamed -= OnWatcherRenamed;
-        _watcher.Dispose();
-        _watcher = null;
     }
 
     private void UpdatePageTitle()
@@ -301,36 +247,15 @@ internal partial class TextEditorView
         OnPropertyChanged(nameof(PageTitle));
     }
 
-    private void RestartReloadTimer()
-    {
-        Dispatcher.InvokeAsync(() =>
-        {
-            _reloadTimer.Stop();
-            _reloadTimer.Start();
-        });
-    }
-
-    private void OnWatcherChanged(object sender, FileSystemEventArgs e)
-    {
-        RestartReloadTimer();
-    }
-
-    private void OnWatcherRenamed(object sender, RenamedEventArgs e)
-    {
-        RestartReloadTimer();
-    }
-
-    private async void OnReloadTimerTick(object? sender, EventArgs e)
+    private async void OnWatchedFileChanged()
     {
         try
         {
-            _reloadTimer.Stop();
             await HandleExternalFileChangeAsync();
         }
         catch (Exception ex)
         {
-            Logger.Error(ex);
-            ToastManager.PromptException(ex);
+            ToastManager.PromptException(ex, Logger);
         }
     }
 

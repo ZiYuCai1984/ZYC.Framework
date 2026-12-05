@@ -1,8 +1,6 @@
 ﻿using System.ComponentModel;
 using System.Reactive.Disposables.Fluent;
-using System.Reactive.Linq;
 using System.Runtime.CompilerServices;
-using System.Windows;
 using ZYC.CoreToolkit;
 using ZYC.CoreToolkit.Extensions.Autofac.Attributes;
 using ZYC.Framework.Abstractions;
@@ -29,19 +27,12 @@ internal sealed partial class TaskManagerView
         ManagedTasksCollectionView.SortDescriptions.Add(
             new SortDescription(nameof(ManagedTaskWrapper.CreatedAt), ListSortDirection.Descending));
 
-        Observable.FromEventPattern<PropertyChangedEventHandler, PropertyChangedEventArgs>(
-                h => PropertyChanged += h,
-                h => PropertyChanged -= h)
-            .Where(e => e.EventArgs.PropertyName == nameof(FilterText)
-                        || e.EventArgs.PropertyName == nameof(FilterType))
-            .Throttle(TimeSpan.FromMilliseconds(250))
-            .DistinctUntilChanged()
-            .ObserveOnUI()
-            .Subscribe(_ =>
-                {
-                    RefreshCollectionView();
-                }
-            ).DisposeWith(CompositeDisposable);
+        this.SubscribeFilterChanged(
+                () => (FilterText, FilterType),
+                RefreshCollectionView,
+                nameof(FilterText),
+                nameof(FilterType))
+            .DisposeWith(CompositeDisposable);
     }
 
     private IEventAggregator EventAggregator { get; }
@@ -49,9 +40,6 @@ internal sealed partial class TaskManagerView
     private ITaskManager TaskManager { get; }
 
     private TaskManagerState TaskManagerState { get; }
-
-    private bool FirstRending { get; set; } = true;
-
 
     private void OnManagedCreateFaulted(ManagedTaskCreateFaultedEvent obj)
     {
@@ -146,15 +134,9 @@ internal sealed partial class TaskManagerView
         CompositeDisposable.Dispose();
     }
 
-    private void OnTaskManagerViewLoaded(object sender, RoutedEventArgs e)
+    protected override void InternalOnLoaded()
     {
-        if (!FirstRending)
-        {
-            return;
-        }
-
-        FirstRending = false;
-
+        base.InternalOnLoaded();
 
         ManagedTasks.Clear();
         var tasks = TaskManager.GetAllTasks();

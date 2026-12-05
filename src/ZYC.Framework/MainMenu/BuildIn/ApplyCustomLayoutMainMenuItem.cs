@@ -1,6 +1,5 @@
 ﻿using Microsoft.Extensions.Logging;
 using ZYC.CoreToolkit.Extensions.Autofac.Attributes;
-using ZYC.Framework.Abstractions;
 using ZYC.Framework.Abstractions.MainMenu;
 using ZYC.Framework.Abstractions.Notification.Toast;
 using ZYC.Framework.Abstractions.Workspace;
@@ -41,8 +40,7 @@ internal class ApplyCustomLayoutMainMenuItem : MainMenuItem
             }
             catch (Exception e)
             {
-                Logger.Error(e);
-                ToastManager.PromptException(e);
+                ToastManager.PromptException(e, Logger);
             }
         });
     }

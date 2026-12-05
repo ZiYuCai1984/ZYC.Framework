@@ -1,12 +1,12 @@
 ﻿using System.ComponentModel;
 using System.Runtime.CompilerServices;
-using System.Windows;
 using Autofac;
 using Microsoft.Extensions.Logging;
 using ZYC.CoreToolkit.Extensions.Autofac.Attributes;
 using ZYC.Framework.Abstractions;
 using ZYC.Framework.Abstractions.MainMenu;
 using ZYC.Framework.Abstractions.Notification.Toast;
+using ZYC.Framework.Core;
 using ZYC.Framework.Modules.MCP.Server.Abstractions;
 
 namespace ZYC.Framework.Modules.MCP.Server.UI;
@@ -28,6 +28,8 @@ internal partial class MCPServerStatusBarItemView : INotifyPropertyChanged
         MCPServerConfig = mcpServerConfig;
 
         InitializeComponent();
+
+        this.OnFirstLoaded(OnMCPServerStatusBarItemViewFirstLoaded);
     }
 
     private IToastManager ToastManager { get; }
@@ -38,29 +40,16 @@ internal partial class MCPServerStatusBarItemView : INotifyPropertyChanged
 
     private MCPServerConfig MCPServerConfig { get; }
 
-    private bool FirstRending { get; set; } = true;
-
     public IMainMenuItem[] MainMenuItems { get; set; } = [];
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
-    private async void OnMCPServerStatusBarItemViewLoaded(object sender, RoutedEventArgs e)
+    private async void OnMCPServerStatusBarItemViewFirstLoaded()
     {
         try
         {
-            if (!FirstRending)
-            {
-                return;
-            }
-
-            FirstRending = false;
             MainMenuItems = LifetimeScope.Resolve<IMCPServerMainMenuItemsProvider>().SubItems;
             OnPropertyChanged(nameof(MainMenuItems));
-
-            //if (MCPServerConfig.AutoStart)
-            //{
-            //    await StartServerAsync();
-            //}
         }
         catch
         {

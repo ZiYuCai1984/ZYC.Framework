@@ -11,8 +11,7 @@
              xmlns:abstractions="clr-namespace:ZYC.Framework.Modules.MCP.Server.Abstractions;assembly=ZYC.Framework.Modules.MCP.Server.Abstractions"
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="800"
-             DataContext="{Binding RelativeSource={RelativeSource Self}}"
-             Loaded="OnMCPServerStatusBarItemViewLoaded">
+             DataContext="{Binding RelativeSource={RelativeSource Self}}">
     <UserControl.Resources>
         <ResourceDictionary Source="pack://application:,,,/ZYC.Framework;component/Styles/BottomRightDropDownButton.xaml" />
     </UserControl.Resources>

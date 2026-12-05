@@ -56,8 +56,7 @@ internal class
         }
         catch (Exception e)
         {
-            Logger.Error(e);
-            ToastManager.PromptException(e);
+            ToastManager.PromptException(e, Logger);
         }
     }
 

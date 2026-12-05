@@ -1,5 +1,6 @@
 ﻿using System.ComponentModel;
 using System.Reactive.Disposables;
+using System.Reactive.Disposables.Fluent;
 using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Controls;
@@ -36,7 +37,9 @@ public abstract class PageBase : UserControl, IDisposable, INotifyPropertyChange
             ComponentTools.TryCallInitializeComponent(this);
         }
 
-        Loaded += OnLoaded;
+        // ReSharper disable once VirtualMemberCallInConstructor
+        this.OnFirstLoaded(InternalOnLoaded)
+            .DisposeWith(CompositeDisposable);
 
         var grid = new Grid();
         grid.Margin = new Thickness(16, 0, 16, 0);
@@ -85,13 +88,10 @@ public abstract class PageBase : UserControl, IDisposable, INotifyPropertyChange
         set => SetValue(TitleProperty, value);
     }
 
-    private bool FirstRending { get; set; } = true;
-
     protected CompositeDisposable CompositeDisposable { get; } = new();
 
     public virtual void Dispose()
     {
-        Loaded -= OnLoaded;
         CompositeDisposable.Dispose();
     }
 
@@ -132,17 +132,6 @@ public abstract class PageBase : UserControl, IDisposable, INotifyPropertyChange
         grid.Children.Add(contentPresenter);
 
         return grid;
-    }
-
-    private void OnLoaded(object sender, RoutedEventArgs e)
-    {
-        if (!FirstRending)
-        {
-            return;
-        }
-
-        FirstRending = false;
-        InternalOnLoaded();
     }
 
     protected virtual void InternalOnLoaded()

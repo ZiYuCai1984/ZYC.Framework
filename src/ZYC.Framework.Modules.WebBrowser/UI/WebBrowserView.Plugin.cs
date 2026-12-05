@@ -1,6 +1,5 @@
 ﻿using System.IO;
 using Autofac;
-using ZYC.Framework.Abstractions;
 using ZYC.Framework.Abstractions.Notification.Toast;
 using ZYC.Framework.Core.Commands;
 using ZYC.Framework.Modules.ChromeExtensions.Abstractions;
@@ -87,8 +86,7 @@ internal partial class WebBrowserView
         }
         catch (Exception ex)
         {
-            Logger.Error(ex);
-            ToastManager.PromptException(ex);
+            ToastManager.PromptException(ex, Logger);
         }
     }
 

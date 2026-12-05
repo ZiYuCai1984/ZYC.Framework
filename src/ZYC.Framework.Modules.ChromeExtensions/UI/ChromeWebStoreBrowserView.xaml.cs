@@ -192,8 +192,7 @@ internal sealed partial class ChromeWebStoreBrowserView
                 return;
             }
 
-            Logger.Error(ex);
-            ToastManager.PromptException(ex);
+            ToastManager.PromptException(ex, Logger);
         }
         finally
         {
@@ -229,23 +228,16 @@ internal sealed partial class ChromeWebStoreBrowserView
         }
 
         IsBusy = true;
-        var handler = AppBusyWindow.Enqueue();
-        handler.Title = title;
-        handler.ShowProgress = true;
-        handler.IsProgressIndeterminate = true;
-
         try
         {
-            await action();
+            await AppBusyWindow.RunAsync(title, action);
         }
         catch (Exception ex)
         {
-            Logger.Error(ex);
-            ToastManager.PromptException(ex);
+            ToastManager.PromptException(ex, Logger);
         }
         finally
         {
-            handler.Close();
             IsBusy = false;
         }
     }

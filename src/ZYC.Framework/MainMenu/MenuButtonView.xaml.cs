@@ -1,10 +1,10 @@
 ﻿using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
-using System.Windows;
 using ZYC.CoreToolkit.Extensions.Autofac.Attributes;
 using ZYC.Framework.Abstractions.Config;
 using ZYC.Framework.Abstractions.MainMenu;
+using ZYC.Framework.Core;
 
 namespace ZYC.Framework.MainMenu;
 
@@ -18,6 +18,8 @@ public sealed partial class MenuButtonView
         MainMenuConfig = mainMenuConfig;
 
         InitializeComponent();
+
+        this.OnFirstLoaded(OnMenuButtonViewFirstLoaded);
     }
 
     private IMainMenuManager MainMenuManager { get; }
@@ -26,19 +28,10 @@ public sealed partial class MenuButtonView
 
     public ObservableCollection<IMainMenuItem?> MainMenuItems { get; } = new();
 
-    private bool FirstRending { get; set; } = true;
-
     public event PropertyChangedEventHandler? PropertyChanged;
 
-    private void OnMenuButtonViewLoaded(object sender, RoutedEventArgs e)
+    private void OnMenuButtonViewFirstLoaded()
     {
-        if (!FirstRending)
-        {
-            return;
-        }
-
-        FirstRending = false;
-
         MainMenuItems.Clear();
 
         var items = MainMenuManager.GetSortedItems();

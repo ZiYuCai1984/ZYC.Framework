@@ -1,5 +1,4 @@
-﻿using System.Windows;
-using ZYC.CoreToolkit.Extensions.Autofac.Attributes;
+﻿using ZYC.CoreToolkit.Extensions.Autofac.Attributes;
 using ZYC.Framework.Abstractions;
 using ZYC.Framework.Core.Commands;
 
@@ -14,22 +13,11 @@ public partial class InnerErrorView : IInnerErrorView
         ErrorViewWrapSwitchCommand = errorViewWrapSwitchCommand;
 
         InitializeComponent();
+
+        this.OnFirstLoaded(() => TextEditor.Text = Exception.ToString());
     }
 
     public Exception Exception { get; }
 
     public ErrorViewWrapSwitchCommand ErrorViewWrapSwitchCommand { get; }
-
-    private bool FirstRending { get; set; } = true;
-
-    private void OnInnerErrorViewLoaded(object sender, RoutedEventArgs e)
-    {
-        if (!FirstRending)
-        {
-            return;
-        }
-
-        FirstRending = false;
-        TextEditor.Text = Exception.ToString();
-    }
 }

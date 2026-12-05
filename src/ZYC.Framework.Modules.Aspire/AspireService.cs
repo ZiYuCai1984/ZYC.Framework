@@ -149,8 +149,7 @@ internal partial class AspireService
             }
             catch (Exception e)
             {
-                Logger.Error(e);
-                ToastManager.PromptException(e);
+                ToastManager.PromptException(e, Logger);
 
                 await ImplStopAsync(e);
                 EventAggregator.Publish(new AspireServiceStartFaultedAndDisposeFinishedEvent(e));
