@@ -11,6 +11,13 @@
     <PackageReference Include="ZYC.CoreToolkit.CodeGenerator" />
   </ItemGroup>
   <ItemGroup>
+    <!-- Private browser extensions installed by WebViewHostBase, see PrivateBrowserExtensionInstaller.
+         Each top-level folder is one extension; the logical name keeps its relative path. -->
+    <None Remove="BrowserExtensions\**" />
+    <EmbeddedResource Include="BrowserExtensions\**\*"
+                      LogicalName="ZYC.Framework.WebView2.BrowserExtensions/%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\Thirdparty\ZYC.Titanium.Web.Proxy\ZYC.Titanium.Web.Proxy.csproj" />
     <ProjectReference Include="..\ZYC.Framework.Abstractions\ZYC.Framework.Abstractions.csproj" />
     <ProjectReference Include="..\ZYC.Framework.Core\ZYC.Framework.Core.csproj" />

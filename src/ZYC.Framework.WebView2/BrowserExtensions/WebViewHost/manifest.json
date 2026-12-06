@@ -1,0 +1,14 @@
+﻿{
+  "manifest_version": 3,
+  "name": "ZYC.Framework WebViewHost",
+  "version": "1.0.0",
+  "description": "Private browser extension installed by ZYC.Framework.WebView2 into every WebViewHostBase profile.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwEE3t8PasEN1QLq7LITIN46uAPViWKwzpvU5C6geeNrQ4/x0lckQKva2kKXOXlN0bqoiN7EhZn6ZhB8d4PWVG6b4PTeDgfkBy9Pa+C4ur2TQP1gcY0c/woYNUqaRJgWIQ6iPbLErQV6Z9Ag78IrmcQRGvIeBsct5dzsB95VBl6EB2MwuPinUu7Cd0IVANd6oEGV+77ujR1TKcTJdTKCFD5NmMmREnG70rToxLpd6TiUSNF14oJmSzHPp8oreE5qjaGtnj8jFIoaYLQEDHETk+vhFKbZvjhqZffVtuvTLQnbedaz4fbbZsLbsbytiLbCO7pH4BgulLlns2nWbfcBDzQIDAQAB",
+  "content_scripts": [
+    {
+      "matches": [ "<all_urls>" ],
+      "js": [ "content.js" ],
+      "run_at": "document_idle"
+    }
+  ]
+}
