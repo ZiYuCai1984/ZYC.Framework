@@ -1,10 +1,9 @@
-﻿using System.Security.Cryptography;
+﻿using ZYC.Framework.WebView2;
 
 namespace ZYC.Framework.Modules.ChromeExtensions;
 
 internal static class ChromeExtensionId
 {
-    private const int ExtensionIdLength = 32;
     private const string ChromeWebStoreHost = "chromewebstore.google.com";
 
     public static string Normalize(string value)
@@ -15,7 +14,7 @@ internal static class ChromeExtensionId
         }
 
         extensionId = value.Trim().ToLowerInvariant();
-        if (!IsValid(extensionId))
+        if (!BrowserExtensionIdTools.IsValid(extensionId))
         {
             throw new ArgumentException($"Invalid Chrome Web Store extension id <{value}>.", nameof(value));
         }
@@ -55,7 +54,7 @@ internal static class ChromeExtensionId
         foreach (var segment in segments.Skip(detailIndex + 1).Reverse())
         {
             var candidate = segment.Trim().ToLowerInvariant();
-            if (IsValid(candidate))
+            if (BrowserExtensionIdTools.IsValid(candidate))
             {
                 extensionId = candidate;
                 return true;
@@ -63,42 +62,6 @@ internal static class ChromeExtensionId
         }
 
         return false;
-    }
-
-    public static bool IsValid(string value)
-    {
-        if (value.Length != ExtensionIdLength)
-        {
-            return false;
-        }
-
-        return value.All(c => c is >= 'a' and <= 'p');
-    }
-
-    public static string FromPublicKey(ReadOnlySpan<byte> publicKey)
-    {
-        Span<byte> hash = stackalloc byte[32];
-        SHA256.HashData(publicKey, hash);
-        return FromCrxIdBytes(hash[..16]);
-    }
-
-    public static string FromCrxIdBytes(ReadOnlySpan<byte> crxId)
-    {
-        if (crxId.Length != ExtensionIdLength / 2)
-        {
-            throw new ArgumentException(
-                $"Invalid CRX id byte length <{crxId.Length}>.",
-                nameof(crxId));
-        }
-
-        Span<char> chars = stackalloc char[ExtensionIdLength];
-        for (var i = 0; i < crxId.Length; i++)
-        {
-            chars[i * 2] = (char)('a' + ((crxId[i] >> 4) & 0x0F));
-            chars[i * 2 + 1] = (char)('a' + (crxId[i] & 0x0F));
-        }
-
-        return new string(chars);
     }
 
     public static string CreateStoreUrl(string extensionId)

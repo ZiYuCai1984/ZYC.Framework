@@ -49,8 +49,10 @@ public class SelfProxyWebViewHostBase : WebViewHostBase
         var options = new CoreWebView2EnvironmentOptions
         {
             IsCustomCrashReportingEnabled = true,
+            AreBrowserExtensionsEnabled = true,
             AdditionalBrowserArguments = $"--proxy-server=localhost:{ProxyPort}"
         };
+        ApplyDevToolsPreferences(null);
         return CoreWebView2Environment.CreateAsync(
             null,
             null,

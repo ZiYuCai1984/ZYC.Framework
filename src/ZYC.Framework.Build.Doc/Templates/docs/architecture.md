@@ -201,7 +201,7 @@ NuGet-installed modules use a separate startup artifact: `settings/nuget.module.
 
 ZYC.Framework supports native WPF views and hybrid web content.
 
-`ZYC.Framework.WebView2` owns reusable WebView2 host infrastructure. Modules such as WebBrowser and BlazorDemo build on this surface to embed web content or web-backed experiences.
+`ZYC.Framework.WebView2` owns reusable WebView2 host infrastructure. Modules such as WebBrowser and BlazorDemo build on this surface to embed web content or web-backed experiences. Before the first navigation, `WebViewHostBase` installs the private browser extensions embedded under the project's `BrowserExtensions/` folder into the WebView2 profile; their manifest keys pin the extension ids.
 
 `ZYC.Framework.Modules.Aspire` integrates .NET Aspire. `AspireService.Build(...)` creates a `DistributedApplicationBuilder`, configures it with the existing Autofac lifetime scope, applies `AspireConfig.Environment`, and resolves all `IExtensionResourcesProvider` implementations. Extension modules can plug child resources into the Aspire app without modifying the core Aspire module.
 
@@ -451,7 +451,7 @@ NuGet でインストールされたモジュールは、別の起動アーテ�
 
 ZYC.Framework はネイティブ WPF View とハイブリッド Web コンテンツをサポートします。
 
-`ZYC.Framework.WebView2` は再利用可能な WebView2 ホスト基盤を持ちます。WebBrowser や BlazorDemo などのモジュールは、このサーフェスを使って Web コンテンツや Web ベース体験を埋め込みます。
+`ZYC.Framework.WebView2` は再利用可能な WebView2 ホスト基盤を持ちます。WebBrowser や BlazorDemo などのモジュールは、このサーフェスを使って Web コンテンツや Web ベース体験を埋め込みます。`WebViewHostBase` は最初のナビゲーションの前に、プロジェクトの `BrowserExtensions/` フォルダーに埋め込まれたプライベート browser extension を WebView2 プロファイルへインストールします。extension id は manifest key で固定されます。
 
 `ZYC.Framework.Modules.Aspire` は .NET Aspire を統合します。`AspireService.Build(...)` は `DistributedApplicationBuilder` を作成し、既存の Autofac lifetime scope で構成し、`AspireConfig.Environment` を適用し、すべての `IExtensionResourcesProvider` 実装を解決します。拡張モジュールは、コア Aspire モジュールを変更せずに子リソースを Aspire アプリへ差し込めます。
 
@@ -701,7 +701,7 @@ NuGet 安装的模块使用单独的启动产物：`settings/nuget.module.assets
 
 ZYC.Framework 支持原生 WPF View 和混合 Web 内容。
 
-`ZYC.Framework.WebView2` 拥有可复用的 WebView2 Host 基础设施。WebBrowser、BlazorDemo 等模块基于这个能力嵌入 Web 内容或 Web 化体验。
+`ZYC.Framework.WebView2` 拥有可复用的 WebView2 Host 基础设施。WebBrowser、BlazorDemo 等模块基于这个能力嵌入 Web 内容或 Web 化体验。`WebViewHostBase` 在首次导航前，把项目 `BrowserExtensions/` 目录下嵌入的私有 browser extension 安装到 WebView2 profile；extension id 由 manifest key 固定。
 
 `ZYC.Framework.Modules.Aspire` 集成 .NET Aspire。`AspireService.Build(...)` 创建 `DistributedApplicationBuilder`，使用现有 Autofac lifetime scope 配置它，应用 `AspireConfig.Environment`，并解析所有 `IExtensionResourcesProvider` 实现。扩展模块可以把子资源插入 Aspire app，而不需要修改核心 Aspire 模块。
 
@@ -951,7 +951,7 @@ NuGet 安裝的模組使用獨立的啟動產物：`settings/nuget.module.assets
 
 ZYC.Framework 支援原生 WPF View 與混合 Web 內容。
 
-`ZYC.Framework.WebView2` 擁有可重用的 WebView2 Host 基礎設施。WebBrowser、BlazorDemo 等模組基於這個能力嵌入 Web 內容或 Web 化體驗。
+`ZYC.Framework.WebView2` 擁有可重用的 WebView2 Host 基礎設施。WebBrowser、BlazorDemo 等模組基於這個能力嵌入 Web 內容或 Web 化體驗。`WebViewHostBase` 在首次導覽前，將專案 `BrowserExtensions/` 目錄下內嵌的私有 browser extension 安裝到 WebView2 profile；extension id 由 manifest key 固定。
 
 `ZYC.Framework.Modules.Aspire` 整合 .NET Aspire。`AspireService.Build(...)` 建立 `DistributedApplicationBuilder`，使用現有 Autofac lifetime scope 進行配置，套用 `AspireConfig.Environment`，並解析所有 `IExtensionResourcesProvider` 實作。擴充模組可以將子資源插入 Aspire app，而不需要修改核心 Aspire 模組。
 
@@ -1201,7 +1201,7 @@ NuGet으로 설치된 모듈은 별도의 시작 아티팩트인 `settings/nuget
 
 ZYC.Framework는 네이티브 WPF View와 하이브리드 Web 콘텐츠를 지원합니다.
 
-`ZYC.Framework.WebView2`는 재사용 가능한 WebView2 Host 인프라를 소유합니다. WebBrowser와 BlazorDemo 같은 모듈은 이 표면을 기반으로 Web 콘텐츠나 Web 기반 경험을 임베드합니다.
+`ZYC.Framework.WebView2`는 재사용 가능한 WebView2 Host 인프라를 소유합니다. WebBrowser와 BlazorDemo 같은 모듈은 이 표면을 기반으로 Web 콘텐츠나 Web 기반 경험을 임베드합니다. `WebViewHostBase`는 첫 탐색 전에 프로젝트의 `BrowserExtensions/` 폴더에 포함된 비공개 browser extension을 WebView2 프로필에 설치합니다. extension id는 manifest key로 고정됩니다.
 
 `ZYC.Framework.Modules.Aspire`는 .NET Aspire를 통합합니다. `AspireService.Build(...)`는 `DistributedApplicationBuilder`를 만들고, 기존 Autofac lifetime scope로 구성하며, `AspireConfig.Environment`를 적용하고, 모든 `IExtensionResourcesProvider` 구현을 해석합니다. 확장 모듈은 핵심 Aspire 모듈을 수정하지 않고도 자식 리소스를 Aspire 앱에 연결할 수 있습니다.
 

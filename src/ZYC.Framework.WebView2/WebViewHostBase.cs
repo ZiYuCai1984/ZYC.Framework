@@ -158,6 +158,7 @@ public abstract partial class WebViewHostBase : UserControl,
             AreBrowserExtensionsEnabled = true,
             IsCustomCrashReportingEnabled = false
         };
+        ApplyDevToolsPreferences(WebView2UserDataFolder);
         return CoreWebView2Environment.CreateAsync(
             null,
             WebView2UserDataFolder,
@@ -214,6 +215,8 @@ public abstract partial class WebViewHostBase : UserControl,
         OnWebViewHostApplySettings();
 
         HookEvent();
+
+        await EnsurePrivateBrowserExtensionsAsync();
 
         CoreWebView2BrowserExtensions = (await CoreWebView2.Profile.GetBrowserExtensionsAsync()).ToArray();
 

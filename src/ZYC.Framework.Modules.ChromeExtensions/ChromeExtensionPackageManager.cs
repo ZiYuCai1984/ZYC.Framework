@@ -10,6 +10,7 @@ using System.Text.Json.Nodes;
 using ZYC.CoreToolkit.Extensions.Autofac.Attributes;
 using ZYC.Framework.Abstractions;
 using ZYC.Framework.Modules.ChromeExtensions.Abstractions;
+using ZYC.Framework.WebView2;
 
 namespace ZYC.Framework.Modules.ChromeExtensions;
 
@@ -551,7 +552,7 @@ internal class ChromeExtensionPackageManager : IChromeExtensionPackageManager, I
         packageStream.ReadExactly(publicKey);
 
         if (!string.Equals(
-                ChromeExtensionId.FromPublicKey(publicKey),
+                BrowserExtensionIdTools.FromPublicKey(publicKey),
                 extensionId,
                 StringComparison.OrdinalIgnoreCase))
         {
@@ -613,7 +614,7 @@ internal class ChromeExtensionPackageManager : IChromeExtensionPackageManager, I
         foreach (var publicKey in publicKeys)
         {
             if (string.Equals(
-                    ChromeExtensionId.FromPublicKey(publicKey),
+                    BrowserExtensionIdTools.FromPublicKey(publicKey),
                     extensionId,
                     StringComparison.OrdinalIgnoreCase))
             {
@@ -632,7 +633,7 @@ internal class ChromeExtensionPackageManager : IChromeExtensionPackageManager, I
             if (field.FieldNumber == 1
                 && field.Value.Length == 16)
             {
-                extensionId = ChromeExtensionId.FromCrxIdBytes(field.Value);
+                extensionId = BrowserExtensionIdTools.FromCrxIdBytes(field.Value);
                 return true;
             }
         }
