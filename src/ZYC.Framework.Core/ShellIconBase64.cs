@@ -31,6 +31,16 @@ public static class ShellIconBase64
 
     public static string? TryGetFolderIconPngBase64(string parsingName)
     {
+        return TryGetIconPngBase64(parsingName);
+    }
+
+    /// <summary>
+    ///     Gets the shell icon of a folder, file (e.g. an executable) or other shell item as a Base64-encoded PNG.
+    /// </summary>
+    /// <param name="parsingName">The shell parsing name or file system path of the item.</param>
+    /// <returns>The Base64-encoded PNG, or <c>null</c> when no icon is available.</returns>
+    public static string? TryGetIconPngBase64(string parsingName)
+    {
         if (string.IsNullOrWhiteSpace(parsingName))
         {
             return null;
