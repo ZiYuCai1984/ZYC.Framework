@@ -17,6 +17,13 @@ internal class Module : ModuleBase
         lifetimeScope.RegisterTabItemFactory<CLITabItemFactory>();
         lifetimeScope.RegisterToolsMainMenuItem<CLIMainMenuItem>();
 
+        var cliConfig = lifetimeScope.Resolve<CLIConfig>();
+        var cliState = lifetimeScope.Resolve<CLIState>();
+
+        CLIIconTools.UpdateIcon(cliConfig, cliState);
+        cliConfig.ObserveProperty(nameof(CLIConfig.StartupCommandLine))
+            .Subscribe(_ => CLIIconTools.UpdateIcon(cliConfig, cliState));
+
 
         var appContext = lifetimeScope.Resolve<IAppContext>();
 
