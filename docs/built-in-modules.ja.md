@@ -52,6 +52,7 @@
 | `TextEditor` | File/Open メニューとルーティング タブ | text preview/edit 面を提供し、generic `file://` preview を扱う。 |
 | `Translator` | Aspire command-line resource | Aspire が利用可能な場合、LibreTranslate sidecar を登録する。 |
 | `Update` | About メニューとルーティング タブ | update check を提供し、tab/workspace restore 後に起動時チェックできる。 |
+| `WebView2Scripts` | Extensions メニューとルーティング タブ | 監視フォルダー内の userscript 形式の `*.js` ファイルを管理し、有効なものを `IWebViewScriptProvider` 経由ですべての WebView2 host に注入する。 |
 | `WebBrowser` | Tools メニューと WebView2 タブ | Host 内で browser tab を開く。 |
 
 ## Shell と Diagnostics モジュール

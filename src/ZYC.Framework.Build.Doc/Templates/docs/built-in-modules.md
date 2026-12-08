@@ -52,6 +52,7 @@ At startup, the module loader scans the application directory for assemblies nam
 | `TextEditor` | File/Open menu and routed tabs | Provides text preview and edit surfaces, including generic `file://` preview handling. |
 | `Translator` | Aspire command-line resource | Registers LibreTranslate as an Aspire-launched sidecar when Aspire support is available. |
 | `Update` | About menu and routed tab | Provides update checking; can check after tab/workspace restore. |
+| `WebView2Scripts` | Extensions menu and routed tab | Manages userscript-style `*.js` files in a watched folder and injects the enabled ones into every WebView2 host through `IWebViewScriptProvider`. |
 | `WebBrowser` | Tools menu and WebView2 tab | Opens browser tabs inside the host. |
 
 ## Shell and Diagnostics Modules
@@ -157,6 +158,7 @@ When documenting or troubleshooting module loading, start from the compiled outp
 | `TextEditor` | File/Open メニューとルーティング タブ | text preview/edit 面を提供し、generic `file://` preview を扱う。 |
 | `Translator` | Aspire command-line resource | Aspire が利用可能な場合、LibreTranslate sidecar を登録する。 |
 | `Update` | About メニューとルーティング タブ | update check を提供し、tab/workspace restore 後に起動時チェックできる。 |
+| `WebView2Scripts` | Extensions メニューとルーティング タブ | 監視フォルダー内の userscript 形式の `*.js` ファイルを管理し、有効なものを `IWebViewScriptProvider` 経由ですべての WebView2 host に注入する。 |
 | `WebBrowser` | Tools メニューと WebView2 タブ | Host 内で browser tab を開く。 |
 
 ## Shell と Diagnostics モジュール
@@ -262,6 +264,7 @@ await tabManager.NavigateAsync(HexEditorModuleConstants.CreateEditorUri(fileUri)
 | `TextEditor` | File/Open 菜单和路由 Tab | 提供 text preview/edit 表面，包括 generic `file://` preview handling。 |
 | `Translator` | Aspire command-line resource | 在 Aspire 可用时注册 LibreTranslate sidecar。 |
 | `Update` | About 菜单和路由 Tab | 提供更新检查；可在 tab/workspace restore 后执行启动检查。 |
+| `WebView2Scripts` | Extensions 菜单和路由 Tab | 管理监视目录中的 userscript 风格 `*.js` 文件，并通过 `IWebViewScriptProvider` 把已启用的脚本注入所有 WebView2 host。 |
 | `WebBrowser` | Tools 菜单和 WebView2 Tab | 在 Host 内打开浏览器 Tab。 |
 
 ## Shell 与诊断模块
@@ -367,6 +370,7 @@ await tabManager.NavigateAsync(HexEditorModuleConstants.CreateEditorUri(fileUri)
 | `TextEditor` | File/Open 選單與路由 Tab | 提供 text preview/edit 表面，包括 generic `file://` preview handling。 |
 | `Translator` | Aspire command-line resource | 在 Aspire 可用時註冊 LibreTranslate sidecar。 |
 | `Update` | About 選單與路由 Tab | 提供更新檢查；可在 tab/workspace restore 後執行啟動檢查。 |
+| `WebView2Scripts` | Extensions 選單與路由 Tab | 管理監視資料夾中的 userscript 風格 `*.js` 檔案，並透過 `IWebViewScriptProvider` 把已啟用的腳本注入所有 WebView2 host。 |
 | `WebBrowser` | Tools 選單與 WebView2 Tab | 在 Host 內開啟瀏覽器 Tab。 |
 
 ## Shell 與診斷模組
@@ -472,6 +476,7 @@ await tabManager.NavigateAsync(HexEditorModuleConstants.CreateEditorUri(fileUri)
 | `TextEditor` | File/Open 메뉴와 라우팅 탭 | text preview/edit 표면을 제공하며 generic `file://` preview handling을 포함합니다. |
 | `Translator` | Aspire command-line resource | Aspire가 사용 가능할 때 LibreTranslate sidecar를 등록합니다. |
 | `Update` | About 메뉴와 라우팅 탭 | 업데이트 확인을 제공하며 tab/workspace restore 뒤 시작 시 확인할 수 있습니다. |
+| `WebView2Scripts` | Extensions 메뉴와 라우팅 탭 | 감시 폴더의 userscript 형식 `*.js` 파일을 관리하고, 활성화된 스크립트를 `IWebViewScriptProvider`를 통해 모든 WebView2 host에 주입합니다. |
 | `WebBrowser` | Tools 메뉴와 WebView2 탭 | Host 안에서 browser tab을 엽니다. |
 
 ## Shell 및 Diagnostics 모듈

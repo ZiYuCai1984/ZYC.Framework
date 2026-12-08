@@ -1,0 +1,241 @@
+﻿<page:PageBase x:Class="ZYC.Framework.Modules.WebView2Scripts.UI.WebView2ScriptsView"
+               x:ClassModifier="internal"
+               xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+               xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+               xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+               xmlns:page="clr-namespace:ZYC.Framework.Core.Page;assembly=ZYC.Framework.Core"
+               xmlns:core="clr-namespace:ZYC.Framework.Core;assembly=ZYC.Framework.Core"
+               xmlns:buttons="clr-namespace:ZYC.Framework.Core.Buttons;assembly=ZYC.Framework.Core"
+               xmlns:converters="clr-namespace:ZYC.Framework.Core.Converters;assembly=ZYC.Framework.Core"
+               xmlns:markupEx="clr-namespace:ZYC.Framework.Core.MarkupEx;assembly=ZYC.Framework.Core"
+               xmlns:commands="clr-namespace:ZYC.Framework.Core.Commands;assembly=ZYC.Framework.Core"
+               xmlns:localizations="clr-namespace:ZYC.Framework.Core.Localizations;assembly=ZYC.Framework.Core"
+               mc:Ignorable="d"
+               d:DesignHeight="640"
+               d:DesignWidth="1120"
+               Title="{localizations:L WebView2 Scripts}"
+               DataContext="{Binding RelativeSource={RelativeSource Self}}">
+    <page:PageBase.HeaderAdditionContent>
+        <StackPanel HorizontalAlignment="Right"
+                    VerticalAlignment="Center"
+                    Orientation="Horizontal">
+            <buttons:IconButton Text="{localizations:L New Script}"
+                                Kind="FilePlusOutline"
+                                Margin="0 0 8 0"
+                                Click="OnNewScriptButtonClick" />
+            <buttons:IconButton Text="{localizations:L Open Folder}"
+                                Kind="FolderOutline"
+                                Command="{markupEx:LifetimeScopeResolve commands:OpenFolderInExplorerCommand}"
+                                CommandParameter="{Binding ScriptsDirectory}" />
+        </StackPanel>
+    </page:PageBase.HeaderAdditionContent>
+
+    <Grid>
+        <core:SplitView Visibility="{Binding ScriptsCount,Converter={converters:IntToVisibilityConverter}}"
+                        Ratio="0.38"
+                        MinLeftWidth="360"
+                        MinRightWidth="420">
+            <core:SplitView.LeftContent>
+                <Border Margin="0 8 0 0">
+                    <ListBox BorderThickness="0"
+                             ItemsSource="{Binding Scripts}"
+                             SelectedItem="{Binding SelectedScript,Mode=TwoWay}"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                             ScrollViewer.VerticalScrollBarVisibility="Auto"
+                             Loaded="OnScriptsListBoxLoaded">
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem">
+                                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                            </Style>
+                        </ListBox.ItemContainerStyle>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="32" />
+                                        <ColumnDefinition />
+                                    </Grid.ColumnDefinitions>
+
+                                    <CheckBox VerticalAlignment="Top"
+                                              Margin="0 2 0 0"
+                                              ToolTip="{localizations:L Enabled}"
+                                              IsChecked="{Binding IsEnabled,Mode=OneWay}"
+                                              Click="OnEnabledCheckBoxClick" />
+
+                                    <StackPanel Grid.Column="1"
+                                                Margin="8 0 0 0">
+                                        <TextBlock FontWeight="SemiBold"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   Text="{Binding Name}" />
+                                        <TextBlock Margin="0 4 0 0"
+                                                   Opacity="0.72"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   Text="{Binding Id}" />
+                                        <TextBlock Margin="0 4 0 0"
+                                                   Foreground="{DynamicResource MahApps.Brushes.Validation4}"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   Text="{localizations:L Has problems}"
+                                                   Visibility="{Binding Problems,Converter={converters:EnumerableToVisibilityConverter}}" />
+                                    </StackPanel>
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Border>
+            </core:SplitView.LeftContent>
+
+            <core:SplitView.RightContent>
+                <Border Margin="0 8 0 0"
+                        Padding="16 16 0 16">
+                    <Grid>
+                        <ContentControl Content="{Binding SelectedScript}"
+                                        Visibility="{Binding SelectedScript,Converter={converters:NullToVisibilityConverter}}">
+                            <ContentControl.ContentTemplate>
+                                <DataTemplate>
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition />
+                                        </Grid.RowDefinitions>
+
+                                        <DockPanel Margin="0 0 0 16"
+                                                   VerticalAlignment="Center">
+                                            <StackPanel DockPanel.Dock="Right"
+                                                        VerticalAlignment="Center"
+                                                        Orientation="Horizontal">
+                                                <buttons:IconButton Text="{localizations:L Edit}"
+                                                                    Kind="TextBoxEditOutline"
+                                                                    Margin="8 0 0 0"
+                                                                    Click="OnEditButtonClick" />
+                                            </StackPanel>
+                                            <StackPanel>
+                                                <TextBlock FontSize="16"
+                                                           FontWeight="SemiBold"
+                                                           TextTrimming="CharacterEllipsis"
+                                                           Text="{Binding Name}" />
+                                                <TextBlock Margin="0 4 0 0"
+                                                           Foreground="Green"
+                                                           Text="{localizations:L Enabled}"
+                                                           Visibility="{Binding IsEnabled,Converter={converters:BoolToVisibilityConverter}}" />
+                                                <TextBlock Margin="0 4 0 0"
+                                                           Opacity="0.72"
+                                                           Text="{localizations:L Disabled}"
+                                                           Visibility="{Binding IsEnabled,Converter={converters:BoolToVisibilityConverter Reverse=True}}" />
+                                            </StackPanel>
+                                        </DockPanel>
+
+                                        <Separator Grid.Row="1" />
+
+                                        <ScrollViewer Grid.Row="2"
+                                                      Margin="0 16 0 0"
+                                                      HorizontalScrollBarVisibility="Disabled"
+                                                      VerticalScrollBarVisibility="Auto">
+                                            <StackPanel>
+                                                <StackPanel Visibility="{Binding Problems,Converter={converters:EnumerableToVisibilityConverter}}">
+                                                    <TextBlock FontWeight="SemiBold"
+                                                               Foreground="{DynamicResource MahApps.Brushes.Validation4}"
+                                                               Text="{localizations:L Problems}" />
+                                                    <ItemsControl Margin="16 4 0 12"
+                                                                  ItemsSource="{Binding Problems}">
+                                                        <ItemsControl.ItemTemplate>
+                                                            <DataTemplate>
+                                                                <TextBlock Margin="0 0 0 4"
+                                                                           TextWrapping="Wrap"
+                                                                           Foreground="{DynamicResource MahApps.Brushes.Validation4}"
+                                                                           Text="{Binding}" />
+                                                            </DataTemplate>
+                                                        </ItemsControl.ItemTemplate>
+                                                    </ItemsControl>
+                                                </StackPanel>
+
+                                                <TextBlock FontWeight="SemiBold"
+                                                           Text="{localizations:L Script}" />
+                                                <TextBlock Margin="16 4 0 12"
+                                                           TextWrapping="Wrap">
+                                                    <Run Text="Description" />
+                                                    <Run Text=" : " />
+                                                    <Run Text="{Binding Description,Mode=OneWay}" />
+                                                </TextBlock>
+                                                <TextBlock Margin="16 0 0 12">
+                                                    <Run Text="Version" />
+                                                    <Run Text=" : " />
+                                                    <Run Text="{Binding Version,Mode=OneWay}" />
+                                                </TextBlock>
+                                                <TextBlock Margin="16 0 0 12">
+                                                    <Run Text="Run At" />
+                                                    <Run Text=" : " />
+                                                    <Run Text="{Binding RunAt,Mode=OneWay}" />
+                                                </TextBlock>
+                                                <TextBlock Margin="16 0 0 12">
+                                                    <Run Text="No Frames" />
+                                                    <Run Text=" : " />
+                                                    <Run Text="{Binding IsNoFrames,Mode=OneWay}" />
+                                                </TextBlock>
+
+                                                <TextBlock Margin="0 8 0 4"
+                                                           FontWeight="SemiBold"
+                                                           Text="{localizations:L Runs On}" />
+                                                <ItemsControl Margin="16 0 0 12"
+                                                              ItemsSource="{Binding Includes}">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <TextBlock Margin="0 0 0 4"
+                                                                       TextWrapping="Wrap"
+                                                                       Text="{Binding}" />
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+
+                                                <StackPanel Visibility="{Binding Excludes,Converter={converters:EnumerableToVisibilityConverter}}">
+                                                    <TextBlock Margin="0 8 0 4"
+                                                               FontWeight="SemiBold"
+                                                               Text="{localizations:L Never Runs On}" />
+                                                    <ItemsControl Margin="16 0 0 12"
+                                                                  ItemsSource="{Binding Excludes}">
+                                                        <ItemsControl.ItemTemplate>
+                                                            <DataTemplate>
+                                                                <TextBlock Margin="0 0 0 4"
+                                                                           TextWrapping="Wrap"
+                                                                           Text="{Binding}" />
+                                                            </DataTemplate>
+                                                        </ItemsControl.ItemTemplate>
+                                                    </ItemsControl>
+                                                </StackPanel>
+
+                                                <TextBlock Margin="0 8 0 4"
+                                                           FontWeight="SemiBold"
+                                                           Text="{localizations:L File}" />
+                                                <TextBlock Margin="16 0 0 12"
+                                                           TextWrapping="Wrap">
+                                                    <Run Text="Path" />
+                                                    <Run Text=" : " />
+                                                    <Run Text="{Binding FilePath,Mode=OneWay}" />
+                                                </TextBlock>
+                                                <TextBlock Margin="16 0 0 12">
+                                                    <Run Text="Last Write Time" />
+                                                    <Run Text=" : " />
+                                                    <Run Text="{Binding LastWriteTime,Mode=OneWay}" />
+                                                </TextBlock>
+                                            </StackPanel>
+                                        </ScrollViewer>
+                                    </Grid>
+                                </DataTemplate>
+                            </ContentControl.ContentTemplate>
+                        </ContentControl>
+
+                        <TextBlock HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"
+                                   Opacity="0.72"
+                                   Text="{localizations:L Select a script}"
+                                   Visibility="{Binding SelectedScript,Converter={converters:NullToVisibilityConverter Reverse=True}}" />
+                    </Grid>
+                </Border>
+            </core:SplitView.RightContent>
+        </core:SplitView>
+
+        <page:NoItemView
+            Visibility="{Binding ScriptsCount,Converter={converters:IntToVisibilityConverter Reverse=True}}" />
+    </Grid>
+</page:PageBase>

@@ -35,12 +35,12 @@
                 <buttons:IconButton
                     Kind="Reload"
                     Text="Reload"
-                    Margin="0 0 16 0"
+                    Margin="0 0 8 0"
                     Click="OnReloadButtonClick">
                 </buttons:IconButton>
                 <buttons:IconButton Text="Save"
                     Kind="ContentSaveOutline"
-                    Margin="0 0 16 0"
+                    Margin="0 0 8 0"
                     Click="OnSaveButtonClick">
                 </buttons:IconButton>
                 <buttons:IconButton Kind="ContentSaveMoveOutline"

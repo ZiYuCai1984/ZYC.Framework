@@ -52,6 +52,7 @@
 | `TextEditor` | File/Open 菜单和路由 Tab | 提供 text preview/edit 表面，包括 generic `file://` preview handling。 |
 | `Translator` | Aspire command-line resource | 在 Aspire 可用时注册 LibreTranslate sidecar。 |
 | `Update` | About 菜单和路由 Tab | 提供更新检查；可在 tab/workspace restore 后执行启动检查。 |
+| `WebView2Scripts` | Extensions 菜单和路由 Tab | 管理监视目录中的 userscript 风格 `*.js` 文件，并通过 `IWebViewScriptProvider` 把已启用的脚本注入所有 WebView2 host。 |
 | `WebBrowser` | Tools 菜单和 WebView2 Tab | 在 Host 内打开浏览器 Tab。 |
 
 ## Shell 与诊断模块

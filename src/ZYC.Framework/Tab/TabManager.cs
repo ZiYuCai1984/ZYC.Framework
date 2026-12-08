@@ -619,6 +619,7 @@ internal partial class TabManager : ITabManager
                 if (existing != null)
                 {
                     instance = existing;
+                    await TryNavigateReusedTabItemAsync(existing, uri);
                 }
                 else
                 {
@@ -681,6 +682,28 @@ internal partial class TabManager : ITabManager
         }
 
         return instance;
+    }
+
+    /// <summary>
+    ///     Passes a URI that reuses a single-instance tab to that tab, so that it can apply the parts the tab's
+    ///     own URI does not have, such as a query that selects an item.
+    /// </summary>
+    private async Task TryNavigateReusedTabItemAsync(ITabItemInstance instance, Uri uri)
+    {
+        if (instance is not INavigableTabItemInstance navigable || UriTools.Equals(instance.Uri, uri))
+        {
+            return;
+        }
+
+        try
+        {
+            await navigable.TryNavigateAsync(uri);
+        }
+        catch (Exception e)
+        {
+            // The tab stays as it was; a failed navigation must not replace a reused tab with an error tab.
+            Logger.Error(e);
+        }
     }
 
     private void AttachTabItemInstance(Guid workspaceId, ITabItemInstance instance, int? insertIndex = null)

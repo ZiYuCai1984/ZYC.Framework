@@ -52,6 +52,7 @@
 | `TextEditor` | File/Open 메뉴와 라우팅 탭 | text preview/edit 표면을 제공하며 generic `file://` preview handling을 포함합니다. |
 | `Translator` | Aspire command-line resource | Aspire가 사용 가능할 때 LibreTranslate sidecar를 등록합니다. |
 | `Update` | About 메뉴와 라우팅 탭 | 업데이트 확인을 제공하며 tab/workspace restore 뒤 시작 시 확인할 수 있습니다. |
+| `WebView2Scripts` | Extensions 메뉴와 라우팅 탭 | 감시 폴더의 userscript 형식 `*.js` 파일을 관리하고, 활성화된 스크립트를 `IWebViewScriptProvider`를 통해 모든 WebView2 host에 주입합니다. |
 | `WebBrowser` | Tools 메뉴와 WebView2 탭 | Host 안에서 browser tab을 엽니다. |
 
 ## Shell 및 Diagnostics 모듈

@@ -21,6 +21,13 @@ public partial interface IAppContext
     string GetLogsDirectory();
 
     /// <summary>
+    ///     Gets the data directory: content that users create, such as libraries, documents and histories, as opposed
+    ///     to configuration and state in the settings directory. Resetting settings does not touch it.
+    /// </summary>
+    /// <returns>The data directory path.</returns>
+    string GetDataDirectory();
+
+    /// <summary>
     ///     Gets the app root directory.
     /// </summary>
     /// <returns>The settings directory path.</returns>
