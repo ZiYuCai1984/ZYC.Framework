@@ -52,6 +52,7 @@ At startup, the module loader scans the application directory for assemblies nam
 | `TextEditor` | File/Open menu and routed tabs | Provides text preview and edit surfaces, including generic `file://` preview handling. |
 | `Translator` | Aspire command-line resource | Registers LibreTranslate as an Aspire-launched sidecar when Aspire support is available. |
 | `Update` | About menu and routed tab | Provides update checking; can check after tab/workspace restore. |
+| `WebView2Scripts` | Extensions menu and routed tab | Manages userscript-style `*.js` files in a watched folder and injects the enabled ones into every WebView2 host through `IWebViewScriptProvider`. |
 | `WebBrowser` | Tools menu and WebView2 tab | Opens browser tabs inside the host. |
 
 ## Shell and Diagnostics Modules

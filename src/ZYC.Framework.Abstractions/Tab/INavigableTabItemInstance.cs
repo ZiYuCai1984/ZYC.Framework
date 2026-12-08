@@ -10,6 +10,11 @@ public interface INavigableTabItemInstance : ITabItemInstance
     ///     After its content changes URI, update the tab reference and call
     ///     <see cref="ITabManager.NotifyUriChangedAsync" />.
     /// </summary>
+    /// <remarks>
+    ///     The tab manager also calls this when a single-instance factory reuses the tab for a URI that differs
+    ///     from the one in <see cref="ITabItemInstance.TabReference" />, such as one with a query that selects an
+    ///     item. There it ignores the result and logs exceptions instead of replacing the tab.
+    /// </remarks>
     /// <param name="uri">The requested absolute URI.</param>
     /// <returns>
     ///     True when the request is accepted, without waiting for content to finish loading;

@@ -6,46 +6,39 @@
 
 ## 🆕 New Features
 
-* Added constants for the order of the built-in menu items, so extensions can place their items relative to them, for example `Order => TabItemHeaderContextMenuItemOrder.Close + 5`:
-  * `TabItemHeaderContextMenuItemOrder` (`ZYC.Framework.Abstractions.Tab`) for the tab header context menu.
-  * `TaskbarMenuPriority` (`ZYC.Framework.Abstractions.TaskbarMenu`) for the tray icon menu.
-  * `ViewMainMenuPriority` and `AboutMainMenuPriority` (`ZYC.Framework.Abstractions.MainMenu`) for the items of the "View" and "About" main menus. The "About" menu groups items by `AboutMainMenuAnchors` first; the priority orders items within a group.
-* Added `TabItemHeaderContextMenuItemBase` (`ZYC.Framework.Core.MenuItems`), the base class for tab header context menu items. Its constructor receives the tab whose header was clicked, exposes it as `TabItemInstance`, and uses it as the default `CommandParameter`, so a command item only sets `Header` and `Command` in XAML.
-* Added helpers for code that modules used to repeat:
-  * `IAppBusyWindow.RunAsync(title, action)` shows the busy window with an indeterminate progress bar while the action runs.
-  * `IToastManager.PromptException(exception, logger)` logs an exception and shows it as a toast. Overloads accept `IAppLogger` and `ILogger`.
-  * `FrameworkElementTools.OnFirstLoaded(element, action)` runs an action once, the first time the element is loaded, or immediately when it is already loaded.
-  * `ReactiveExtensions.SubscribeFilterChanged(...)` calls back on the UI thread after the given properties stop changing for 250 ms, for search boxes that filter a collection view.
-  * `ExplorerTools.OpenFolder(...)` opens a folder in Windows Explorer, or in a built-in file explorer tab.
-  * `DebouncedFileWatcher` watches a single file and calls back on the dispatcher thread once the file stops changing.
-  * `SettingGroup.MatchesFilter(filterText)` matches a filter text against the group name and its setting names.
+* Added the `WebView2Scripts` module, a userscript manager for WebView2 hosts. It watches a folder of `*.js` files and injects the enabled ones into every `WebViewHostBase`:
+  * A script declares itself in a `==UserScript==` header with `@name`, `@version`, `@description`, `@match`/`@include`, `@exclude`, `@run-at` (`document-start`, `document-end` or `document-idle`) and `@noframes`. A pattern is a glob where `*` matches any text, `*` or `<all_urls>` for every URL, or a regular expression written as `/source/flags`.
+  * Scripts run in the page's main world, like `@grant none`. `@require`, `@resource` and `@grant` values other than `none` are not supported; the module reports them as problems of the script.
+  * The folder is the source of truth: files added, edited, renamed or deleted there are picked up automatically, and a page that a changed script acts on is reloaded (`WebView2ScriptsConfig.ReloadMatchingPagesOnChange`). The folder defaults to `WebView2Scripts` in the settings directory; set `WebView2ScriptsConfig.ScriptsDirectory` to use another one.
+  * The "WebView2 Scripts" page in the Extensions menu lists the scripts and the problems found in their headers, enables or disables them, creates a new script from a template, opens a script in the text editor, and opens the folder.
+  * Other modules can manage the scripts through `IWebView2ScriptsManager` (`ZYC.Framework.Modules.WebView2Scripts.Abstractions`).
+* Added `IWebView2ScriptsProvider` and `IWebView2Script` (`ZYC.Framework.Abstractions.WebView2`), so any module can supply scripts to WebView2 hosts. `WebViewHostBase` injects the scripts of every registered provider before the first navigation, and again whenever a provider raises `ScriptsChanged`. The menu bar shows a "Scripts" button that lists the scripts matching the current page; clicking one opens its `NavigateUri`.
+* `WebViewHostBase` now installs the framework's private browser extensions into its WebView2 profile before the first navigation. They are embedded in `ZYC.Framework.WebView2`, and the `key` in each `manifest.json` pins the extension id. This release ships a placeholder `ZYC.Framework WebViewHost` extension.
+* WebView2 hosts add a "Show Menu Bar" check item to the page's context menu, which shows or hides the menu bar. `IsMenuBarVisible` now has a public setter.
+* Added a data directory for content that users create, such as libraries, documents and histories, as opposed to the configuration and state kept in the settings directory:
+  * `IAppContext.GetDataDirectory()` returns the `data` folder under the app root. Resetting the settings does not touch it.
+  * `IDataFileManager` (`ZYC.Framework.Core`) opens JSON data files: `OpenJsonFile<T>` for a single file and `OpenJsonFileSet<TKey, T>` for one file per key, such as one per document. A file is read on first use and saved after changes, and the pending changes of every open file are written when the app exits. `GetDirectory(owner)` returns the folder of the module that a type belongs to.
+* Added helpers:
+  * `EnumerableToVisibilityConverter` (`ZYC.Framework.Core.Converters`) shows an element when a collection has items. Set `Reverse` to invert it.
+  * `ShellIconBase64.TryGetIconPngBase64(path)` gets the shell icon of a file, such as an executable, or of a folder as a Base64-encoded PNG.
 
 ---
 
 ## 🛠 Improvements
 
-* Tab header context menu items are now created each time the menu opens, with the current tab passed to their constructor. They no longer bind to `PlacementTarget.DataContext`, which removes the binding errors this caused, and the "Move To" item builds its workspace list when the menu opens instead of polling for the tab every 100 ms.
-* The `react` project template's `ClientApp/tsconfig.json` now also includes `vite.config.ts`.
-
----
-
-## 🐛 Fixes
-
-* Fixed the tray icon menu not using the MahApps menu styles. The menu skipped application resources (`InheritanceBehavior.SkipToThemeNext`), so `MahApps.Styles.ContextMenu` was never found and the menu items lost their MahApps brushes.
-* Fixed "Reset All" in the Settings module dropping installed NuGet modules. `NuGetModuleState` is now marked `[SkipReset]`: resetting it left the modules loaded but shown as not installed, so they could not be uninstalled, and the next install rebuilt `nuget.module.assets.json` without them.
+* CLI tabs and the CLI item in the Tools menu now show the icon of the executable in `CLIConfig.StartupCommandLine`. The executable is looked up the way Windows runs a command line, `PATH` included; the icon is cached in `CLIState` and updated when the setting changes. A tab started with its own command line keeps the default icon.
+* When a URI reuses a single-instance tab but differs from the tab's own URI, for example by a query that selects an item, the tab manager now passes it to `INavigableTabItemInstance.TryNavigateAsync`. A failure is logged and the tab stays as it was.
+* The Edge DevTools Welcome tab and its "Show Welcome after each update" option are now turned off for WebView2 hosts.
+* The project templates now set the version of `ZYC.CoreToolkit.Extensions.Persistence`, so a project can reference it without a version.
+* Updated `ZYC.CoreToolkit` to 4.0.9.
 
 ---
 
 ## 🔄 Compatibility
 
-* `ContextMenuItemBase` (`ZYC.Framework.Core.MenuItems`) is replaced by `TabItemHeaderContextMenuItemBase`. To migrate a tab header context menu item:
-  * Change the XAML root to `TabItemHeaderContextMenuItemBase`.
-  * Add a constructor that takes an `ITabItemInstance`, passes it to `base(...)`, and calls `InitializeComponent()`. Remove `InternalOnMenuItemBaseLoaded`.
-  * Change `Order` to `public override int Order`.
-  * Remove the `CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}"` binding and use `TabItemInstance` instead.
-  * The item is created again every time the menu opens, so do not keep state between openings. Assign values in code rather than binding to plain CLR properties of the item: such a binding keeps the item alive.
-* Renamed `FullScreennCommandExecutedEvent` to `FullScreenCommandExecutedEvent`.
-* Renamed `IStarQuickBarItemsProvider.CheckIsStared` to `CheckIsStarred`.
+* `IAppContext` has a new member, `GetDataDirectory()`. A class outside the framework that implements `IAppContext` must add it.
+* `WebViewHostBase` now injects the scripts of registered `IWebView2ScriptsProvider`s, installs the private browser extensions, adds "Show Menu Bar" to the page's context menu, and writes the DevTools preferences into its User Data Folder. A host that must not do one of these overrides the matching property to return `false`: `IsWebView2ScriptsEnabled`, `IsPrivateBrowserExtensionsEnabled`, `IsMenuBarToggleInContextMenu` or `IsDevToolsWelcomeDisabled`. Browser extensions belong to a WebView2 profile, so a host that must not run them also needs its own `WebView2UserDataFolder`.
+* `SelfProxyWebViewHostBase` now creates its WebView2 environment with `AreBrowserExtensionsEnabled = true`.
 
 ---
 

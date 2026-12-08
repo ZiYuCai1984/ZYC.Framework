@@ -57,6 +57,8 @@
     <Project Path="ZYC.Framework.Modules.Translator/ZYC.Framework.Modules.Translator.csproj" />
     <Project Path="ZYC.Framework.Modules.Update.Abstractions/ZYC.Framework.Modules.Update.Abstractions.csproj" />
     <Project Path="ZYC.Framework.Modules.Update/ZYC.Framework.Modules.Update.csproj" />
+    <Project Path="ZYC.Framework.Modules.WebView2Scripts.Abstractions/ZYC.Framework.Modules.WebView2Scripts.Abstractions.csproj" />
+    <Project Path="ZYC.Framework.Modules.WebView2Scripts/ZYC.Framework.Modules.WebView2Scripts.csproj" />
     <Project Path="ZYC.Framework.Modules.WebBrowser.Abstractions/ZYC.Framework.Modules.WebBrowser.Abstractions.csproj" />
     <Project Path="ZYC.Framework.Modules.WebBrowser/ZYC.Framework.Modules.WebBrowser.csproj" />
   </Folder>
