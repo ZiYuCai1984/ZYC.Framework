@@ -12,6 +12,11 @@ internal partial class AppContext
         return GetLogsDirectory();
     }
 
+    string IAppContext.GetDataDirectory()
+    {
+        return GetDataDirectory();
+    }
+
     string IAppContext.GetAppRootDirectory()
     {
         return GetAppRootDirectory();
@@ -63,6 +68,11 @@ internal partial class AppContext
     public static string GetSettingsDirectory()
     {
         return Path.Combine(GetAppRootDirectory(), "settings");
+    }
+
+    public static string GetDataDirectory()
+    {
+        return Path.Combine(GetAppRootDirectory(), "data");
     }
 
     public static string GetProcessFileName()

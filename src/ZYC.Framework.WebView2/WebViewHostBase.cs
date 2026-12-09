@@ -218,6 +218,8 @@ public abstract partial class WebViewHostBase : UserControl,
 
         await EnsurePrivateBrowserExtensionsAsync();
 
+        await EnsureWebView2ScriptsAsync();
+
         CoreWebView2BrowserExtensions = (await CoreWebView2.Profile.GetBrowserExtensionsAsync()).ToArray();
 
         await InternalWebViewHostLoadedAsync();
@@ -461,6 +463,11 @@ public abstract partial class WebViewHostBase : UserControl,
         EventDisposables.Hook(
                 () => coreWebView2.BasicAuthenticationRequested += OnBasicAuthenticationRequested,
                 () => coreWebView2.BasicAuthenticationRequested -= OnBasicAuthenticationRequested)
+            .DisposeWith(CompositeDisposable);
+
+        EventDisposables.Hook(
+                () => coreWebView2.ContextMenuRequested += OnMenuBarContextMenuRequested,
+                () => coreWebView2.ContextMenuRequested -= OnMenuBarContextMenuRequested)
             .DisposeWith(CompositeDisposable);
 
         EventDisposables.Hook(

@@ -1,9 +1,11 @@
-﻿using Autofac;
+﻿using System.Diagnostics;
+using Autofac;
+using Microsoft.Web.WebView2.Core;
 using ZYC.Framework.Abstractions;
 using ZYC.Framework.Core.Commands;
+using ZYC.Framework.Core.Localizations;
 using ZYC.Framework.WebView2.Commands;
 using ZYC.Framework.WebView2.Menu;
-using Debugger = System.Diagnostics.Debugger;
 
 namespace ZYC.Framework.WebView2;
 
@@ -16,6 +18,8 @@ public partial class WebViewHostBase
     private CommandBase? _goForwardCommand;
 
     private CommandBase? _homePageCommand;
+
+    private bool _isMenuBarVisible = true;
 
     private CommandBase? _openDevToolsWindowCommand;
 
@@ -100,7 +104,22 @@ public partial class WebViewHostBase
 
     private bool IsMenuBarSetuped { get; set; }
 
-    public virtual bool IsMenuBarVisible { get; private set; } = true;
+    public virtual bool IsMenuBarVisible
+    {
+        get => _isMenuBarVisible;
+        set
+        {
+            if (_isMenuBarVisible == value)
+            {
+                return;
+            }
+
+            _isMenuBarVisible = value;
+            OnPropertyChanged();
+        }
+    }
+
+    protected virtual bool IsMenuBarToggleInContextMenu => true;
 
     protected virtual ExtendedMenuItem[] WebViewHostBaseExtendedMenuItems { get; } = [];
 
@@ -164,5 +183,29 @@ public partial class WebViewHostBase
     public void GoForward()
     {
         CoreWebView2?.GoForward();
+    }
+
+    private void OnMenuBarContextMenuRequested(object? sender, CoreWebView2ContextMenuRequestedEventArgs e)
+    {
+        if (!IsMenuBarToggleInContextMenu)
+        {
+            return;
+        }
+
+        var environment = CoreWebView2.Environment;
+        var menuItems = e.MenuItems;
+
+        if (menuItems.Count > 0
+            && menuItems[^1].Kind != CoreWebView2ContextMenuItemKind.Separator)
+        {
+            menuItems.Add(environment.CreateContextMenuItem(
+                string.Empty, null, CoreWebView2ContextMenuItemKind.Separator));
+        }
+
+        var menuBarItem = environment.CreateContextMenuItem(
+            L.T("Show Menu Bar"), null, CoreWebView2ContextMenuItemKind.CheckBox);
+        menuBarItem.IsChecked = IsMenuBarVisible;
+        menuBarItem.CustomItemSelected += (_, _) => IsMenuBarVisible = !IsMenuBarVisible;
+        menuItems.Add(menuBarItem);
     }
 }

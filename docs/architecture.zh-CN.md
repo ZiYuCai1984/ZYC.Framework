@@ -201,7 +201,7 @@ NuGet 安装的模块使用单独的启动产物：`settings/nuget.module.assets
 
 ZYC.Framework 支持原生 WPF View 和混合 Web 内容。
 
-`ZYC.Framework.WebView2` 拥有可复用的 WebView2 Host 基础设施。WebBrowser、BlazorDemo 等模块基于这个能力嵌入 Web 内容或 Web 化体验。
+`ZYC.Framework.WebView2` 拥有可复用的 WebView2 Host 基础设施。WebBrowser、BlazorDemo 等模块基于这个能力嵌入 Web 内容或 Web 化体验。`WebViewHostBase` 在首次导航前，把项目 `BrowserExtensions/` 目录下嵌入的私有 browser extension 安装到 WebView2 profile；extension id 由 manifest key 固定。
 
 `ZYC.Framework.Modules.Aspire` 集成 .NET Aspire。`AspireService.Build(...)` 创建 `DistributedApplicationBuilder`，使用现有 Autofac lifetime scope 配置它，应用 `AspireConfig.Environment`，并解析所有 `IExtensionResourcesProvider` 实现。扩展模块可以把子资源插入 Aspire app，而不需要修改核心 Aspire 模块。
 

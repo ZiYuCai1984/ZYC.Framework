@@ -12,6 +12,7 @@
     <PackageReference Update="ZYC.CoreToolkit.Extensions.Autofac" Version="$(V_ZYC_CoreToolkit)" />
     <PackageReference Update="ZYC.CoreToolkit.Extensions.Settings" Version="$(V_ZYC_CoreToolkit)" />
     <PackageReference Update="ZYC.CoreToolkit.Extensions.WebView2" Version="$(V_ZYC_CoreToolkit)" />
+    <PackageReference Update="ZYC.CoreToolkit.Extensions.Persistence" Version="$(V_ZYC_CoreToolkit)" />
   </ItemGroup>
 
   <ItemGroup>

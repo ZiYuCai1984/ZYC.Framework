@@ -85,6 +85,61 @@
                     <StackPanel Orientation="Horizontal" />
                 </ItemsPanelTemplate>
             </ItemsControl.ItemsPanel>
+            <mah:DropDownButton
+                BorderThickness="1"
+                Padding="0"
+                Margin="0 0 0 0"
+                VerticalContentAlignment="Center"
+                mah:ControlsHelper.CornerRadius="3"
+                BorderBrush="{StaticResource MahApps.Brushes.Gray6}"
+                Background="{StaticResource MahApps.Brushes.Gray10}"
+                ItemsSource="{Binding MatchedWebView2Scripts}"
+                Visibility="{Binding HasWebView2ScriptsProviders,Converter={converters:BoolToVisibilityConverter}}">
+
+                <mah:DropDownButton.Style>
+                    <Style BasedOn="{StaticResource {x:Type mah:DropDownButton}}"
+                           TargetType="{x:Type mah:DropDownButton}">
+                        <Style.Triggers>
+                            <Trigger Property="HasItems" Value="False">
+                                <Setter Property="IsEnabled" Value="False" />
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </mah:DropDownButton.Style>
+
+                <mah:DropDownButton.ItemContainerStyle>
+                    <Style BasedOn="{StaticResource {x:Type MenuItem}}"
+                           TargetType="{x:Type MenuItem}">
+                        <Setter Property="Header" Value="{Binding Name}" />
+                        <Setter Property="ToolTip" Value="{Binding Id}" />
+                        <Setter Property="MinWidth" Value="160" />
+                        <Setter Property="Command"
+                                Value="{markupEx:LifetimeScopeResolve commands:NavigateCommand}" />
+                        <Setter Property="CommandParameter" Value="{Binding NavigateUri}" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding NavigateUri}" Value="{x:Null}">
+                                <Setter Property="IsEnabled" Value="False" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </mah:DropDownButton.ItemContainerStyle>
+
+                <mah:DropDownButton.Content>
+                    <DockPanel>
+                        <iconPacks:PackIconMaterial Kind="ScriptTextOutline"
+                                                    Height="16"
+                                                    Width="16"
+                                                    HorizontalAlignment="Center"
+                                                    VerticalAlignment="Center"
+                                                    DockPanel.Dock="Left"
+                                                    Margin="8 0 8 0" />
+                        <TextBlock FontSize="10"
+                                   VerticalAlignment="Center"
+                                   FontWeight="Bold"
+                                   Text="{Binding MatchedWebView2Scripts,Converter={localConverters:WebView2ScriptsButtonTextConverter}}" />
+                    </DockPanel>
+                </mah:DropDownButton.Content>
+            </mah:DropDownButton>
             <mah:SplitButton
                 BorderThickness="1"
                 Padding="0"

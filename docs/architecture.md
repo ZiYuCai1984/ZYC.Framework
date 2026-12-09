@@ -201,7 +201,7 @@ NuGet-installed modules use a separate startup artifact: `settings/nuget.module.
 
 ZYC.Framework supports native WPF views and hybrid web content.
 
-`ZYC.Framework.WebView2` owns reusable WebView2 host infrastructure. Modules such as WebBrowser and BlazorDemo build on this surface to embed web content or web-backed experiences.
+`ZYC.Framework.WebView2` owns reusable WebView2 host infrastructure. Modules such as WebBrowser and BlazorDemo build on this surface to embed web content or web-backed experiences. Before the first navigation, `WebViewHostBase` installs the private browser extensions embedded under the project's `BrowserExtensions/` folder into the WebView2 profile; their manifest keys pin the extension ids.
 
 `ZYC.Framework.Modules.Aspire` integrates .NET Aspire. `AspireService.Build(...)` creates a `DistributedApplicationBuilder`, configures it with the existing Autofac lifetime scope, applies `AspireConfig.Environment`, and resolves all `IExtensionResourcesProvider` implementations. Extension modules can plug child resources into the Aspire app without modifying the core Aspire module.
 

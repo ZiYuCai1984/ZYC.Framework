@@ -201,7 +201,7 @@ NuGet으로 설치된 모듈은 별도의 시작 아티팩트인 `settings/nuget
 
 ZYC.Framework는 네이티브 WPF View와 하이브리드 Web 콘텐츠를 지원합니다.
 
-`ZYC.Framework.WebView2`는 재사용 가능한 WebView2 Host 인프라를 소유합니다. WebBrowser와 BlazorDemo 같은 모듈은 이 표면을 기반으로 Web 콘텐츠나 Web 기반 경험을 임베드합니다.
+`ZYC.Framework.WebView2`는 재사용 가능한 WebView2 Host 인프라를 소유합니다. WebBrowser와 BlazorDemo 같은 모듈은 이 표면을 기반으로 Web 콘텐츠나 Web 기반 경험을 임베드합니다. `WebViewHostBase`는 첫 탐색 전에 프로젝트의 `BrowserExtensions/` 폴더에 포함된 비공개 browser extension을 WebView2 프로필에 설치합니다. extension id는 manifest key로 고정됩니다.
 
 `ZYC.Framework.Modules.Aspire`는 .NET Aspire를 통합합니다. `AspireService.Build(...)`는 `DistributedApplicationBuilder`를 만들고, 기존 Autofac lifetime scope로 구성하며, `AspireConfig.Environment`를 적용하고, 모든 `IExtensionResourcesProvider` 구현을 해석합니다. 확장 모듈은 핵심 Aspire 모듈을 수정하지 않고도 자식 리소스를 Aspire 앱에 연결할 수 있습니다.
 
