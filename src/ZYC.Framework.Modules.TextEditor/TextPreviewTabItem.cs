@@ -8,7 +8,7 @@ using ZYC.Framework.Modules.TextEditor.UI;
 namespace ZYC.Framework.Modules.TextEditor;
 
 [Register]
-internal class TextPreviewTabItem : TabItemInstanceBase
+internal class TextPreviewTabItem : TabItemInstanceBase, IFileBackedTabItemInstance
 {
     public TextPreviewTabItem(
         ILifetimeScope lifetimeScope,
@@ -16,16 +16,14 @@ internal class TextPreviewTabItem : TabItemInstanceBase
     {
     }
 
-    private Uri DocumentUri => TabReference.Uri;
-
     public override string Host => TextEditorModuleConstants.PreviewHost;
 
-    public override string Title => TextDocumentTools.GetDisplayName(DocumentUri.LocalPath);
+    public override string Title => TextDocumentTools.GetDisplayName(TabReference.Uri.LocalPath);
 
     public override string Icon => TextEditorModuleConstants.PreviewIcon;
 
     public override bool Localization => false;
 
     public override object View => _view ??= LifetimeScope.Resolve<TextPreviewView>(
-        new TypedParameter(typeof(Uri), DocumentUri));
+        new TypedParameter(typeof(Uri), TabReference.Uri));
 }

@@ -24,6 +24,7 @@
 | 导航打开 Not Found | 没有 `ITabItemFactory` 匹配该 URI。检查路由特性、factory 注册，以及传给 `ITabManager.NavigateAsync(...)` 的 URI。 |
 | 导航打开错误页 | factory、tab item、view 或 tab 的 `LoadAsync` 失败。查看错误页和日志中的异常。 |
 | NuGet 安装的模块未生效 | 在 ModuleManager 中重新安装或更新，确认写入 `settings/nuget.module.assets.json`，然后重启 Host。 |
+| 业务数据丢失或未保存 | 查看应用根目录下的 `data/<Module>/`，而不是 `settings/`，再检查是否有 `*.corrupt-*` 文件以及日志。参见下文“业务数据文件”。 |
 | Aspire 资源不显示 | 检查模块是否注册 `IExtensionResourcesProvider` 或 `ICommandlineResourcesProvider`，以及 Aspire 是否已启用或启动。 |
 | 内嵌终端失败 | 确认终端 native DLL 已复制到输出目录中预期的 `runtimes` 文件夹。 |
 | 文档修改不显示 | 修改 `src/ZYC.Framework.Build.Doc/Templates` 下的文件，必要时再重新生成发布文档。 |
@@ -33,8 +34,8 @@
 推荐的创建流程使用全局 dotnet tool：
 
 ```bash
-dotnet tool install --global ZYC.Framework.CLI --version 1.6.6
-dotnet tool update --global ZYC.Framework.CLI --version 1.6.6
+dotnet tool install --global ZYC.Framework.CLI --version 1.6.7
+dotnet tool update --global ZYC.Framework.CLI --version 1.6.7
 zyc new MyCompany.Tools --template minimal
 ```
 
@@ -129,6 +130,18 @@ Tab 导航依赖 `ITabItemFactory`。如果打开 Not Found：
 - 在期望 config 或 state 类型存在之前，确认模块程序集已被发现；
 - 确认 settings 文件位于 Host 的 settings 目录，而不是源码树；
 - 不要只把契约类型放在 abstractions 程序集中，然后期待它生成运行时 state。
+
+## 业务数据文件
+
+通过 `IDataFileManager` 打开的文件位于应用根目录的 `data/<Module>/`，与 `settings/`、`logs/` 并列。业务数据丢失或未保存时：
+
+- 查看 `data/` 而不是 `settings/`；该文件夹只在首次写入后出现，Reset All 也不会改动它；
+- 如果模块文件夹名称不符合预期，检查传给 `GetDirectory(...)` 的类型：名称来自该类型所在的程序集，因此共享库中的类型会对应该库的文件夹；
+- 数据文件旁出现 `<file>.corrupt-<timestamp>`，说明该文件不是有效的 `T` 或 `Validate` 抛出了异常，已改用默认值；修正数据或类型后再把文件名改回来；
+- 完全无法读取的文件（例如被其他进程锁定）会在首次使用时抛出异常，而不是回退到默认值；
+- 被移开的文件和失败的后台写入会写入日志，除非存储类设置了自己的 `OnError`；失败的写入会保持待写状态，并在下一次变更或刷新时重试；
+- 设置 `SaveDelay` 后，变更只在停顿之后或退出时写入；`IAppContext.FocusExitProcess()` 和被强制结束的进程会跳过退出时的刷新，因此在不能丢失的变更之后调用 `FlushAsync()`；
+- 设置 `OwnerContext` 后，只能在 `LoadAsync` 之后、在该线程上使用 `Value`、`Set` 和 `MarkChanged`；就地修改却没有调用 `MarkChanged` 的值不会被保存。
 
 ## 单实例与 Mutex Override
 

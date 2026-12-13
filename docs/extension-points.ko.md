@@ -26,6 +26,7 @@ ZYC.Framework 확장은 대부분 모듈과 Autofac을 통해 등록됩니다. �
 | 상태 표시줄 | `IStatusBarManager`, `IStatusBarItemsProvider` | `StatusBarManager`. |
 | 작업 표시줄 메뉴 | `ITaskbarMenuManager` | `TaskbarContextMenu`. |
 | 구성/상태 | `IConfig`, `IState` | `ModuleTools.RegisterAllFromAssembly(...)`. |
+| 비즈니스 데이터 | `IDataFileManager` | 모듈 자체 저장소. 저장되지 않은 변경은 Host가 종료 시 기록합니다. |
 | 이벤트 | `IEventAggregator` | 런타임 publish/subscribe bus. |
 | Toast | `IToastManager`, `IToast` | Toast popup host. |
 | 드래그 앤 드롭 | `IDropActionProvider` | `DropOrchestrator`. |
@@ -167,13 +168,50 @@ lifetimeScope.Resolve<ITaskbarMenuManager>()
 - 사용자가 편집하는 옵션은 `IConfig`에 둡니다.
 - 런타임 지속성은 `IState`에 둡니다.
 - 타입은 작고 버전 변화에 견딜 수 있게 유지합니다.
-- config/state를 큰 비즈니스 데이터 저장소로 사용하지 마세요.
+- config/state를 큰 비즈니스 데이터 저장소로 사용하지 마세요. 대신 아래의 비즈니스 데이터 파일을 사용합니다.
 
 ### 속성 변경 관찰
 
 `ZYC.Framework.Core.ReactiveExtensions.ObserveProperty<T>(propertyName)`는 `IObservable<T>`를 반환하며 속성 이름이 정확히 일치할 때 `PropertyChanged` 이벤트의 발신자를 전달합니다. `ObserveAnyChange<T>()`는 `IPersistedData`의 모든 속성 변경에 대해 발신자를 전달합니다. 두 메서드 모두 `INotifyPropertyChanged` 구현이 필요합니다. WPF 컨트롤을 업데이트하기 전에 `ObserveOnUI()`를 사용하고, View를 해제할 때 구독도 해제하세요.
 
 1.5.0부터 `ObserveProperty<T>`의 반환 형식은 `IObservable<System.Reactive.Unit>`에서 `IObservable<T>`로 변경되었습니다. 종속 모듈을 다시 빌드하고 형식을 명시한 관찰자나 처리 체인을 수정하세요. 후속 API에 `Unit` 스트림이 필요하면 `.Select(_ => System.Reactive.Unit.Default)`를 추가합니다.
+
+## 비즈니스 데이터
+
+라이브러리, 문서, 기록처럼 사용자가 만드는 콘텐츠는 config나 state가 아니라 데이터 파일에 저장합니다. Host는 `IDataFileManager`(네임스페이스 `ZYC.Framework.Core`)를 싱글턴으로 등록합니다. 이 서비스는 `IAppContext.GetDataDirectory()` 아래의 JSON 파일을 열고, 앱이 종료될 때 저장되지 않은 변경을 기록합니다.
+
+| | Config/state | 데이터 파일 |
+| --- | --- | --- |
+| 폴더 | `settings/` | `data/<Module>/` |
+| 읽기 | 시작 시 모든 타입 | 각 파일을 처음 사용할 때 |
+| 저장 | 종료 시 또는 `SaveAllConfig()` / `SaveAllState()` 호출 시 | 변경 후(즉시 또는 `SaveDelay` 뒤), 종료 시 남은 변경 |
+| 개수 | 타입마다 인스턴스 하나 | 문서마다 파일 하나처럼 개수 제한 없음 |
+| Reset All | 기본값으로 돌아감 | 전혀 건드리지 않음 |
+
+| `IDataFileManager` 멤버 | 용도 |
+| --- | --- |
+| `GetDirectory(Type owner)` | 모듈 폴더입니다. `data/`에 owner 어셈블리에서 얻은 모듈 이름을 붙이므로 `ZYC.Framework.Modules.Notes`와 `ZYC.Framework.Modules.Notes.Abstractions`는 모두 `data/Notes/`가 됩니다. 그 밖의 어셈블리 이름은 그대로 사용됩니다. 폴더는 첫 쓰기 때 만들어집니다. |
+| `OpenJsonFile<T>(options)` | 라이브러리 색인이나 기록 같은 JSON 파일 하나. |
+| `OpenJsonFileSet<TKey, T>(optionsOf, comparer)` | 문서마다 하나처럼 키마다 JSON 파일 하나. `Get(key)`는 처음 사용할 때 파일을 열고, `Close(key)`는 기록한 뒤 해제합니다. |
+| `FlushAll()` | 열린 모든 파일을 기록합니다. Host가 종료 시 호출하므로 모듈에서 직접 호출할 일은 거의 없습니다. |
+
+`JsonFile<T>`, `JsonFileSet<TKey, T>`, `JsonFileOptions<T>`, `BlobFolder`는 `ZYC.CoreToolkit.Extensions.Persistence`에 있으며 `ZYC.Framework.Core`가 이미 참조합니다. 주요 `JsonFileOptions<T>` 속성:
+
+| 속성 | 의미 |
+| --- | --- |
+| `Path` | 필수. 파일 경로이며 보통 `GetDirectory(...)` 아래에 둡니다. |
+| `TypeInfo` | 소스 생성 `JsonSerializerContext`의 메타데이터. 난독화해도 JSON 이름이 바뀌지 않으므로 권장합니다. null이면 `SerializerOptions`를 사용합니다. |
+| `CreateDefault` | 파일이 없거나 유효한 `T`가 아닐 때 쓰는 값. null이면 새 `T`입니다. |
+| `Validate` | 방금 읽은 값을 검사합니다. 여기서 예외가 나면 파일을 읽을 수 없는 것으로 처리합니다. |
+| `SaveDelay` | 0이면 변경할 때마다 기록합니다. 그 외에는 변경이 이 시간만큼 멈출 때까지 기다렸다가 기록합니다. |
+| `OwnerContext` | null: 파일이 자체 잠금으로 값을 보호합니다. `ReadAsync`, `UpdateAsync`, `SetAsync`를 사용하고, 그 콜백에서 같은 파일을 다시 호출하지 마세요. 설정한 경우(보통 UI 컨텍스트): 값은 그 스레드에 속하며, 그 스레드에서 `LoadAsync`, `Value`, `Set`, `MarkChanged`를 사용합니다. |
+| `OnError` | 호출자에게 throw할 수 없는 오류를 받습니다. null이면 `IDataFileManager`로 연 파일은 로그에 기록합니다. |
+
+쓰기는 원자적입니다. 내용을 임시 파일에 쓴 뒤 제자리로 옮깁니다. 파일이 있지만 유효한 `T`가 아니면 `<file>.corrupt-<timestamp>`로 이름이 바뀌고 기본값이 사용됩니다. 잠겨 있는 등 아예 읽을 수 없는 파일은 대신 예외를 던지므로, 멀쩡할 수도 있는 데이터를 나중의 저장이 덮어쓰지 않습니다.
+
+이미지나 오디오처럼 JSON에 맞지 않는 큰 콘텐츠는 `GetDirectory(...)`의 하위 폴더에 `BlobFolder`를 만듭니다. id마다 `{id}{extension}` 파일 하나를 저장하고 바로 기록하므로 `FlushAll()` 대상이 아닙니다.
+
+이 API를 사용하는 저장소 예제는 [모듈 개발](module-development.md)을 참고하세요.
 
 ## 이벤트와 Toast
 
@@ -235,6 +273,7 @@ CLI는 모듈을 로드하고 root command를 확정하기 전에 `RegisterComma
 | 가벼운 런타임 상태 표시 | Status bar provider |
 | Tray/window 명령 추가 | `ITaskbarMenuManager` |
 | 작은 설정 또는 상태 지속화 | `IConfig` / `IState` |
+| 사용자가 만든 콘텐츠 지속화 | `IDataFileManager` |
 | 런타임 동작 조정 | `IEventAggregator` |
 | 사용자 피드백 표시 | `IToastManager` |
 | dropped-file 동작 추가 | `IDropActionProvider` |

@@ -175,7 +175,63 @@ public override Task LoadAsync(ILifetimeScope lifetimeScope)
 
 `IConfig` または `IState` を実装した型は、モジュール登録中に settings ディレクトリから読み込まれ、Autofac に自動登録されます。ユーザーが編集する設定には config を、選択パス、保留中の操作、ウィンドウ状態などの実行時永続化には state を使います。
 
-大きな業務データを config/state クラスへ入れないでください。小さく、シリアライズ可能で、バージョン変更に耐えやすい形にします。
+config/state クラスは小さく、シリアライズ可能で、バージョン変更に耐えやすい形にします。ユーザーが作成するコンテンツは業務データ ファイルに置きます。
+
+## 業務データ
+
+保存したレポート、ドキュメント、履歴など、ユーザーが作成するコンテンツは、`IDataFileManager` でファイルを開くストア クラスに置きます。このモジュールのファイルは `data/Reports/` にあり、初回使用時に読み込まれ、変更後に保存され、設定のリセットでは消えません。すべてのオプションは [拡張ポイント](extension-points.md#business-data) を参照してください。
+
+```csharp
+using System.IO;
+using System.Text.Json.Serialization;
+using ZYC.CoreToolkit.Extensions.Autofac.Attributes;
+using ZYC.CoreToolkit.Extensions.Persistence;
+using ZYC.Framework.Core;
+
+namespace ZYC.Framework.Modules.Reports;
+
+[RegisterSingleInstance]
+internal class ReportStore
+{
+    public ReportStore(IDataFileManager dataFileManager)
+    {
+        var directory = Path.Combine(dataFileManager.GetDirectory(typeof(ReportStore)), "reports");
+
+        Reports = dataFileManager.OpenJsonFileSet<string, ReportDocument>(
+            id => new JsonFileOptions<ReportDocument>
+            {
+                Path = Path.Combine(directory, $"{id}.json"),
+                TypeInfo = ReportsJsonContext.Default.ReportDocument,
+                SaveDelay = TimeSpan.FromSeconds(1)
+            },
+            StringComparer.OrdinalIgnoreCase);
+    }
+
+    private JsonFileSet<string, ReportDocument> Reports { get; }
+
+    public Task<string> GetTitleAsync(string id)
+    {
+        return Reports.Get(id).ReadAsync(report => report.Title);
+    }
+
+    public Task RenameAsync(string id, string title)
+    {
+        return Reports.Get(id).UpdateAsync(report => { report.Title = title; });
+    }
+}
+
+internal class ReportDocument
+{
+    public string Title { get; set; } = "";
+}
+
+[JsonSerializable(typeof(ReportDocument))]
+internal partial class ReportsJsonContext : JsonSerializerContext
+{
+}
+```
+
+各ファイルは一度だけ開き、ストアの存続期間中保持します。マネージャーはアプリ終了時に、開いたすべてのファイルの未保存の変更を書き込みます。続行する前に確実にディスクへ書き込む必要がある変更の後は `FlushAsync()` を呼びます。
 
 ## モジュール ロードと依存関係
 
@@ -192,3 +248,4 @@ Host は `ZYC.Framework.Modules*.dll` のような標準モジュール アセ�
 - 安定した URI ルーティングには `TabItemRouteAttribute` を使う。
 - 新しいプロバイダーを追加する前に、既存のメインメニュー プロバイダーを優先する。
 - config/state クラスは小さく、シリアライズ可能に保つ。
+- ユーザーが作成するコンテンツは config/state ではなく、`IDataFileManager` で開くデータ ファイルに置く。

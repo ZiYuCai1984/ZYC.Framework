@@ -26,6 +26,7 @@ ZYC.Framework extensions are mostly registered through modules and Autofac. A mo
 | Status bar | `IStatusBarManager`, `IStatusBarItemsProvider` | `StatusBarManager`. |
 | Taskbar menu | `ITaskbarMenuManager` | `TaskbarContextMenu`. |
 | Config/state | `IConfig`, `IState` | `ModuleTools.RegisterAllFromAssembly(...)`. |
+| Business data | `IDataFileManager` | The module's own store; the host writes pending changes at exit. |
 | Events | `IEventAggregator` | Runtime publish/subscribe bus. |
 | Toasts | `IToastManager`, `IToast` | Toast popup host. |
 | Drag/drop | `IDropActionProvider` | `DropOrchestrator`. |
@@ -167,13 +168,50 @@ Guidelines:
 - Put user-editable options in `IConfig`.
 - Put runtime persistence in `IState`.
 - Keep the type small and version-tolerant.
-- Do not use config/state as a large business data store.
+- Do not use config/state as a large business data store; use the business data files described below.
 
 ### Observing Property Changes
 
 `ZYC.Framework.Core.ReactiveExtensions.ObserveProperty<T>(propertyName)` returns `IObservable<T>` and emits the `PropertyChanged` event sender when the property name matches exactly. `ObserveAnyChange<T>()` emits the sender for every property change on `IPersistedData`. Both require `INotifyPropertyChanged`; use `ObserveOnUI()` before updating WPF controls and dispose subscriptions with the owning view.
 
 Starting with 1.5.0, `ObserveProperty<T>` returns `IObservable<T>` instead of `IObservable<System.Reactive.Unit>`. Rebuild dependent modules and update explicitly typed observers or pipelines. Append `.Select(_ => System.Reactive.Unit.Default)` if a downstream API still requires a `Unit` stream.
+
+## Business Data
+
+Content that users create, such as libraries, documents, and histories, belongs in data files rather than config or state. The host registers `IDataFileManager` (namespace `ZYC.Framework.Core`) as a singleton; it opens JSON files under `IAppContext.GetDataDirectory()` and writes their pending changes when the app exits.
+
+| | Config/state | Data files |
+| --- | --- | --- |
+| Folder | `settings/` | `data/<Module>/` |
+| Read | At startup, for every type | On first use of each file |
+| Saved | At exit, or by `SaveAllConfig()` / `SaveAllState()` | After changes, at once or after `SaveDelay`; pending changes at exit |
+| Count | One instance per type | Any number, such as one file per document |
+| Reset All | Returns them to defaults | Never touches them |
+
+| `IDataFileManager` member | Use for |
+| --- | --- |
+| `GetDirectory(Type owner)` | The module's folder: `data/` plus the module name from the owner's assembly, so `ZYC.Framework.Modules.Notes` and `ZYC.Framework.Modules.Notes.Abstractions` both map to `data/Notes/`. Other assembly names are used as they are. The folder is created by the first write. |
+| `OpenJsonFile<T>(options)` | One JSON file, such as a library index or a history. |
+| `OpenJsonFileSet<TKey, T>(optionsOf, comparer)` | One JSON file per key, such as one per document. `Get(key)` opens a file on first use; `Close(key)` writes it and forgets it. |
+| `FlushAll()` | Writes every opened file. The host calls it on exit, so modules rarely need it. |
+
+`JsonFile<T>`, `JsonFileSet<TKey, T>`, `JsonFileOptions<T>`, and `BlobFolder` come from `ZYC.CoreToolkit.Extensions.Persistence`, which `ZYC.Framework.Core` already references. The main `JsonFileOptions<T>` properties:
+
+| Property | Meaning |
+| --- | --- |
+| `Path` | Required. The file, usually under `GetDirectory(...)`. |
+| `TypeInfo` | Metadata from a source-generated `JsonSerializerContext`. Preferred: JSON names stay fixed even under obfuscation. When null, `SerializerOptions` is used. |
+| `CreateDefault` | The value when there is no file or the file is not a valid `T`. Null means a new `T`. |
+| `Validate` | Checks a value just read; anything it throws makes the file count as unreadable. |
+| `SaveDelay` | Zero writes after every change; otherwise a write waits until changes pause for this long. |
+| `OwnerContext` | Null: the file guards its value with its own lock; use `ReadAsync`, `UpdateAsync`, and `SetAsync`, and do not call into the same file from their callbacks. Set, usually to the UI context: the value belongs to that thread; use `LoadAsync`, `Value`, `Set`, and `MarkChanged` there. |
+| `OnError` | Receives errors that cannot be thrown to a caller. When it is null, files opened through `IDataFileManager` log them. |
+
+Writes are atomic: the content is written to a temporary file and then moved into place. A file that exists but is not a valid `T` is renamed to `<file>.corrupt-<timestamp>` and the default is used; a file that cannot be read at all, for example because it is locked, throws instead, so a later save cannot overwrite data that may be fine.
+
+For content too large for JSON, such as images or audio, create a `BlobFolder` on a subfolder of `GetDirectory(...)`. It stores one `{id}{extension}` file per id and writes each one at once, so it is not part of `FlushAll()`.
+
+See [Module Development](module-development.md) for a store that uses these APIs.
 
 ## Events and Toasts
 
@@ -235,6 +273,7 @@ For full scaffolding commands, use explicit subcommands such as the built-in `zy
 | Show lightweight runtime status | Status bar provider |
 | Add tray/window command | `ITaskbarMenuManager` |
 | Persist small settings or state | `IConfig` / `IState` |
+| Persist content users create | `IDataFileManager` |
 | Coordinate runtime behavior | `IEventAggregator` |
 | Show user feedback | `IToastManager` |
 | Add dropped-file behavior | `IDropActionProvider` |

@@ -175,7 +175,63 @@ public override Task LoadAsync(ILifetimeScope lifetimeScope)
 
 實作 `IConfig` 或 `IState` 的型別會在模組註冊期間從 settings 目錄讀取，並自動註冊到 Autofac。使用者可編輯設定使用 config；執行階段持久化內容，例如選中路徑、待處理操作、視窗狀態，使用 state。
 
-不要把大型業務資料放進 config/state 類別。它們應保持小型、可序列化，並且能承受版本演進。
+config/state 類別應保持小型、可序列化，並且能承受版本演進。使用者建立的內容應放進業務資料檔案。
+
+## 業務資料
+
+使用者建立的內容，例如保存的報表、文件與歷史紀錄，應放在透過 `IDataFileManager` 開啟檔案的儲存類別中。本模組的檔案位於 `data/Reports/`，首次使用時讀取，變更後保存，並且不會隨設定重設。所有選項請見 [擴展點](extension-points.md#business-data)。
+
+```csharp
+using System.IO;
+using System.Text.Json.Serialization;
+using ZYC.CoreToolkit.Extensions.Autofac.Attributes;
+using ZYC.CoreToolkit.Extensions.Persistence;
+using ZYC.Framework.Core;
+
+namespace ZYC.Framework.Modules.Reports;
+
+[RegisterSingleInstance]
+internal class ReportStore
+{
+    public ReportStore(IDataFileManager dataFileManager)
+    {
+        var directory = Path.Combine(dataFileManager.GetDirectory(typeof(ReportStore)), "reports");
+
+        Reports = dataFileManager.OpenJsonFileSet<string, ReportDocument>(
+            id => new JsonFileOptions<ReportDocument>
+            {
+                Path = Path.Combine(directory, $"{id}.json"),
+                TypeInfo = ReportsJsonContext.Default.ReportDocument,
+                SaveDelay = TimeSpan.FromSeconds(1)
+            },
+            StringComparer.OrdinalIgnoreCase);
+    }
+
+    private JsonFileSet<string, ReportDocument> Reports { get; }
+
+    public Task<string> GetTitleAsync(string id)
+    {
+        return Reports.Get(id).ReadAsync(report => report.Title);
+    }
+
+    public Task RenameAsync(string id, string title)
+    {
+        return Reports.Get(id).UpdateAsync(report => { report.Title = title; });
+    }
+}
+
+internal class ReportDocument
+{
+    public string Title { get; set; } = "";
+}
+
+[JsonSerializable(typeof(ReportDocument))]
+internal partial class ReportsJsonContext : JsonSerializerContext
+{
+}
+```
+
+每個檔案只開啟一次，並在儲存類別的生命週期內一直持有：應用程式結束時，管理器會寫入它開啟的所有檔案中未保存的變更。如果某次變更必須先寫入磁碟再繼續，請在變更後呼叫 `FlushAsync()`。
 
 ## 模組載入與依賴
 
@@ -192,3 +248,4 @@ Host 會發現命名類似 `ZYC.Framework.Modules*.dll` 的標準模組組件，
 - 穩定 URI 路由使用 `TabItemRouteAttribute`。
 - 新增選單 Provider 前，優先使用既有主選單 Provider。
 - config/state 類別保持小型且可序列化。
+- 使用者建立的內容放進透過 `IDataFileManager` 開啟的資料檔案，而不是 config/state。

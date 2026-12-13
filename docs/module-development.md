@@ -175,7 +175,63 @@ Use the existing menu provider that matches the feature location, such as File, 
 
 Types implementing `IConfig` or `IState` are loaded from the settings directory during module registration and registered into Autofac automatically. Use config for user-editable settings and state for runtime persistence such as selected paths, pending operations, and window state.
 
-Do not store large business data in config/state classes. Keep them small, serializable, and version-tolerant.
+Keep config/state classes small, serializable, and version-tolerant. Content that users create belongs in business data files instead.
+
+## Business Data
+
+Keep content that users create, such as saved reports, documents, and histories, in a store class that opens its files through `IDataFileManager`. For this module the files live in `data/Reports/`; they are read on first use, saved after changes, and not reset with the settings. See [Extension Points](extension-points.md#business-data) for every option.
+
+```csharp
+using System.IO;
+using System.Text.Json.Serialization;
+using ZYC.CoreToolkit.Extensions.Autofac.Attributes;
+using ZYC.CoreToolkit.Extensions.Persistence;
+using ZYC.Framework.Core;
+
+namespace ZYC.Framework.Modules.Reports;
+
+[RegisterSingleInstance]
+internal class ReportStore
+{
+    public ReportStore(IDataFileManager dataFileManager)
+    {
+        var directory = Path.Combine(dataFileManager.GetDirectory(typeof(ReportStore)), "reports");
+
+        Reports = dataFileManager.OpenJsonFileSet<string, ReportDocument>(
+            id => new JsonFileOptions<ReportDocument>
+            {
+                Path = Path.Combine(directory, $"{id}.json"),
+                TypeInfo = ReportsJsonContext.Default.ReportDocument,
+                SaveDelay = TimeSpan.FromSeconds(1)
+            },
+            StringComparer.OrdinalIgnoreCase);
+    }
+
+    private JsonFileSet<string, ReportDocument> Reports { get; }
+
+    public Task<string> GetTitleAsync(string id)
+    {
+        return Reports.Get(id).ReadAsync(report => report.Title);
+    }
+
+    public Task RenameAsync(string id, string title)
+    {
+        return Reports.Get(id).UpdateAsync(report => { report.Title = title; });
+    }
+}
+
+internal class ReportDocument
+{
+    public string Title { get; set; } = "";
+}
+
+[JsonSerializable(typeof(ReportDocument))]
+internal partial class ReportsJsonContext : JsonSerializerContext
+{
+}
+```
+
+Open each file once and keep it for the store's lifetime: the manager writes the pending changes of every file it opened when the app exits. Call `FlushAsync()` after a change that must reach the disk before you continue.
 
 ## Module Loading and Dependencies
 
@@ -192,3 +248,4 @@ Dependencies are inferred from references to other module `*.Abstractions.dll` a
 - Use `TabItemRouteAttribute` for stable URI routing.
 - Prefer existing main menu providers before adding a new provider.
 - Keep config/state classes small and serializable.
+- Keep user-created content in data files opened through `IDataFileManager`, not in config/state.

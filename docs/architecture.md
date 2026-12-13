@@ -177,7 +177,7 @@ graph TD
 
 Factories are sorted by descending priority. `IsSingle = true` allows one tab per registered factory across all workspaces, regardless of URI parameters; opening it again focuses the existing tab and preserves its URI. `IsSingle = false` creates a new tab for each external open. Internal navigation targets an existing instance independently of this flag. When no factory matches, the shell creates a not-found tab; when creation fails, it creates an error tab.
 
-## Configuration and State
+## Configuration, State, and Data
 
 Configuration and state are discovered through marker interfaces:
 
@@ -196,6 +196,16 @@ Configuration and state are discovered through marker interfaces:
 | `AdditionalAssemblyNames` | Extra DLLs to load from the app folder in addition to standard module DLLs. |
 
 NuGet-installed modules use a separate startup artifact: `settings/nuget.module.assets.json`. When it exists, `ModuleTools.RegisterModules(...)` asks the runtime asset loader to load runtime assemblies for `net10.0-windows`.
+
+Business data, meaning content that users create such as libraries, documents, and histories, is neither config nor state. Nothing discovers it at startup: a module opens its own files in the data directory through `IDataFileManager` from `ZYC.Framework.Core`. The host keeps three folders side by side in the app root, `IAppContext.GetAppRootDirectory()`, one level above the folder that holds the executable:
+
+| Folder | `IAppContext` method | Holds | Read | Written | Reset All |
+| --- | --- | --- | --- | --- | --- |
+| `settings/` | `GetSettingsDirectory()` | `IConfig` and `IState` JSON (including `ModuleConfig`), `nuget.module.assets.json`, `mutex-id.override` | At startup | `SaveAllConfig()` / `SaveAllState()`, and at exit | Config and state return to defaults |
+| `data/` | `GetDataDirectory()` | Business data files, one subfolder per module | On first use | After changes, and pending changes at exit | Untouched |
+| `logs/` | `GetLogsDirectory()` | Log files | - | By the logger | Untouched |
+
+See [Business Data](extension-points.md#business-data) for the data file API.
 
 ## Hybrid UI and Aspire Integration
 

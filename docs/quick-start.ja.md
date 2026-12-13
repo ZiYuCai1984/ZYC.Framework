@@ -18,9 +18,9 @@
 ZYC.Framework CLI ツールをインストール、または更新します:
 
 ```bash
-dotnet tool install --global ZYC.Framework.CLI --version 1.6.6
+dotnet tool install --global ZYC.Framework.CLI --version 1.6.7
 # すでにインストール済みの場合:
-dotnet tool update --global ZYC.Framework.CLI --version 1.6.6
+dotnet tool update --global ZYC.Framework.CLI --version 1.6.7
 ```
 
 最小構成の Host プロジェクトを作成します:
@@ -44,7 +44,7 @@ zyc new MyCompany.Tools --template modular
 よく使うオプション:
 
 ```bash
-zyc new MyCompany.Tools --output ./MyCompany.Tools --package-version 1.6.6
+zyc new MyCompany.Tools --output ./MyCompany.Tools --package-version 1.6.7
 ```
 
 生成されたソリューションまたはプロジェクトを開き、スタートアップ プロジェクトに設定してデバッグを開始します。生成済みファイルには、パッケージ参照、`Module.cs`、`ModuleConfig.json`、初期ビューが含まれています。
@@ -62,7 +62,7 @@ zyc new MyCompany.Tools --output ./MyCompany.Tools --package-version 1.6.6
 
 ```xml
 <ItemGroup>
-  <PackageReference Include="ZYC.Framework.Alpha" Version="1.6.6" />
+  <PackageReference Include="ZYC.Framework.Alpha" Version="1.6.7" />
 </ItemGroup>
 ```
 
@@ -178,7 +178,3 @@ public partial class UserControl1
 
 🎉 **期待される結果**:
 ホストが起動し、`ModuleConfig.json` をスキャンして `WpfApp1` モジュールを読み込みます。登録した `UserControl1` ページがメイン インターフェイスの新しいタブとして自動的に表示されます。
-
----
-
-![quick-start-ui.png](./images/quick-start-ui.png)

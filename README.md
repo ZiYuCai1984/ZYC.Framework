@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <img src="./docs/images/app.png" alt="ZYC.Framework Logo" width="120" />
+  <img src="./src/ZYC.Framework.Build.NuGet/app.png" alt="ZYC.Framework Logo" width="120" />
 </p>
 
 <h1 align="center">ZYC.Framework</h1>
@@ -56,6 +56,13 @@ A high-performance, modular, and extensible desktop automation framework built w
 The project deeply integrates **.NET Aspire** for distributed application orchestration, and supports a hybrid approach with **Blazor** and **WebView2**, so you can choose between a Web-based UI and a native desktop experience as needed.
 
 
+<p align="center">
+  <a href="./docs/images/overview.png">
+    <img src="./docs/images/overview.png" alt="TalkingClockResource.cs alongside the file browser and Aspire console logs" width="100%" />
+  </a><br />
+  Browse files, read C# code, and follow live Aspire logs in one window
+</p>
+
 ---
 
 
@@ -100,7 +107,7 @@ Please refer to the detailed guide:
 👉 **[Quick Start (quick-start.md)](docs/quick-start.md)**
 
 
-👉 **[Download Demo Installer](https://github.com/ZiYuCai1984/ZYC.Framework/releases/download/v1.6.6/ZYC.Framework.Setup.1.6.6.exe)**
+👉 **[Download Demo Installer](https://github.com/ZiYuCai1984/ZYC.Framework/releases/download/v1.6.7/ZYC.Framework.Setup.1.6.7.exe)**
 
 ### Create a Project
 
@@ -108,8 +115,8 @@ Please refer to the detailed guide:
 The recommended way to start is the global dotnet tool. Install or update the CLI, then create a host project with `zyc new`:
 
 ```bash
-dotnet tool install --global ZYC.Framework.CLI --version 1.6.6
-dotnet tool update --global ZYC.Framework.CLI --version 1.6.6
+dotnet tool install --global ZYC.Framework.CLI --version 1.6.7
+dotnet tool update --global ZYC.Framework.CLI --version 1.6.7
 zyc new MyCompany.Tools --template minimal
 ```
 
@@ -117,7 +124,7 @@ zyc new MyCompany.Tools --template minimal
 For manual integration, the core package can still be added directly with NuGet:
 
 ```bash
-dotnet add package ZYC.Framework.Alpha --version 1.6.6
+dotnet add package ZYC.Framework.Alpha --version 1.6.7
 ```
 
 ---
@@ -187,43 +194,45 @@ Built-in modules include text preview/editing and binary editing with `HexEditor
 
 <table align="center">
   <tr>
-    <td>
-      <img src="./docs/images/workspace.png" alt="workspace" width="400" />
-      <p align="center">Workspace View</p>
+    <td align="center" valign="top">
+      <a href="./docs/images/move-tab.gif">
+        <img src="./docs/images/move-tab.gif" alt="Moving the Hex Editor tab next to a PNG preview in another workspace" width="400" />
+      </a><br />
+      Move a tab to compare a PNG with its header
     </td>
-    <td>
-      <img src="./docs/images/multiple-tabs.png" alt="multiple-tabs" width="400" />
-      <p align="center">Multiple Tabs</p>
-    </td>
-  </tr>
-  <tr>
-    <td>
-      <img src="./docs/images/workspace-4.png" alt="workspace-4" width="400" />
-      <p align="center">Multiple Workspaces</p>
-    </td>
-    <td>
-      <img src="./docs/images/workspace-4-tabs.gif" alt="workspace-4-tabs" width="400" />
-      <p align="center">Workspaces + Tabs</p>
+    <td align="center" valign="top">
+      <a href="./docs/images/blazor-host.png">
+        <img src="./docs/images/blazor-host.png" alt="BlazorDemoView.xaml.cs alongside the embedded login page" width="400" />
+      </a><br />
+      Host a Blazor page in a WPF tab
     </td>
   </tr>
   <tr>
-    <td>
-      <img src="./docs/images/aspire-dashboard.gif" alt="aspire-dashboard" width="400" />
-      <p align="center">Aspire Dashboard</p>
+    <td align="center" valign="top">
+      <a href="./docs/images/modules.png">
+        <img src="./docs/images/modules.png" alt="Local Modules showing the Aspire dependencies of Mock and Translator" width="400" />
+      </a><br />
+      See which modules depend on Aspire
     </td>
-    <td>
-      <img src="./docs/images/blazor-auth.gif" alt="blazor-auth" width="400" />
-      <p align="center">Blazor (with Auth)</p>
+    <td align="center" valign="top">
+      <a href="./docs/images/aspire-dashboard.gif">
+        <img src="./docs/images/aspire-dashboard.gif" alt="Opening the TalkingClock console logs in the Aspire dashboard" width="400" />
+      </a><br />
+      Open live logs from the Aspire resource list
     </td>
   </tr>
   <tr>
-    <td>
-      <img src="./docs/images/exception.png" alt="exception" width="400" />
-      <p align="center">Exception Handling</p>
+    <td align="center" valign="top">
+      <a href="./docs/images/taskmanager.gif">
+        <img src="./docs/images/taskmanager.gif" alt="One counting task pauses and resumes while others keep running" width="400" />
+      </a><br />
+      Pause and resume a task in Task Manager
     </td>
-    <td>
-      <img src="./docs/images/taskmanager.png" alt="taskmanager" width="400" />
-      <p align="center">Task Manager</p>
+    <td align="center" valign="top">
+      <a href="./docs/images/mcp-inspector.png">
+        <img src="./docs/images/mcp-inspector.png" alt="MCP Inspector showing the language resources returned by LanguageManager" width="400" />
+      </a><br />
+      Query language resources in MCP Inspector
     </td>
   </tr>
 </table>

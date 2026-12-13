@@ -175,7 +175,63 @@ public override Task LoadAsync(ILifetimeScope lifetimeScope)
 
 `IConfig` 또는 `IState`를 구현하는 타입은 모듈 등록 중 settings 디렉터리에서 로드되고 Autofac에 자동 등록됩니다. 사용자가 편집하는 설정에는 config를 사용하고, 선택된 경로, 대기 중인 작업, 창 상태 같은 런타임 지속성에는 state를 사용합니다.
 
-큰 비즈니스 데이터를 config/state 클래스에 저장하지 마세요. 작고, 직렬화 가능하며, 버전 변화에 견딜 수 있게 유지합니다.
+config/state 클래스는 작고, 직렬화 가능하며, 버전 변화에 견딜 수 있게 유지합니다. 사용자가 만드는 콘텐츠는 비즈니스 데이터 파일에 둡니다.
+
+## 비즈니스 데이터
+
+저장된 보고서, 문서, 기록처럼 사용자가 만드는 콘텐츠는 `IDataFileManager`로 파일을 여는 저장소 클래스에 둡니다. 이 모듈의 파일은 `data/Reports/`에 있으며, 처음 사용할 때 읽히고, 변경 후 저장되며, 설정을 초기화해도 지워지지 않습니다. 모든 옵션은 [확장 지점](extension-points.md#business-data)을 참고하세요.
+
+```csharp
+using System.IO;
+using System.Text.Json.Serialization;
+using ZYC.CoreToolkit.Extensions.Autofac.Attributes;
+using ZYC.CoreToolkit.Extensions.Persistence;
+using ZYC.Framework.Core;
+
+namespace ZYC.Framework.Modules.Reports;
+
+[RegisterSingleInstance]
+internal class ReportStore
+{
+    public ReportStore(IDataFileManager dataFileManager)
+    {
+        var directory = Path.Combine(dataFileManager.GetDirectory(typeof(ReportStore)), "reports");
+
+        Reports = dataFileManager.OpenJsonFileSet<string, ReportDocument>(
+            id => new JsonFileOptions<ReportDocument>
+            {
+                Path = Path.Combine(directory, $"{id}.json"),
+                TypeInfo = ReportsJsonContext.Default.ReportDocument,
+                SaveDelay = TimeSpan.FromSeconds(1)
+            },
+            StringComparer.OrdinalIgnoreCase);
+    }
+
+    private JsonFileSet<string, ReportDocument> Reports { get; }
+
+    public Task<string> GetTitleAsync(string id)
+    {
+        return Reports.Get(id).ReadAsync(report => report.Title);
+    }
+
+    public Task RenameAsync(string id, string title)
+    {
+        return Reports.Get(id).UpdateAsync(report => { report.Title = title; });
+    }
+}
+
+internal class ReportDocument
+{
+    public string Title { get; set; } = "";
+}
+
+[JsonSerializable(typeof(ReportDocument))]
+internal partial class ReportsJsonContext : JsonSerializerContext
+{
+}
+```
+
+각 파일은 한 번만 열고 저장소가 살아 있는 동안 유지합니다. 매니저는 앱이 종료될 때 자신이 연 모든 파일의 저장되지 않은 변경을 기록합니다. 계속 진행하기 전에 디스크에 반드시 기록되어야 하는 변경 뒤에는 `FlushAsync()`를 호출합니다.
 
 ## 모듈 로딩과 의존성
 
@@ -192,3 +248,4 @@ Host는 `ZYC.Framework.Modules*.dll`처럼 이름이 지정된 표준 모듈 어
 - 안정적인 URI 라우팅에는 `TabItemRouteAttribute`를 사용합니다.
 - 새 메뉴 provider를 추가하기 전에 기존 메인 메뉴 provider를 우선 사용합니다.
 - config/state 클래스는 작고 직렬화 가능하게 유지합니다.
+- 사용자가 만드는 콘텐츠는 config/state가 아니라 `IDataFileManager`로 여는 데이터 파일에 둡니다.

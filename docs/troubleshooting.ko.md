@@ -24,6 +24,7 @@
 | 탐색이 Not Found를 엶 | URI와 일치하는 `ITabItemFactory`가 없습니다. route attribute, factory 등록, `ITabManager.NavigateAsync(...)`에 전달한 URI를 확인합니다. |
 | 탐색이 오류 탭을 엶 | factory, tab item, view 또는 tab `LoadAsync`가 실패했습니다. 오류 탭과 로그의 예외를 확인합니다. |
 | NuGet으로 설치한 모듈이 활성화되지 않음 | ModuleManager에서 다시 설치하거나 업데이트하고, `settings/nuget.module.assets.json`이 작성되었는지 확인한 뒤 호스트를 재시작합니다. |
+| 비즈니스 데이터가 없거나 저장되지 않음 | `settings/`가 아니라 앱 루트의 `data/<Module>/`를 확인한 뒤 `*.corrupt-*` 파일과 로그를 확인합니다. 아래의 비즈니스 데이터 파일을 참고하세요. |
 | Aspire 리소스가 보이지 않음 | 모듈이 `IExtensionResourcesProvider` 또는 `ICommandlineResourcesProvider`를 등록했는지, Aspire가 활성화 또는 시작되었는지 확인합니다. |
 | 내장 터미널 실패 | 터미널 native DLL이 출력 디렉터리의 예상 `runtimes` 폴더에 복사되었는지 확인합니다. |
 | 문서 변경이 보이지 않음 | `src/ZYC.Framework.Build.Doc/Templates` 아래의 파일을 수정하고, 필요하면 게시 문서를 다시 생성합니다. |
@@ -33,8 +34,8 @@
 권장 생성 흐름은 전역 dotnet tool을 사용합니다.
 
 ```bash
-dotnet tool install --global ZYC.Framework.CLI --version 1.6.6
-dotnet tool update --global ZYC.Framework.CLI --version 1.6.6
+dotnet tool install --global ZYC.Framework.CLI --version 1.6.7
+dotnet tool update --global ZYC.Framework.CLI --version 1.6.7
 zyc new MyCompany.Tools --template minimal
 ```
 
@@ -129,6 +130,18 @@ zyc new MyCompany.Tools --template minimal
 - config 또는 state 타입을 기대하기 전에 모듈 어셈블리가 발견되었는지 확인합니다.
 - settings 파일이 소스 트리가 아니라 호스트 settings 디렉터리에 있는지 확인합니다.
 - 계약 타입만 abstractions 어셈블리에 두고 거기서 런타임 state가 생성되리라 기대하지 마세요.
+
+## 비즈니스 데이터 파일
+
+`IDataFileManager`로 연 파일은 앱 루트의 `data/<Module>/`에 `settings/`, `logs/`와 나란히 있습니다. 비즈니스 데이터가 없거나 저장되지 않는다면:
+
+- `settings/`가 아니라 `data/`를 확인합니다. 이 폴더는 첫 쓰기 뒤에만 생기며 Reset All의 영향을 받지 않습니다.
+- 모듈 폴더 이름이 예상과 다르면 `GetDirectory(...)`에 넘긴 타입을 확인합니다. 이름은 그 타입의 어셈블리에서 정해지므로 공유 라이브러리의 타입을 넘기면 그 라이브러리의 폴더가 됩니다.
+- 데이터 파일 옆에 `<file>.corrupt-<timestamp>`가 있으면 파일이 유효한 `T`가 아니었거나 `Validate`가 예외를 던져 기본값이 사용된 것입니다. 데이터나 타입을 고친 뒤 이름을 되돌립니다.
+- 다른 프로세스가 잠근 경우처럼 아예 읽을 수 없는 파일은 기본값으로 돌아가지 않고 처음 사용할 때 예외를 던집니다.
+- 옆으로 옮겨진 파일과 실패한 백그라운드 쓰기는 저장소가 자체 `OnError`를 설정하지 않았다면 로그에 기록됩니다. 실패한 쓰기는 대기 상태로 남아 다음 변경이나 flush 때 다시 시도됩니다.
+- `SaveDelay`를 설정하면 변경은 변경이 멈춘 뒤나 종료 시에만 기록됩니다. `IAppContext.FocusExitProcess()`나 강제 종료된 프로세스는 종료 시 flush를 건너뛰므로, 잃으면 안 되는 변경 뒤에는 `FlushAsync()`를 호출합니다.
+- `OwnerContext`를 설정했다면 `Value`, `Set`, `MarkChanged`는 `LoadAsync` 뒤에 그 스레드에서만 사용합니다. 제자리에서 바꾸고 `MarkChanged`를 호출하지 않은 값은 저장되지 않습니다.
 
 ## 단일 인스턴스와 Mutex Override
 

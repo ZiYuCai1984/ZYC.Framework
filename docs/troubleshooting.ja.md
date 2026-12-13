@@ -24,6 +24,7 @@
 | ナビゲーションが Not Found を開く | URI に一致する `ITabItemFactory` がありません。ルート属性、ファクトリ登録、`ITabManager.NavigateAsync(...)` に渡す URI を確認します。 |
 | ナビゲーションがエラー タブを開く | ファクトリ、タブ項目、ビュー、またはタブの `LoadAsync` が失敗しています。エラー タブとログの例外を確認します。 |
 | NuGet インストール済みモジュールが有効にならない | ModuleManager から再インストールまたは更新し、`settings/nuget.module.assets.json` が書き込まれたことを確認してからホストを再起動します。 |
+| 業務データが見つからない、または保存されない | `settings/` ではなくアプリ ルートの `data/<Module>/` を確認し、`*.corrupt-*` ファイルとログを確認します。下の「業務データ ファイル」を参照してください。 |
 | Aspire リソースが表示されない | モジュールが `IExtensionResourcesProvider` または `ICommandlineResourcesProvider` を登録しているか、Aspire が有効または開始済みか確認します。 |
 | 組み込みターミナルが失敗する | ターミナルの native DLL が出力ディレクトリの想定された `runtimes` フォルダーにコピーされているか確認します。 |
 | ドキュメント変更が反映されない | `src/ZYC.Framework.Build.Doc/Templates` 配下を編集し、必要に応じて公開ドキュメントを再生成します。 |
@@ -33,8 +34,8 @@
 推奨される作成フローは、グローバル dotnet ツールを使います。
 
 ```bash
-dotnet tool install --global ZYC.Framework.CLI --version 1.6.6
-dotnet tool update --global ZYC.Framework.CLI --version 1.6.6
+dotnet tool install --global ZYC.Framework.CLI --version 1.6.7
+dotnet tool update --global ZYC.Framework.CLI --version 1.6.7
 zyc new MyCompany.Tools --template minimal
 ```
 
@@ -129,6 +130,18 @@ zyc new MyCompany.Tools --template minimal
 - config または state 型を期待する前に、モジュール アセンブリが発見されていることを確認します。
 - settings ファイルがソース ツリーではなく、ホストの settings ディレクトリにあることを確認します。
 - contract 型だけを abstractions アセンブリに置いて、そこからランタイム state が作成されると期待しないでください。
+
+## 業務データ ファイル
+
+`IDataFileManager` で開いたファイルは、アプリ ルートの `data/<Module>/` に `settings/`、`logs/` と並んで置かれます。業務データが見つからない、または保存されない場合:
+
+- `settings/` ではなく `data/` を確認します。フォルダーは最初の書き込み後にだけ作られ、Reset All の影響を受けません。
+- モジュール フォルダーの名前が想定と違う場合は、`GetDirectory(...)` に渡した型を確認します。名前はその型のアセンブリから決まるため、共有ライブラリの型を渡すとそのライブラリのフォルダーになります。
+- データ ファイルの隣に `<file>.corrupt-<timestamp>` がある場合、ファイルが有効な `T` でなかったか `Validate` が例外を投げたため、既定値が使われています。データまたは型を修正してから名前を戻します。
+- 別のプロセスがロックしているなど、まったく読めないファイルは、既定値に戻らず初回使用時に例外を投げます。
+- 退避されたファイルとバックグラウンド書き込みの失敗は、ストアが独自の `OnError` を設定していない限りログに記録されます。失敗した書き込みは保留のまま残り、次の変更またはフラッシュで再試行されます。
+- `SaveDelay` を設定すると、変更は変更が止まった後か終了時にだけ書き込まれます。`IAppContext.FocusExitProcess()` や強制終了されたプロセスでは終了時のフラッシュが行われないため、失いたくない変更の後は `FlushAsync()` を呼びます。
+- `OwnerContext` を設定した場合、`Value`、`Set`、`MarkChanged` は `LoadAsync` の後にそのスレッドでだけ使います。その場で変更して `MarkChanged` を呼ばない値は保存されません。
 
 ## シングル インスタンスと Mutex override
 

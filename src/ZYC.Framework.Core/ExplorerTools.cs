@@ -10,7 +10,15 @@ public static class ExplorerTools
     /// </summary>
     public static void OpenFolder(string path)
     {
-        Process.Start("explorer.exe", path);
+        using var process = Process.Start("explorer.exe", $"\"{path}\"");
+    }
+
+    /// <summary>
+    ///     Opens the containing folder in Windows Explorer and selects the file.
+    /// </summary>
+    public static void SelectFile(string path)
+    {
+        using var process = Process.Start("explorer.exe", $"/select,\"{path}\"");
     }
 
     /// <summary>

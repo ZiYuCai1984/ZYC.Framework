@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <img src="./docs/images/app.png" alt="ZYC.Framework Logo" width="120" />
+  <img src="./src/ZYC.Framework.Build.NuGet/app.png" alt="ZYC.Framework Logo" width="120" />
 </p>
 
 <h1 align="center">ZYC.Framework</h1>
@@ -56,6 +56,13 @@
 本專案深度整合 **.NET Aspire** 以實現分散式應用程式的協調與管理，同時支援 **Blazor** 與 **WebView2** 的混合架構，讓你可以依需求在 Web UI 與原生桌面體驗之間自由取捨。
 
 
+<p align="center">
+  <a href="./docs/images/overview.png">
+    <img src="./docs/images/overview.png" alt="TalkingClockResource.cs alongside the file browser and Aspire console logs" width="100%" />
+  </a><br />
+  在同一視窗瀏覽檔案、檢視 C# 程式碼和 Aspire 即時記錄
+</p>
+
 ---
 
 
@@ -100,7 +107,7 @@
 👉 **[快速開始指南 (quick-start.zh-TW.md)](docs/quick-start.zh-TW.md)**
 
 
-👉 **[下載 Demo 安裝程式](https://github.com/ZiYuCai1984/ZYC.Framework/releases/download/v1.6.6/ZYC.Framework.Setup.1.6.6.exe)**
+👉 **[下載 Demo 安裝程式](https://github.com/ZiYuCai1984/ZYC.Framework/releases/download/v1.6.7/ZYC.Framework.Setup.1.6.7.exe)**
 
 ### 建立專案
 
@@ -108,8 +115,8 @@
 推薦的開始方式是全域 dotnet tool。先安裝或更新 CLI，然後透過 `zyc new` 建立 Host 專案：
 
 ```bash
-dotnet tool install --global ZYC.Framework.CLI --version 1.6.6
-dotnet tool update --global ZYC.Framework.CLI --version 1.6.6
+dotnet tool install --global ZYC.Framework.CLI --version 1.6.7
+dotnet tool update --global ZYC.Framework.CLI --version 1.6.7
 zyc new MyCompany.Tools --template minimal
 ```
 
@@ -117,7 +124,7 @@ zyc new MyCompany.Tools --template minimal
 如果需要手動整合，仍然可以透過 NuGet 直接加入核心套件：
 
 ```bash
-dotnet add package ZYC.Framework.Alpha --version 1.6.6
+dotnet add package ZYC.Framework.Alpha --version 1.6.7
 ```
 
 ---
@@ -190,43 +197,45 @@ dotnet add package ZYC.Framework.Alpha --version 1.6.6
 
 <table align="center">
   <tr>
-    <td>
-      <img src="./docs/images/workspace.png" alt="workspace" width="400" />
-      <p align="center">工作區展示</p>
+    <td align="center" valign="top">
+      <a href="./docs/images/move-tab.gif">
+        <img src="./docs/images/move-tab.gif" alt="Moving the Hex Editor tab next to a PNG preview in another workspace" width="400" />
+      </a><br />
+      跨工作區移動分頁，比對 PNG 檔頭與原圖
     </td>
-    <td>
-      <img src="./docs/images/multiple-tabs.png" alt="multiple-tabs" width="400" />
-      <p align="center">多分頁展示</p>
-    </td>
-  </tr>
-  <tr>
-    <td>
-      <img src="./docs/images/workspace-4.png" alt="workspace-4" width="400" />
-      <p align="center">多工作區展示</p>
-    </td>
-    <td>
-      <img src="./docs/images/workspace-4-tabs.gif" alt="workspace-4-tabs" width="400" />
-      <p align="center">工作區 + 分頁</p>
+    <td align="center" valign="top">
+      <a href="./docs/images/blazor-host.png">
+        <img src="./docs/images/blazor-host.png" alt="BlazorDemoView.xaml.cs alongside the embedded login page" width="400" />
+      </a><br />
+      在 WPF 分頁中嵌入 Blazor 頁面
     </td>
   </tr>
   <tr>
-    <td>
-      <img src="./docs/images/aspire-dashboard.gif" alt="aspire-dashboard" width="400" />
-      <p align="center">Aspire 儀表板</p>
+    <td align="center" valign="top">
+      <a href="./docs/images/modules.png">
+        <img src="./docs/images/modules.png" alt="Local Modules showing the Aspire dependencies of Mock and Translator" width="400" />
+      </a><br />
+      查看哪些模組相依於 Aspire
     </td>
-    <td>
-      <img src="./docs/images/blazor-auth.gif" alt="blazor-auth" width="400" />
-      <p align="center">Blazor（含驗證）</p>
+    <td align="center" valign="top">
+      <a href="./docs/images/aspire-dashboard.gif">
+        <img src="./docs/images/aspire-dashboard.gif" alt="Opening the TalkingClock console logs in the Aspire dashboard" width="400" />
+      </a><br />
+      從 Aspire 資源清單開啟即時記錄
     </td>
   </tr>
   <tr>
-    <td>
-      <img src="./docs/images/exception.png" alt="exception" width="400" />
-      <p align="center">例外處理</p>
+    <td align="center" valign="top">
+      <a href="./docs/images/taskmanager.gif">
+        <img src="./docs/images/taskmanager.gif" alt="One counting task pauses and resumes while others keep running" width="400" />
+      </a><br />
+      在工作管理員中暫停和繼續執行工作
     </td>
-    <td>
-      <img src="./docs/images/taskmanager.png" alt="taskmanager" width="400" />
-      <p align="center">任務管理</p>
+    <td align="center" valign="top">
+      <a href="./docs/images/mcp-inspector.png">
+        <img src="./docs/images/mcp-inspector.png" alt="MCP Inspector showing the language resources returned by LanguageManager" width="400" />
+      </a><br />
+      使用 MCP Inspector 查詢語言資源
     </td>
   </tr>
 </table>

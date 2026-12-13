@@ -4,14 +4,17 @@ using ZYC.Framework.Abstractions.Config.Attributes;
 namespace ZYC.Framework.Modules.ChromeExtensions.Abstractions;
 
 /// <summary>
-///     Stores locally managed Chrome Web Store extension packages for the web browser module.
+///     Configures where the extension package manager finds Chrome Web Store extension packages.
+///     Installed packages and their records are business data in the module's data folder, not configuration.
 /// </summary>
 [Hidden]
 public class ChromeExtensionManagerConfig : IConfig
 {
     /// <summary>
-    ///     Gets or sets the locally installed extension package records.
+    ///     No longer used: installed extension records are kept in the module's data folder and returned by
+    ///     <see cref="IChromeExtensionPackageManager.GetInstalledExtensions" />.
     /// </summary>
+    [Obsolete("Installed extension records are kept in the module's data folder. Use IChromeExtensionPackageManager.GetInstalledExtensions().")]
     public ChromeInstalledExtension[] InstalledExtensions { get; set; } = [];
 
     /// <summary>

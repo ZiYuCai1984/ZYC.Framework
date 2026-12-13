@@ -21,8 +21,8 @@ ZYC.Framework 通过 `dotnet tool` 命令支持两类常见脚手架任务：创
 以 .NET tool 方式安装或更新 CLI：
 
 ```bash
-dotnet tool install -g ZYC.Framework.CLI --version 1.6.6
-dotnet tool update -g ZYC.Framework.CLI --version 1.6.6
+dotnet tool install -g ZYC.Framework.CLI --version 1.6.7
+dotnet tool update -g ZYC.Framework.CLI --version 1.6.7
 ```
 
 然后确认命令可用：
@@ -57,12 +57,15 @@ MyCompany.Tools/
   MyCompany.Tools.slnx
   Module.cs
   ModuleConfig.json
+  mutex-id.override
   UI/
     ToolsView.xaml
     ToolsView.xaml.cs
 ```
 
-`Directory.Build.props` 存放共享构建属性，并把构建输出放到 `_bin/app/`，因此 Host 的 `settings/` 和 `logs/` 目录会生成在 `_bin/` 下。`Directory.Build.targets` 设置 `ZYC.Framework.Alpha` 的版本，并在包还原后导入它的依赖版本，之后添加的 `ZYC.CoreToolkit.*` 引用可以省略 `Version`。
+`Directory.Build.props` 存放共享构建属性，并把构建输出放到 `_bin/app/`，因此 Host 的 `settings/`、`data/` 和 `logs/` 目录会生成在 `_bin/` 下。`Directory.Build.targets` 设置 `ZYC.Framework.Alpha` 的版本，并在包还原后导入它的依赖版本，之后添加的 `ZYC.CoreToolkit.*` 引用可以省略 `Version`。
+
+`mutex-id.override` 写入项目名，构建时复制到 `_bin/settings/`。它让应用拥有自己的单实例 mutex，不会与其他基于 ZYC.Framework 的应用冲突（这些应用默认共用同一个 mutex）。不需要时传入 `--no-mutex-override`。
 
 当你想用最短路径得到可运行 Host，并且功能表面只是一个简单 WPF View 时，使用这个模板。
 
@@ -84,6 +87,7 @@ MyCompany.Tools/
   MyCompany.Tools.slnx
   Module.cs
   ModuleConfig.json
+  mutex-id.override
   README.md
   UI/
     ToolsView.cs
@@ -109,6 +113,51 @@ MyCompany.Tools/
 - `ClientApp/src/webview.ts` 为页面提供对 C# 服务的类型化调用：`await hostService('GreetingService').greetAsync('React')`。`Services/IGreetingService.cs` 标记了 `[ExposeToWeb]`（以及 `[ExposeToMCP]`），View 中的 `WebBridge` 负责分发调用；每次构建都会运行 `ZYC.Framework.CLI.exe web-types`，根据 `[ExposeToWeb]` 接口重新生成 `ClientApp/src/host-services.d.ts`。
 
 当你想用 React 而不是 XAML 编写 Tab 界面时，使用这个模板。
+
+## `vue` 模板
+
+`vue` 会创建与 `react` 相同的项目，但前端是使用单文件组件的 Vue 3 应用，用 Vite 和 TypeScript 构建。构建该项目需要 Node.js 20.19+ 或 22.12+。
+
+```bash
+zyc new MyCompany.Tools --template vue
+```
+
+生成结构：
+
+```text
+MyCompany.Tools/
+  Directory.Build.props
+  Directory.Build.targets
+  MyCompany.Tools.csproj
+  MyCompany.Tools.slnx
+  Module.cs
+  ModuleConfig.json
+  mutex-id.override
+  README.md
+  UI/
+    ToolsView.cs
+  Services/
+    IGreetingService.cs
+    GreetingService.cs
+  ClientApp/
+    index.html
+    package.json
+    tsconfig.json
+    vite.config.ts
+    src/
+      App.vue
+      host-services.d.ts
+      index.css
+      main.ts
+      vue-shims.d.ts
+      webview.ts
+```
+
+- C# Host、前端构建步骤、Debug 构建下的开发服务器 `http://localhost:5173`，以及类型化的 `hostService()` 调用，都与 `react` 相同。`npm run build` 会先用 `vue-tsc` 做类型检查，再执行 `vite build`。由于 `vue-tsc` 还不能在 TypeScript 7 上运行，这个模板使用 TypeScript 6.x。
+- `ClientApp/src/vue-shims.d.ts` 让使用普通 TypeScript 语言服务的编辑器（例如 Visual Studio）能够解析 `.vue` 导入。构建本身不需要它。
+- `hostService()` 返回的对象请保存在普通常量中，不要放进 `ref()` 或 `reactive()`。
+
+当你想用 Vue 而不是 XAML 编写 Tab 界面时，使用这个模板。
 
 ## `console` 模板
 
@@ -195,6 +244,7 @@ MyCompany.Tools/
   MyCompany.Tools.slnx
   Entry/
     Entry.csproj
+    mutex-id.override
   ZYC.Framework.Modules.MyCompany.Tools/
     ZYC.Framework.Modules.MyCompany.Tools.csproj
     Module.cs
@@ -216,15 +266,16 @@ MyCompany.Tools/
 | 选项 | 说明 |
 | --- | --- |
 | `<ProjectName>` | 必填项目名。必须是有效的点分隔 C# 标识符，例如 `Acme.Tools`。 |
-| `--template`, `-t` | 项目模板。支持 `minimal`、`modular`、`console`、`build`、`wpf` 和 `react`，默认 `minimal`。 |
+| `--template`, `-t` | 项目模板。支持 `minimal`、`modular`、`console`、`build`、`wpf`、`react` 和 `vue`，默认 `minimal`。 |
 | `--output`, `-o` | 输出目录。默认 `./<ProjectName>`。 |
 | `--package-version` | `ZYC.Framework.Alpha` 包版本。默认使用 CLI 产品版本。 |
 | `--overwrite`, `-f` | 覆盖已有文件。不指定时，如果目标文件已存在，生成会失败。 |
+| `--no-mutex-override` | 不写入 `mutex-id.override`。默认情况下，`minimal`、`modular`、`react`、`vue` 会写入项目名，让应用使用自己的单实例 mutex。其他模板没有这个文件。 |
 
 包含常用选项的示例：
 
 ```bash
-zyc new Acme.Tools --template modular --output ./Acme.Tools --package-version 1.6.6
+zyc new Acme.Tools --template modular --output ./Acme.Tools --package-version 1.6.7
 ```
 
 ## 面向已有源码树的 `new-module`
@@ -285,7 +336,7 @@ zyc new-module ZYC.Framework.Modules.Reports.Abstractions --src-root ./src
 | `__PROJECT_WEB_NAME__` | 小写、以连字符分隔的完整名称，用作 npm 包名和 WebView2 虚拟主机，例如 `mycompany-tools`。 |
 | `__V_ZYC_FRAMEWORK_ALPHA__` | 由 `--package-version` 或 CLI 产品版本决定的包版本。 |
 
-文本模板文件会统一为 CRLF 换行，并以 UTF-8 with BOM 写入。前端文件（`package.json`、`tsconfig.json`、`.ts`、`.tsx`、`.html`、`.css`）由 Node.js 工具读取，因此写入时不带 BOM。
+文本模板文件会统一为 CRLF 换行，并以 UTF-8 with BOM 写入。前端文件（`package.json`、`tsconfig.json`、`.ts`、`.tsx`、`.vue`、`.html`、`.css`）由 Node.js 工具读取，因此写入时不带 BOM。`mutex-id.override` 也和 Host 保存时一样，写入时不带 BOM。
 
 ## 如何选择模板
 
@@ -293,6 +344,7 @@ zyc new-module ZYC.Framework.Modules.Reports.Abstractions --src-root ./src
 | --- | --- |
 | 你想最快得到一个只有一个 View 的 Host。 | `zyc new MyCompany.Tools` |
 | 你想用 React 编写 Tab 界面。 | `zyc new MyCompany.Tools --template react` |
+| 你想用 Vue 编写 Tab 界面。 | `zyc new MyCompany.Tools --template vue` |
 | 你想创建一个引用 `ZYC.CoreToolkit` 的控制台应用。 | `zyc new MyCompany.Tools --template console` |
 | 你需要独立的编译项目来管理版本、编译和打包。 | `zyc new MyCompany.Tools --template build` |
 | 你想创建一个带 Autofac 和配置启动逻辑的 WPF 应用。 | `zyc new MyCompany.Desktop --template wpf` |
