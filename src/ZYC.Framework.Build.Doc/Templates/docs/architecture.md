@@ -177,7 +177,7 @@ graph TD
 
 Factories are sorted by descending priority. `IsSingle = true` allows one tab per registered factory across all workspaces, regardless of URI parameters; opening it again focuses the existing tab and preserves its URI. `IsSingle = false` creates a new tab for each external open. Internal navigation targets an existing instance independently of this flag. When no factory matches, the shell creates a not-found tab; when creation fails, it creates an error tab.
 
-## Configuration and State
+## Configuration, State, and Data
 
 Configuration and state are discovered through marker interfaces:
 
@@ -196,6 +196,16 @@ Configuration and state are discovered through marker interfaces:
 | `AdditionalAssemblyNames` | Extra DLLs to load from the app folder in addition to standard module DLLs. |
 
 NuGet-installed modules use a separate startup artifact: `settings/nuget.module.assets.json`. When it exists, `ModuleTools.RegisterModules(...)` asks the runtime asset loader to load runtime assemblies for `net10.0-windows`.
+
+Business data, meaning content that users create such as libraries, documents, and histories, is neither config nor state. Nothing discovers it at startup: a module opens its own files in the data directory through `IDataFileManager` from `ZYC.Framework.Core`. The host keeps three folders side by side in the app root, `IAppContext.GetAppRootDirectory()`, one level above the folder that holds the executable:
+
+| Folder | `IAppContext` method | Holds | Read | Written | Reset All |
+| --- | --- | --- | --- | --- | --- |
+| `settings/` | `GetSettingsDirectory()` | `IConfig` and `IState` JSON (including `ModuleConfig`), `nuget.module.assets.json`, `mutex-id.override` | At startup | `SaveAllConfig()` / `SaveAllState()`, and at exit | Config and state return to defaults |
+| `data/` | `GetDataDirectory()` | Business data files, one subfolder per module | On first use | After changes, and pending changes at exit | Untouched |
+| `logs/` | `GetLogsDirectory()` | Log files | - | By the logger | Untouched |
+
+See [Business Data](extension-points.md#business-data) for the data file API.
 
 ## Hybrid UI and Aspire Integration
 
@@ -427,7 +437,7 @@ graph TD
 
 ファクトリは Priority の降順で並べられます。`IsSingle = true` では、URI パラメーターに関係なく、登録されたファクトリごとに全ワークスペースでタブは 1 つです。再度開くと既存タブにフォーカスし、URI を維持します。`IsSingle = false` では外部から開くたびに新しいタブを作成します。内部ナビゲーションはこのフラグとは独立して既存インスタンスを対象にします。一致するファクトリがない場合は not-found タブが作成され、作成中に失敗した場合は error タブが作成されます。
 
-## 設定と状態
+## 設定、状態、データ
 
 設定と状態はマーカー インターフェイスで発見されます。
 
@@ -446,6 +456,16 @@ graph TD
 | `AdditionalAssemblyNames` | 標準モジュール DLL に加えて、アプリ フォルダーからロードする追加 DLL。 |
 
 NuGet でインストールされたモジュールは、別の起動アーティファクト `settings/nuget.module.assets.json` を使います。これが存在する場合、`ModuleTools.RegisterModules(...)` はランタイム アセット ローダーに `net10.0-windows` 用のランタイム アセンブリをロードさせます。
+
+業務データ、つまりライブラリ、ドキュメント、履歴などユーザーが作成するコンテンツは、config でも state でもありません。起動時に発見されることはなく、モジュールが `ZYC.Framework.Core` の `IDataFileManager` を通じて data ディレクトリ内の自分のファイルを開きます。Host はアプリ ルート `IAppContext.GetAppRootDirectory()` (実行ファイルのあるフォルダーの 1 つ上) に 3 つのフォルダーを並べて置きます。
+
+| フォルダー | `IAppContext` メソッド | 内容 | 読み込み | 書き込み | Reset All |
+| --- | --- | --- | --- | --- | --- |
+| `settings/` | `GetSettingsDirectory()` | `IConfig` と `IState` の JSON (`ModuleConfig` を含む)、`nuget.module.assets.json`、`mutex-id.override` | 起動時 | `SaveAllConfig()` / `SaveAllState()` と終了時 | config と state が既定値に戻る |
+| `data/` | `GetDataDirectory()` | 業務データ ファイル。モジュールごとにサブフォルダー 1 つ | 初回使用時 | 変更後、および終了時に未保存の変更 | 影響なし |
+| `logs/` | `GetLogsDirectory()` | ログ ファイル | - | ロガーが書き込む | 影響なし |
+
+データ ファイル API は [業務データ](extension-points.md#business-data) を参照してください。
 
 ## ハイブリッド UI と Aspire 統合
 
@@ -677,7 +697,7 @@ graph TD
 
 Factory 按 Priority 降序排列。`IsSingle = true` 表示每个已注册的 Factory 在所有工作区中只允许一个 Tab，与 URI 参数无关；再次打开时聚焦原 Tab，保留其 URI。`IsSingle = false` 表示每次外部打开都新建 Tab。内部导航独立于此属性，直接面向已有实例。没有 Factory 匹配时，Shell 创建 not-found Tab；创建失败时，Shell 创建 error Tab。
 
-## 配置和状态
+## 配置、状态和数据
 
 配置和状态通过标记接口发现：
 
@@ -696,6 +716,16 @@ Factory 按 Priority 降序排列。`IsSingle = true` 表示每个已注册的 F
 | `AdditionalAssemblyNames` | 除标准模块 DLL 外，需要从 app 文件夹额外加载的 DLL。 |
 
 NuGet 安装的模块使用单独的启动产物：`settings/nuget.module.assets.json`。当它存在时，`ModuleTools.RegisterModules(...)` 会让运行时资产加载器加载 `net10.0-windows` 对应的运行时程序集。
+
+业务数据，即用户创建的内容，例如库、文档和历史记录，既不是 config 也不是 state。启动时不会发现它：模块通过 `ZYC.Framework.Core` 中的 `IDataFileManager` 自行打开 data 目录下的文件。Host 在应用根目录 `IAppContext.GetAppRootDirectory()`（可执行文件所在文件夹的上一级）中并列保存三个文件夹：
+
+| 文件夹 | `IAppContext` 方法 | 内容 | 读取 | 写入 | Reset All |
+| --- | --- | --- | --- | --- | --- |
+| `settings/` | `GetSettingsDirectory()` | `IConfig` 和 `IState` 的 JSON（包括 `ModuleConfig`）、`nuget.module.assets.json`、`mutex-id.override` | 启动时 | `SaveAllConfig()` / `SaveAllState()` 以及退出时 | config 和 state 恢复默认值 |
+| `data/` | `GetDataDirectory()` | 业务数据文件，每个模块一个子文件夹 | 首次使用时 | 变更后，以及退出时写入未保存的变更 | 不受影响 |
+| `logs/` | `GetLogsDirectory()` | 日志文件 | - | 由日志器写入 | 不受影响 |
+
+数据文件 API 见 [业务数据](extension-points.md#business-data)。
 
 ## 混合 UI 和 Aspire 集成
 
@@ -927,7 +957,7 @@ graph TD
 
 Factory 依 Priority 遞減排序。`IsSingle = true` 表示每個已註冊的 Factory 在所有工作區中只允許一個 Tab，與 URI 參數無關；再次開啟時聚焦原 Tab，保留其 URI。`IsSingle = false` 表示每次外部開啟都建立新 Tab。內部導覽獨立於此屬性，直接面向既有實例。沒有 Factory 符合時，Shell 會建立 not-found 分頁；建立失敗時，Shell 會建立 error 分頁。
 
-## 設定與狀態
+## 設定、狀態與資料
 
 設定與狀態透過標記介面發現：
 
@@ -946,6 +976,16 @@ Factory 依 Priority 遞減排序。`IsSingle = true` 表示每個已註冊的 F
 | `AdditionalAssemblyNames` | 除標準模組 DLL 外，需要從 app 資料夾額外載入的 DLL。 |
 
 NuGet 安裝的模組使用獨立的啟動產物：`settings/nuget.module.assets.json`。當它存在時，`ModuleTools.RegisterModules(...)` 會讓執行時資產載入器載入 `net10.0-windows` 對應的執行時組件。
+
+業務資料，即使用者建立的內容，例如收藏庫、文件與歷史紀錄，既不是 config 也不是 state。啟動時不會發現它：模組透過 `ZYC.Framework.Core` 中的 `IDataFileManager` 自行開啟 data 目錄下的檔案。Host 在應用程式根目錄 `IAppContext.GetAppRootDirectory()`（可執行檔所在資料夾的上一層）中並列保存三個資料夾：
+
+| 資料夾 | `IAppContext` 方法 | 內容 | 讀取 | 寫入 | Reset All |
+| --- | --- | --- | --- | --- | --- |
+| `settings/` | `GetSettingsDirectory()` | `IConfig` 與 `IState` 的 JSON（包含 `ModuleConfig`）、`nuget.module.assets.json`、`mutex-id.override` | 啟動時 | `SaveAllConfig()` / `SaveAllState()` 以及結束時 | config 與 state 恢復預設值 |
+| `data/` | `GetDataDirectory()` | 業務資料檔案，每個模組一個子資料夾 | 首次使用時 | 變更後，以及結束時寫入未保存的變更 | 不受影響 |
+| `logs/` | `GetLogsDirectory()` | 記錄檔 | - | 由記錄器寫入 | 不受影響 |
+
+資料檔案 API 請見 [業務資料](extension-points.md#business-data)。
 
 ## 混合 UI 與 Aspire 整合
 
@@ -1177,7 +1217,7 @@ graph TD
 
 팩토리는 Priority 내림차순으로 정렬됩니다. `IsSingle = true`이면 URI 매개변수와 관계없이 등록된 팩토리마다 모든 워크스페이스에 걸쳐 탭이 하나만 존재합니다. 다시 열면 기존 탭에 포커스를 주고 URI를 유지합니다. `IsSingle = false`이면 외부에서 열 때마다 새 탭을 만듭니다. 내부 탐색은 이 속성과 독립적으로 기존 인스턴스를 대상으로 합니다. 일치하는 팩토리가 없으면 셸은 not-found 탭을 만들고, 생성 중 실패하면 error 탭을 만듭니다.
 
-## 설정과 상태
+## 설정, 상태, 데이터
 
 설정과 상태는 마커 인터페이스로 발견됩니다.
 
@@ -1196,6 +1236,16 @@ graph TD
 | `AdditionalAssemblyNames` | 표준 모듈 DLL 외에 app 폴더에서 추가로 로드할 DLL. |
 
 NuGet으로 설치된 모듈은 별도의 시작 아티팩트인 `settings/nuget.module.assets.json`을 사용합니다. 이 파일이 있으면 `ModuleTools.RegisterModules(...)`는 런타임 asset loader에게 `net10.0-windows`용 런타임 어셈블리를 로드하게 합니다.
+
+비즈니스 데이터, 즉 라이브러리, 문서, 기록처럼 사용자가 만드는 콘텐츠는 config도 state도 아닙니다. 시작 시 발견되지 않으며, 모듈이 `ZYC.Framework.Core`의 `IDataFileManager`를 통해 data 디렉터리 안의 자기 파일을 직접 엽니다. Host는 앱 루트 `IAppContext.GetAppRootDirectory()`(실행 파일이 있는 폴더의 한 단계 위)에 세 폴더를 나란히 둡니다.
+
+| 폴더 | `IAppContext` 메서드 | 내용 | 읽기 | 쓰기 | Reset All |
+| --- | --- | --- | --- | --- | --- |
+| `settings/` | `GetSettingsDirectory()` | `IConfig`와 `IState` JSON(`ModuleConfig` 포함), `nuget.module.assets.json`, `mutex-id.override` | 시작 시 | `SaveAllConfig()` / `SaveAllState()` 및 종료 시 | config와 state가 기본값으로 돌아감 |
+| `data/` | `GetDataDirectory()` | 비즈니스 데이터 파일, 모듈마다 하위 폴더 하나 | 처음 사용할 때 | 변경 후, 그리고 종료 시 남은 변경 | 영향 없음 |
+| `logs/` | `GetLogsDirectory()` | 로그 파일 | - | 로거가 기록 | 영향 없음 |
+
+데이터 파일 API는 [비즈니스 데이터](extension-points.md#business-data)를 참고하세요.
 
 ## 하이브리드 UI와 Aspire 통합
 

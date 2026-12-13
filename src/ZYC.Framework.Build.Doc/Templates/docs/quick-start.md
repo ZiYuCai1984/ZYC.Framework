@@ -178,10 +178,6 @@ Add the following configuration to your `.csproj` file so `ModuleConfig.json` is
 
 🎉 **Expected Result**:
 The host will launch, scan `ModuleConfig.json`, and load the `WpfApp1` module. Your registered `UserControl1` page will automatically appear as a new tab in the main interface!
-
----
-
-![quick-start-ui.png](./images/quick-start-ui.png)
 <!--doc-l10n:locale ja-->
 # 🚀 クイックスタート: ZYC.Framework Host を始める
 
@@ -354,10 +350,6 @@ public partial class UserControl1
 
 🎉 **期待される結果**:
 ホストが起動し、`ModuleConfig.json` をスキャンして `WpfApp1` モジュールを読み込みます。登録した `UserControl1` ページがメイン インターフェイスの新しいタブとして自動的に表示されます。
-
----
-
-![quick-start-ui.png](./images/quick-start-ui.png)
 <!--doc-l10n:locale zh-CN-->
 # 🚀 快速开始：创建你的第一个 ZYC.Framework Host
 
@@ -530,10 +522,6 @@ public partial class UserControl1
 
 🎉 **预期结果**：
 宿主将启动，扫描 `ModuleConfig.json`，并加载 `WpfApp1` 模块。你注册的 `UserControl1` 页面会自动作为一个新标签页出现在主界面中。
-
----
-
-![quick-start-ui.png](./images/quick-start-ui.png)
 <!--doc-l10n:locale zh-TW-->
 # 🚀 快速開始：建立你的第一個 ZYC.Framework Host
 
@@ -706,10 +694,6 @@ public partial class UserControl1
 
 🎉 **預期結果**：
 宿主將啟動、掃描 `ModuleConfig.json`，並載入 `WpfApp1` 模組。你註冊的 `UserControl1` 頁面會自動以新分頁的形式出現在主介面中。
-
----
-
-![quick-start-ui.png](./images/quick-start-ui.png)
 <!--doc-l10n:locale ko-->
 # 🚀 빠른 시작: 첫 번째 ZYC.Framework Host 만들기
 
@@ -882,8 +866,4 @@ public partial class UserControl1
 
 🎉 **예상 결과**:
 호스트가 시작되고 `ModuleConfig.json`을 스캔한 뒤 `WpfApp1` 모듈을 로드합니다. 등록한 `UserControl1` 페이지가 메인 인터페이스에 새 탭으로 자동 표시됩니다.
-
----
-
-![quick-start-ui.png](./images/quick-start-ui.png)
 <!--doc-l10n:end-->

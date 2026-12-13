@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <img src="./docs/images/app.png" alt="ZYC.Framework Logo" width="120" />
+  <img src="./src/ZYC.Framework.Build.NuGet/app.png" alt="ZYC.Framework Logo" width="120" />
 </p>
 
 <h1 align="center">ZYC.Framework</h1>
@@ -56,6 +56,13 @@
 본 프로젝트는 분산 애플리케이션 오케스트레이션을 위해 **.NET Aspire**를 깊이 통합하고 있으며, **Blazor** 및 **WebView2** 기반의 하이브리드 접근 방식을 지원하여 Web UI와 네이티브 데스크톱 경험 중 필요에 따라 선택할 수 있습니다.
 
 
+<p align="center">
+  <a href="./docs/images/overview.png">
+    <img src="./docs/images/overview.png" alt="TalkingClockResource.cs alongside the file browser and Aspire console logs" width="100%" />
+  </a><br />
+  한 창에서 파일 목록, C# 코드, Aspire 실시간 로그 보기
+</p>
+
 ---
 
 
@@ -100,7 +107,7 @@
 👉 **[빠른 시작 가이드 (quick-start.ko.md)](docs/quick-start.ko.md)**
 
 
-👉 **[데모 설치 프로그램 다운로드](https://github.com/ZiYuCai1984/ZYC.Framework/releases/download/v1.6.6/ZYC.Framework.Setup.1.6.6.exe)**
+👉 **[데모 설치 프로그램 다운로드](https://github.com/ZiYuCai1984/ZYC.Framework/releases/download/v1.6.7/ZYC.Framework.Setup.1.6.7.exe)**
 
 ### 프로젝트 생성
 
@@ -108,8 +115,8 @@
 권장 시작 방식은 전역 dotnet tool입니다. CLI를 설치하거나 업데이트한 뒤 `zyc new`로 호스트 프로젝트를 만듭니다:
 
 ```bash
-dotnet tool install --global ZYC.Framework.CLI --version 1.6.6
-dotnet tool update --global ZYC.Framework.CLI --version 1.6.6
+dotnet tool install --global ZYC.Framework.CLI --version 1.6.7
+dotnet tool update --global ZYC.Framework.CLI --version 1.6.7
 zyc new MyCompany.Tools --template minimal
 ```
 
@@ -117,7 +124,7 @@ zyc new MyCompany.Tools --template minimal
 수동으로 통합해야 하는 경우 코어 패키지를 NuGet으로 직접 추가할 수 있습니다:
 
 ```bash
-dotnet add package ZYC.Framework.Alpha --version 1.6.6
+dotnet add package ZYC.Framework.Alpha --version 1.6.7
 ```
 
 ---
@@ -189,43 +196,45 @@ dotnet add package ZYC.Framework.Alpha --version 1.6.6
 
 <table align="center">
   <tr>
-    <td>
-      <img src="./docs/images/workspace.png" alt="workspace" width="400" />
-      <p align="center">워크스페이스 보기</p>
+    <td align="center" valign="top">
+      <a href="./docs/images/move-tab.gif">
+        <img src="./docs/images/move-tab.gif" alt="Moving the Hex Editor tab next to a PNG preview in another workspace" width="400" />
+      </a><br />
+      다른 작업 영역으로 탭을 옮겨 PNG 원본과 헤더 비교
     </td>
-    <td>
-      <img src="./docs/images/multiple-tabs.png" alt="multiple-tabs" width="400" />
-      <p align="center">다중 탭 표시</p>
-    </td>
-  </tr>
-  <tr>
-    <td>
-      <img src="./docs/images/workspace-4.png" alt="workspace-4" width="400" />
-      <p align="center">다중 워크스페이스</p>
-    </td>
-    <td>
-      <img src="./docs/images/workspace-4-tabs.gif" alt="workspace-4-tabs" width="400" />
-      <p align="center">워크스페이스 + 탭</p>
+    <td align="center" valign="top">
+      <a href="./docs/images/blazor-host.png">
+        <img src="./docs/images/blazor-host.png" alt="BlazorDemoView.xaml.cs alongside the embedded login page" width="400" />
+      </a><br />
+      WPF 탭에 Blazor 페이지 삽입
     </td>
   </tr>
   <tr>
-    <td>
-      <img src="./docs/images/aspire-dashboard.gif" alt="aspire-dashboard" width="400" />
-      <p align="center">Aspire 대시보드</p>
+    <td align="center" valign="top">
+      <a href="./docs/images/modules.png">
+        <img src="./docs/images/modules.png" alt="Local Modules showing the Aspire dependencies of Mock and Translator" width="400" />
+      </a><br />
+      Aspire에 의존하는 모듈 확인
     </td>
-    <td>
-      <img src="./docs/images/blazor-auth.gif" alt="blazor-auth" width="400" />
-      <p align="center">Blazor (인증 포함)</p>
+    <td align="center" valign="top">
+      <a href="./docs/images/aspire-dashboard.gif">
+        <img src="./docs/images/aspire-dashboard.gif" alt="Opening the TalkingClock console logs in the Aspire dashboard" width="400" />
+      </a><br />
+      Aspire 리소스 목록에서 실시간 로그 열기
     </td>
   </tr>
   <tr>
-    <td>
-      <img src="./docs/images/exception.png" alt="exception" width="400" />
-      <p align="center">예외 처리</p>
+    <td align="center" valign="top">
+      <a href="./docs/images/taskmanager.gif">
+        <img src="./docs/images/taskmanager.gif" alt="One counting task pauses and resumes while others keep running" width="400" />
+      </a><br />
+      작업 관리자에서 작업 일시 중지 및 재개
     </td>
-    <td>
-      <img src="./docs/images/taskmanager.png" alt="taskmanager" width="400" />
-      <p align="center">작업 관리자</p>
+    <td align="center" valign="top">
+      <a href="./docs/images/mcp-inspector.png">
+        <img src="./docs/images/mcp-inspector.png" alt="MCP Inspector showing the language resources returned by LanguageManager" width="400" />
+      </a><br />
+      MCP Inspector에서 언어 리소스 조회
     </td>
   </tr>
 </table>

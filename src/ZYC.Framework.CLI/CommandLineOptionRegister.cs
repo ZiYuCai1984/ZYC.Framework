@@ -1,6 +1,4 @@
 ﻿using System.CommandLine;
-using System.CommandLine.Invocation;
-using System.CommandLine.Parsing;
 using ZYC.CoreToolkit.Extensions.Autofac;
 
 namespace ZYC.Framework.CLI;
@@ -14,18 +12,21 @@ public class CommandLineOptionRegister : ICommandLineOptionRegister
 
     public RootCommand RootCommand { get; }
 
-    private List<Action<InvocationContext>> Handlers { get; } = new();
+    private List<Action<ParseResult>> Handlers { get; } = new();
 
     public void AddOption<T>(Action<T> action, string name, string description)
     {
-        var option = new Option<T>(name, description);
-        RootCommand.AddOption(option);
-
-        Handlers.Add(ctx =>
+        var option = new Option<T>(name)
         {
-            if (ctx.ParseResult.HasOption(option))
+            Description = description
+        };
+        RootCommand.Options.Add(option);
+
+        Handlers.Add(parseResult =>
+        {
+            if (parseResult.GetResult(option) != null)
             {
-                var value = ctx.ParseResult.GetValueForOption(option);
+                var value = parseResult.GetValue(option);
                 action(value!);
             }
         });
@@ -33,11 +34,11 @@ public class CommandLineOptionRegister : ICommandLineOptionRegister
 
     public void FinalizeHandlers()
     {
-        RootCommand.SetHandler(ctx =>
+        RootCommand.SetAction(parseResult =>
         {
             foreach (var h in Handlers)
             {
-                h(ctx);
+                h(parseResult);
             }
         });
     }

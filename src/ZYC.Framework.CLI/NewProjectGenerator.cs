@@ -9,6 +9,9 @@ public static class NewProjectGenerator
 {
     public const string DefaultTemplateName = "minimal";
 
+    // Same as MutexTools.MutexOverridePathName in ZYC.Framework.Core, which this non-WPF tool cannot reference.
+    private const string MutexOverrideFileName = "mutex-id.override";
+
     private static readonly UTF8Encoding Utf8BomEncoding = new(true);
 
     private static readonly UTF8Encoding Utf8NoBomEncoding = new(false);
@@ -20,7 +23,8 @@ public static class NewProjectGenerator
         "console",
         "build",
         "wpf",
-        "react"
+        "react",
+        "vue"
     ];
 
     private static readonly Regex ProjectNameRegex = new(
@@ -30,7 +34,8 @@ public static class NewProjectGenerator
     private static readonly HashSet<string> TextTemplateFileNames = new(StringComparer.OrdinalIgnoreCase)
     {
         ".editorconfig",
-        ".gitignore"
+        ".gitignore",
+        MutexOverrideFileName
     };
 
     private static readonly HashSet<string> TextTemplateFileExtensions = new(StringComparer.OrdinalIgnoreCase)
@@ -46,6 +51,7 @@ public static class NewProjectGenerator
         ".targets",
         ".ts",
         ".tsx",
+        ".vue",
         ".xaml",
         ".xml",
         ".yaml",
@@ -53,10 +59,12 @@ public static class NewProjectGenerator
     };
 
     // Front-end files are read by Node.js tooling (npm, Vite, TypeScript), so they are written without a BOM.
+    // mutex-id.override is written without a BOM too, the same way the host saves it.
     private static readonly HashSet<string> NoBomTextTemplateFileNames = new(StringComparer.OrdinalIgnoreCase)
     {
         "package.json",
-        "tsconfig.json"
+        "tsconfig.json",
+        MutexOverrideFileName
     };
 
     private static readonly HashSet<string> NoBomTextTemplateFileExtensions = new(StringComparer.OrdinalIgnoreCase)
@@ -64,7 +72,8 @@ public static class NewProjectGenerator
         ".css",
         ".html",
         ".ts",
-        ".tsx"
+        ".tsx",
+        ".vue"
     };
 
     public static IReadOnlyList<string> TemplateNames => SupportedTemplateNames;
@@ -83,6 +92,7 @@ public static class NewProjectGenerator
 
         var replacements = CreateReplacements(nameInfo, packageVersion);
         var generatedFiles = Directory.GetFiles(templateRoot, "*", SearchOption.AllDirectories)
+            .Where(file => options.WriteMutexOverride || !IsMutexOverrideFile(file))
             .OrderBy(static path => path, StringComparer.OrdinalIgnoreCase)
             .Select(file => GenerateFile(
                 templateRoot,
@@ -92,13 +102,21 @@ public static class NewProjectGenerator
                 options.Overwrite))
             .ToList();
 
+        var mutexOverrideFile = generatedFiles.FirstOrDefault(IsMutexOverrideFile);
+
         return new NewProjectGenerationResult
         {
             Name = nameInfo.FullName,
             Template = template,
             OutputRoot = outputRoot,
-            GeneratedFiles = generatedFiles
+            GeneratedFiles = generatedFiles,
+            MutexOverrideId = mutexOverrideFile == null ? null : File.ReadAllText(mutexOverrideFile).Trim()
         };
+    }
+
+    private static bool IsMutexOverrideFile(string filePath)
+    {
+        return string.Equals(Path.GetFileName(filePath), MutexOverrideFileName, StringComparison.OrdinalIgnoreCase);
     }
 
     private static ProjectNameInfo ParseProjectName(string name)

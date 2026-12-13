@@ -22,6 +22,8 @@ internal partial class Program
             return;
         }
 
+        //!WARNING A mutex name is limited to 260 characters (MAX_PATH). mutex-id.override has no length limit, so a longer
+        //!WARNING mutex id makes new Mutex throw an ArgumentException here, outside the try below, and startup fails.
         Mutex = new Mutex(true, mutexId);
         try
         {

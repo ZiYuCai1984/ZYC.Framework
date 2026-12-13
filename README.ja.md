@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <img src="./docs/images/app.png" alt="ZYC.Framework Logo" width="120" />
+  <img src="./src/ZYC.Framework.Build.NuGet/app.png" alt="ZYC.Framework Logo" width="120" />
 </p>
 
 <h1 align="center">ZYC.Framework</h1>
@@ -56,6 +56,13 @@
 また、本プロジェクトは分散アプリケーションのオーケストレーションのために **.NET Aspire** を深く統合しています。さらに **Blazor** と **WebView2** を利用したハイブリッド構成にも対応しており、Web / ネイティブのどちらの技術スタックも柔軟に選択できます。
 
 
+<p align="center">
+  <a href="./docs/images/overview.png">
+    <img src="./docs/images/overview.png" alt="TalkingClockResource.cs alongside the file browser and Aspire console logs" width="100%" />
+  </a><br />
+  ファイル一覧、C# コード、Aspire のリアルタイムログを 1 つのウィンドウで表示
+</p>
+
 ---
 
 
@@ -100,7 +107,7 @@
 👉 **[クイックスタート (quick-start.ja.md)](docs/quick-start.ja.md)**
 
 
-👉 **[デモ インストーラーをダウンロード](https://github.com/ZiYuCai1984/ZYC.Framework/releases/download/v1.6.6/ZYC.Framework.Setup.1.6.6.exe)**
+👉 **[デモ インストーラーをダウンロード](https://github.com/ZiYuCai1984/ZYC.Framework/releases/download/v1.6.7/ZYC.Framework.Setup.1.6.7.exe)**
 
 ### プロジェクト作成
 
@@ -108,8 +115,8 @@
 推奨される開始方法はグローバル dotnet tool です。CLI をインストールまたは更新し、`zyc new` でホスト プロジェクトを作成します：
 
 ```bash
-dotnet tool install --global ZYC.Framework.CLI --version 1.6.6
-dotnet tool update --global ZYC.Framework.CLI --version 1.6.6
+dotnet tool install --global ZYC.Framework.CLI --version 1.6.7
+dotnet tool update --global ZYC.Framework.CLI --version 1.6.7
 zyc new MyCompany.Tools --template minimal
 ```
 
@@ -117,7 +124,7 @@ zyc new MyCompany.Tools --template minimal
 手動で統合する場合は、コア パッケージを NuGet から直接追加することもできます：
 
 ```bash
-dotnet add package ZYC.Framework.Alpha --version 1.6.6
+dotnet add package ZYC.Framework.Alpha --version 1.6.7
 ```
 
 ---
@@ -188,43 +195,45 @@ dotnet add package ZYC.Framework.Alpha --version 1.6.6
 
 <table align="center">
   <tr>
-    <td>
-      <img src="./docs/images/workspace.png" alt="workspace" width="400" />
-      <p align="center">ワークスペース表示</p>
+    <td align="center" valign="top">
+      <a href="./docs/images/move-tab.gif">
+        <img src="./docs/images/move-tab.gif" alt="Moving the Hex Editor tab next to a PNG preview in another workspace" width="400" />
+      </a><br />
+      別のワークスペースにタブを移して PNG 画像とヘッダーを比較
     </td>
-    <td>
-      <img src="./docs/images/multiple-tabs.png" alt="multiple-tabs" width="400" />
-      <p align="center">マルチタブ表示</p>
-    </td>
-  </tr>
-  <tr>
-    <td>
-      <img src="./docs/images/workspace-4.png" alt="workspace-4" width="400" />
-      <p align="center">複数ワークスペース</p>
-    </td>
-    <td>
-      <img src="./docs/images/workspace-4-tabs.gif" alt="workspace-4-tabs" width="400" />
-      <p align="center">複数ワークスペース + タブ</p>
+    <td align="center" valign="top">
+      <a href="./docs/images/blazor-host.png">
+        <img src="./docs/images/blazor-host.png" alt="BlazorDemoView.xaml.cs alongside the embedded login page" width="400" />
+      </a><br />
+      WPF のタブに Blazor ページを埋め込む
     </td>
   </tr>
   <tr>
-    <td>
-      <img src="./docs/images/aspire-dashboard.gif" alt="aspire-dashboard" width="400" />
-      <p align="center">Aspire ダッシュボード</p>
+    <td align="center" valign="top">
+      <a href="./docs/images/modules.png">
+        <img src="./docs/images/modules.png" alt="Local Modules showing the Aspire dependencies of Mock and Translator" width="400" />
+      </a><br />
+      Aspire に依存するモジュールを確認
     </td>
-    <td>
-      <img src="./docs/images/blazor-auth.gif" alt="blazor-auth" width="400" />
-      <p align="center">Blazor（認証付き）</p>
+    <td align="center" valign="top">
+      <a href="./docs/images/aspire-dashboard.gif">
+        <img src="./docs/images/aspire-dashboard.gif" alt="Opening the TalkingClock console logs in the Aspire dashboard" width="400" />
+      </a><br />
+      Aspire のリソース一覧からリアルタイムログを開く
     </td>
   </tr>
   <tr>
-    <td>
-      <img src="./docs/images/exception.png" alt="exception" width="400" />
-      <p align="center">例外処理</p>
+    <td align="center" valign="top">
+      <a href="./docs/images/taskmanager.gif">
+        <img src="./docs/images/taskmanager.gif" alt="One counting task pauses and resumes while others keep running" width="400" />
+      </a><br />
+      タスクマネージャーでタスクを一時停止して再開
     </td>
-    <td>
-      <img src="./docs/images/taskmanager.png" alt="taskmanager" width="400" />
-      <p align="center">タスク管理</p>
+    <td align="center" valign="top">
+      <a href="./docs/images/mcp-inspector.png">
+        <img src="./docs/images/mcp-inspector.png" alt="MCP Inspector showing the language resources returned by LanguageManager" width="400" />
+      </a><br />
+      MCP Inspector で言語リソースを取得
     </td>
   </tr>
 </table>

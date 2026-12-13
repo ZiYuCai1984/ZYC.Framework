@@ -26,6 +26,7 @@ ZYC.Framework の拡張は、主にモジュールと Autofac を通して登録
 | ステータスバー | `IStatusBarManager`, `IStatusBarItemsProvider` | `StatusBarManager`。 |
 | タスクバー メニュー | `ITaskbarMenuManager` | `TaskbarContextMenu`。 |
 | 設定/状態 | `IConfig`, `IState` | `ModuleTools.RegisterAllFromAssembly(...)`。 |
+| 業務データ | `IDataFileManager` | モジュール自身のストア。未保存の変更は Host が終了時に書き込む。 |
 | イベント | `IEventAggregator` | 実行時 publish/subscribe bus。 |
 | Toast | `IToastManager`, `IToast` | Toast popup host。 |
 | Drag/drop | `IDropActionProvider` | `DropOrchestrator`。 |
@@ -167,13 +168,50 @@ lifetimeScope.Resolve<ITaskbarMenuManager>()
 - ユーザーが編集するオプションは `IConfig` に置く。
 - 実行時の永続化は `IState` に置く。
 - 型は小さく、バージョン変更に強くする。
-- config/state を大きな業務データ ストアとして使わない。
+- config/state を大きな業務データ ストアとして使わない。代わりに下の業務データ ファイルを使う。
 
 ### プロパティ変更の監視
 
 `ZYC.Framework.Core.ReactiveExtensions.ObserveProperty<T>(propertyName)` は `IObservable<T>` を返し、プロパティ名が完全一致したときに `PropertyChanged` イベントの送信元を通知します。`ObserveAnyChange<T>()` は `IPersistedData` のすべてのプロパティ変更で送信元を通知します。どちらも `INotifyPropertyChanged` が必要です。WPF コントロールの更新前に `ObserveOnUI()` を使い、View の破棄時に購読も破棄してください。
 
 1.5.0 から `ObserveProperty<T>` の戻り値は `IObservable<System.Reactive.Unit>` から `IObservable<T>` に変わりました。依存モジュールを再ビルドし、型を明示したオブザーバーや処理を更新してください。後続の API が `Unit` を必要とする場合は、`.Select(_ => System.Reactive.Unit.Default)` を追加します。
+
+## 業務データ
+
+ライブラリ、ドキュメント、履歴など、ユーザーが作成するコンテンツは config や state ではなくデータ ファイルに保存します。Host は `IDataFileManager` (名前空間 `ZYC.Framework.Core`) をシングルトンとして登録します。これは `IAppContext.GetDataDirectory()` 配下の JSON ファイルを開き、アプリ終了時に未保存の変更を書き込みます。
+
+| | Config/state | データ ファイル |
+| --- | --- | --- |
+| フォルダー | `settings/` | `data/<Module>/` |
+| 読み込み | 起動時にすべての型 | 各ファイルの初回使用時 |
+| 保存 | 終了時、または `SaveAllConfig()` / `SaveAllState()` | 変更後 (即時または `SaveDelay` 後)、終了時に未保存の変更 |
+| 数 | 型ごとに 1 インスタンス | 任意の数 (ドキュメントごとに 1 ファイルなど) |
+| Reset All | 既定値に戻る | 一切変更しない |
+
+| `IDataFileManager` メンバー | 用途 |
+| --- | --- |
+| `GetDirectory(Type owner)` | モジュールのフォルダー。`data/` に owner のアセンブリから得たモジュール名を加えたもので、`ZYC.Framework.Modules.Notes` と `ZYC.Framework.Modules.Notes.Abstractions` はどちらも `data/Notes/` になります。それ以外のアセンブリ名はそのまま使われます。フォルダーは最初の書き込みで作成されます。 |
+| `OpenJsonFile<T>(options)` | ライブラリのインデックスや履歴など、1 つの JSON ファイル。 |
+| `OpenJsonFileSet<TKey, T>(optionsOf, comparer)` | ドキュメントごとなど、キーごとに 1 つの JSON ファイル。`Get(key)` は初回使用時にファイルを開き、`Close(key)` は書き込んでから解放します。 |
+| `FlushAll()` | 開いたすべてのファイルを書き込みます。Host が終了時に呼ぶため、モジュールから呼ぶ必要はほとんどありません。 |
+
+`JsonFile<T>`、`JsonFileSet<TKey, T>`、`JsonFileOptions<T>`、`BlobFolder` は `ZYC.CoreToolkit.Extensions.Persistence` にあり、`ZYC.Framework.Core` が参照済みです。主な `JsonFileOptions<T>` プロパティ:
+
+| プロパティ | 意味 |
+| --- | --- |
+| `Path` | 必須。ファイルのパスで、通常は `GetDirectory(...)` 配下。 |
+| `TypeInfo` | ソース生成された `JsonSerializerContext` のメタデータ。難読化しても JSON 名が変わらないため推奨。null の場合は `SerializerOptions` を使います。 |
+| `CreateDefault` | ファイルがない、または有効な `T` でないときの値。null なら新しい `T`。 |
+| `Validate` | 読み込んだ直後の値を検証します。ここで例外が出るとファイルは読めないものとして扱われます。 |
+| `SaveDelay` | 0 なら変更のたびに書き込みます。それ以外は変更がこの時間止まるまで書き込みを待ちます。 |
+| `OwnerContext` | null: ファイルが自身のロックで値を守ります。`ReadAsync`、`UpdateAsync`、`SetAsync` を使い、そのコールバックから同じファイルを呼ばないでください。設定した場合 (通常は UI コンテキスト): 値はそのスレッドのものになり、そのスレッドで `LoadAsync`、`Value`、`Set`、`MarkChanged` を使います。 |
+| `OnError` | 呼び出し元へ throw できないエラーを受け取ります。null の場合、`IDataFileManager` で開いたファイルはログに記録します。 |
+
+書き込みはアトミックです。内容を一時ファイルに書いてから所定の場所へ移動します。存在するが有効な `T` でないファイルは `<file>.corrupt-<timestamp>` に名前変更され、既定値が使われます。ロックされているなど、まったく読めないファイルは代わりに例外を投げるため、問題のないかもしれないデータを後の保存で上書きすることはありません。
+
+画像や音声など JSON に向かない大きなコンテンツには、`GetDirectory(...)` のサブフォルダーに `BlobFolder` を作ります。ID ごとに `{id}{extension}` ファイルを 1 つ保存し、その場で書き込むため、`FlushAll()` の対象ではありません。
+
+これらの API を使うストアの例は [モジュール開発](module-development.md) を参照してください。
 
 ## イベントと Toast
 
@@ -235,6 +273,7 @@ CLI はモジュールをロードし、root command を確定する前に `Regi
 | 軽量な実行時状態を表示する | Status bar provider |
 | Tray/window コマンドを追加する | `ITaskbarMenuManager` |
 | 小さな設定や状態を永続化する | `IConfig` / `IState` |
+| ユーザーが作成したコンテンツを永続化する | `IDataFileManager` |
 | 実行時動作を調整する | `IEventAggregator` |
 | ユーザーへフィードバックを出す | `IToastManager` |
 | ドロップ ファイル動作を追加する | `IDropActionProvider` |

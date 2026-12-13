@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <img src="./docs/images/app.png" alt="ZYC.Framework Logo" width="120" />
+  <img src="./src/ZYC.Framework.Build.NuGet/app.png" alt="ZYC.Framework Logo" width="120" />
 </p>
 
 <h1 align="center">ZYC.Framework</h1>
@@ -79,6 +79,13 @@ The project deeply integrates **.NET Aspire** for distributed application orches
 <!--doc-l10n:locale ko-->
 본 프로젝트는 분산 애플리케이션 오케스트레이션을 위해 **.NET Aspire**를 깊이 통합하고 있으며, **Blazor** 및 **WebView2** 기반의 하이브리드 접근 방식을 지원하여 Web UI와 네이티브 데스크톱 경험 중 필요에 따라 선택할 수 있습니다.
 <!--doc-l10n:end-->
+
+<p align="center">
+  <a href="./docs/images/overview.png">
+    <img src="./docs/images/overview.png" alt="TalkingClockResource.cs alongside the file browser and Aspire console logs" width="100%" />
+  </a><br />
+  <!--doc-l10n:begin preview-overview-->Browse files, read C# code, and follow live Aspire logs in one window<!--doc-l10n:locale ja-->ファイル一覧、C# コード、Aspire のリアルタイムログを 1 つのウィンドウで表示<!--doc-l10n:locale zh-CN-->在同一窗口查看源文件、C# 代码和 Aspire 实时日志<!--doc-l10n:locale zh-TW-->在同一視窗瀏覽檔案、檢視 C# 程式碼和 Aspire 即時記錄<!--doc-l10n:locale ko-->한 창에서 파일 목록, C# 코드, Aspire 실시간 로그 보기<!--doc-l10n:end-->
+</p>
 
 ---
 
@@ -415,43 +422,45 @@ Built-in modules include text preview/editing and binary editing with `HexEditor
 
 <table align="center">
   <tr>
-    <td>
-      <img src="./docs/images/workspace.png" alt="workspace" width="400" />
-      <p align="center"><!--doc-l10n:begin preview-workspace-->Workspace View<!--doc-l10n:locale ja-->ワークスペース表示<!--doc-l10n:locale zh-CN-->工作区展示<!--doc-l10n:locale zh-TW-->工作區展示<!--doc-l10n:locale ko-->워크스페이스 보기<!--doc-l10n:end--></p>
+    <td align="center" valign="top">
+      <a href="./docs/images/move-tab.gif">
+        <img src="./docs/images/move-tab.gif" alt="Moving the Hex Editor tab next to a PNG preview in another workspace" width="400" />
+      </a><br />
+      <!--doc-l10n:begin preview-move-tab-->Move a tab to compare a PNG with its header<!--doc-l10n:locale ja-->別のワークスペースにタブを移して PNG 画像とヘッダーを比較<!--doc-l10n:locale zh-CN-->跨工作区移动标签，对照 PNG 文件头和原图<!--doc-l10n:locale zh-TW-->跨工作區移動分頁，比對 PNG 檔頭與原圖<!--doc-l10n:locale ko-->다른 작업 영역으로 탭을 옮겨 PNG 원본과 헤더 비교<!--doc-l10n:end-->
     </td>
-    <td>
-      <img src="./docs/images/multiple-tabs.png" alt="multiple-tabs" width="400" />
-      <p align="center"><!--doc-l10n:begin preview-tabs-->Multiple Tabs<!--doc-l10n:locale ja-->マルチタブ表示<!--doc-l10n:locale zh-CN-->多 Tab 展示<!--doc-l10n:locale zh-TW-->多分頁展示<!--doc-l10n:locale ko-->다중 탭 표시<!--doc-l10n:end--></p>
-    </td>
-  </tr>
-  <tr>
-    <td>
-      <img src="./docs/images/workspace-4.png" alt="workspace-4" width="400" />
-      <p align="center"><!--doc-l10n:begin preview-workspaces-->Multiple Workspaces<!--doc-l10n:locale ja-->複数ワークスペース<!--doc-l10n:locale zh-CN-->多工作区展示<!--doc-l10n:locale zh-TW-->多工作區展示<!--doc-l10n:locale ko-->다중 워크스페이스<!--doc-l10n:end--></p>
-    </td>
-    <td>
-      <img src="./docs/images/workspace-4-tabs.gif" alt="workspace-4-tabs" width="400" />
-      <p align="center"><!--doc-l10n:begin preview-workspaces-tabs-->Workspaces + Tabs<!--doc-l10n:locale ja-->複数ワークスペース + タブ<!--doc-l10n:locale zh-CN-->多工作区 Tab 展示<!--doc-l10n:locale zh-TW-->工作區 + 分頁<!--doc-l10n:locale ko-->워크스페이스 + 탭<!--doc-l10n:end--></p>
+    <td align="center" valign="top">
+      <a href="./docs/images/blazor-host.png">
+        <img src="./docs/images/blazor-host.png" alt="BlazorDemoView.xaml.cs alongside the embedded login page" width="400" />
+      </a><br />
+      <!--doc-l10n:begin preview-blazor-->Host a Blazor page in a WPF tab<!--doc-l10n:locale ja-->WPF のタブに Blazor ページを埋め込む<!--doc-l10n:locale zh-CN-->在 WPF 中托管 Blazor 页面<!--doc-l10n:locale zh-TW-->在 WPF 分頁中嵌入 Blazor 頁面<!--doc-l10n:locale ko-->WPF 탭에 Blazor 페이지 삽입<!--doc-l10n:end-->
     </td>
   </tr>
   <tr>
-    <td>
-      <img src="./docs/images/aspire-dashboard.gif" alt="aspire-dashboard" width="400" />
-      <p align="center"><!--doc-l10n:begin preview-aspire-->Aspire Dashboard<!--doc-l10n:locale ja-->Aspire ダッシュボード<!--doc-l10n:locale zh-CN-->Aspire 仪表板<!--doc-l10n:locale zh-TW-->Aspire 儀表板<!--doc-l10n:locale ko-->Aspire 대시보드<!--doc-l10n:end--></p>
+    <td align="center" valign="top">
+      <a href="./docs/images/modules.png">
+        <img src="./docs/images/modules.png" alt="Local Modules showing the Aspire dependencies of Mock and Translator" width="400" />
+      </a><br />
+      <!--doc-l10n:begin preview-modules-->See which modules depend on Aspire<!--doc-l10n:locale ja-->Aspire に依存するモジュールを確認<!--doc-l10n:locale zh-CN-->查看哪些模块依赖 Aspire<!--doc-l10n:locale zh-TW-->查看哪些模組相依於 Aspire<!--doc-l10n:locale ko-->Aspire에 의존하는 모듈 확인<!--doc-l10n:end-->
     </td>
-    <td>
-      <img src="./docs/images/blazor-auth.gif" alt="blazor-auth" width="400" />
-      <p align="center"><!--doc-l10n:begin preview-blazor-->Blazor (with Auth)<!--doc-l10n:locale ja-->Blazor（認証付き）<!--doc-l10n:locale zh-CN-->Blazor with Auth<!--doc-l10n:locale zh-TW-->Blazor（含驗證）<!--doc-l10n:locale ko-->Blazor (인증 포함)<!--doc-l10n:end--></p>
+    <td align="center" valign="top">
+      <a href="./docs/images/aspire-dashboard.gif">
+        <img src="./docs/images/aspire-dashboard.gif" alt="Opening the TalkingClock console logs in the Aspire dashboard" width="400" />
+      </a><br />
+      <!--doc-l10n:begin preview-aspire-->Open live logs from the Aspire resource list<!--doc-l10n:locale ja-->Aspire のリソース一覧からリアルタイムログを開く<!--doc-l10n:locale zh-CN-->从 Aspire 资源列表打开实时日志<!--doc-l10n:locale zh-TW-->從 Aspire 資源清單開啟即時記錄<!--doc-l10n:locale ko-->Aspire 리소스 목록에서 실시간 로그 열기<!--doc-l10n:end-->
     </td>
   </tr>
   <tr>
-    <td>
-      <img src="./docs/images/exception.png" alt="exception" width="400" />
-      <p align="center"><!--doc-l10n:begin preview-exception-->Exception Handling<!--doc-l10n:locale ja-->例外処理<!--doc-l10n:locale zh-CN-->异常处理<!--doc-l10n:locale zh-TW-->例外處理<!--doc-l10n:locale ko-->예외 처리<!--doc-l10n:end--></p>
+    <td align="center" valign="top">
+      <a href="./docs/images/taskmanager.gif">
+        <img src="./docs/images/taskmanager.gif" alt="One counting task pauses and resumes while others keep running" width="400" />
+      </a><br />
+      <!--doc-l10n:begin preview-taskmanager-->Pause and resume a task in Task Manager<!--doc-l10n:locale ja-->タスクマネージャーでタスクを一時停止して再開<!--doc-l10n:locale zh-CN-->暂停并恢复队列中的任务<!--doc-l10n:locale zh-TW-->在工作管理員中暫停和繼續執行工作<!--doc-l10n:locale ko-->작업 관리자에서 작업 일시 중지 및 재개<!--doc-l10n:end-->
     </td>
-    <td>
-      <img src="./docs/images/taskmanager.png" alt="taskmanager" width="400" />
-      <p align="center"><!--doc-l10n:begin preview-taskmanager-->Task Manager<!--doc-l10n:locale ja-->タスク管理<!--doc-l10n:locale zh-CN-->任务管理<!--doc-l10n:locale zh-TW-->任務管理<!--doc-l10n:locale ko-->작업 관리자<!--doc-l10n:end--></p>
+    <td align="center" valign="top">
+      <a href="./docs/images/mcp-inspector.png">
+        <img src="./docs/images/mcp-inspector.png" alt="MCP Inspector showing the language resources returned by LanguageManager" width="400" />
+      </a><br />
+      <!--doc-l10n:begin preview-mcp-inspector-->Query language resources in MCP Inspector<!--doc-l10n:locale ja-->MCP Inspector で言語リソースを取得<!--doc-l10n:locale zh-CN-->用 MCP Inspector 查询语言资源<!--doc-l10n:locale zh-TW-->使用 MCP Inspector 查詢語言資源<!--doc-l10n:locale ko-->MCP Inspector에서 언어 리소스 조회<!--doc-l10n:end-->
     </td>
   </tr>
 </table>
@@ -478,6 +487,7 @@ Built-in modules include text preview/editing and binary editing with `HexEditor
 * [MdXaml](https://github.com/whistyun/MdXaml): <!--doc-l10n:begin thanks-mdxaml-->Markdown rendering.<!--doc-l10n:locale ja-->Markdown 表示。<!--doc-l10n:locale zh-CN-->文档预览支持。<!--doc-l10n:locale zh-TW-->Markdown 呈現。<!--doc-l10n:locale ko-->Markdown 렌더링.<!--doc-l10n:end-->
 * [titanium-web-proxy](https://github.com/justcoding121/titanium-web-proxy): <!--doc-l10n:begin thanks-proxy-->Proxy core.<!--doc-l10n:locale ja-->プロキシのコア。<!--doc-l10n:locale zh-CN-->网络代理核心。<!--doc-l10n:locale zh-TW-->代理核心。<!--doc-l10n:locale ko-->프록시 코어.<!--doc-l10n:end-->
 * [EasyWindowsTerminalControl](https://github.com/mitchcapper/EasyWindowsTerminalControl): <!--doc-l10n:begin thanks-terminal-->Terminal integration.<!--doc-l10n:locale ja-->ターミナル統合。<!--doc-l10n:locale zh-CN-->终端集成方案。<!--doc-l10n:locale zh-TW-->終端機整合。<!--doc-l10n:locale ko-->터미널 통합.<!--doc-l10n:end-->
+* [WPFHexaEditor](https://github.com/abbaye/WpfHexEditorIDE): <!--doc-l10n:begin thanks-hexeditor-->Hex editor control.<!--doc-l10n:locale ja-->16 進エディター コントロール。<!--doc-l10n:locale zh-CN-->十六进制编辑器控件。<!--doc-l10n:locale zh-TW-->十六進位編輯器控制項。<!--doc-l10n:locale ko-->16진수 편집기 컨트롤.<!--doc-l10n:end-->
 
 > <!--doc-l10n:begin thanks-note-1-->Licenses and copyrights belong to their respective authors.<!--doc-l10n:locale ja-->ライセンスおよび著作権は各プロジェクトの作者に帰属します。<!--doc-l10n:locale zh-CN-->以上项目的许可证归其原作者所有；<!--doc-l10n:locale zh-TW-->授權與著作權歸各專案原作者所有。<!--doc-l10n:locale ko-->라이선스 및 저작권은 각 프로젝트의 원저작자에게 귀속됩니다.<!--doc-l10n:end-->
 > <!--doc-l10n:begin thanks-note-2-->This repository uses or references them in compliance with each project's license terms.<!--doc-l10n:locale ja-->本リポジトリは各ライセンス条項に従って利用・参照しています。<!--doc-l10n:locale zh-CN-->本仓库在遵循对应许可证条款的前提下使用/参考其实现。<!--doc-l10n:locale zh-TW-->本倉庫對其使用與引用皆遵循各自的授權條款。<!--doc-l10n:locale ko-->본 저장소는 각 프로젝트의 라이선스 조건을 준수하여 사용 및 참조합니다.<!--doc-l10n:end-->
