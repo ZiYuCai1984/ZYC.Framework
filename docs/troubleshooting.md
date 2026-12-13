@@ -24,6 +24,7 @@ This page lists the most common failure points in a ZYC.Framework host or module
 | Navigation opens Not Found | No `ITabItemFactory` matched the URI. Check route attributes, factory registration, and the URI passed to `ITabManager.NavigateAsync(...)`. |
 | Navigation opens an error tab | A factory, tab item, view, or tab `LoadAsync` failed. Check the exception shown by the error tab and logs. |
 | A NuGet-installed module is not active | Reinstall or update it from ModuleManager, confirm `settings/nuget.module.assets.json` was written, then restart the host. |
+| Business data is missing or not saved | Look in `data/<Module>/` in the app root, not `settings/`, then check for `*.corrupt-*` files and the logs. See Business Data Files below. |
 | Aspire resources do not appear | Check that the module registers `IExtensionResourcesProvider` or `ICommandlineResourcesProvider`, and that Aspire is enabled or started. |
 | The embedded terminal fails | Confirm the terminal native DLLs are copied to the expected `runtimes` folders in the output directory. |
 | Documentation changes do not appear | Edit files under `src/ZYC.Framework.Build.Doc/Templates`, then regenerate the published docs if needed. |
@@ -33,8 +34,8 @@ This page lists the most common failure points in a ZYC.Framework host or module
 The recommended creation flow uses the global dotnet tool:
 
 ```bash
-dotnet tool install --global ZYC.Framework.CLI --version 1.6.6
-dotnet tool update --global ZYC.Framework.CLI --version 1.6.6
+dotnet tool install --global ZYC.Framework.CLI --version 1.6.7
+dotnet tool update --global ZYC.Framework.CLI --version 1.6.7
 zyc new MyCompany.Tools --template minimal
 ```
 
@@ -129,6 +130,18 @@ Concrete `IConfig` and `IState` types are loaded from the settings directory whi
 - confirm the module assembly is discovered before expecting its config or state type to exist;
 - confirm the settings file is under the host settings directory, not the source tree;
 - do not put only the contract type in an abstractions assembly and expect runtime state to be created from it.
+
+## Business Data Files
+
+Files opened through `IDataFileManager` live in `data/<Module>/` in the app root, next to `settings/` and `logs/`. If business data is missing or not saved:
+
+- look in `data/`, not `settings/`; the folder appears only after the first write, and Reset All never touches it;
+- if the module folder has an unexpected name, check the type passed to `GetDirectory(...)`: the name comes from that type's assembly, so a type from a shared library maps to that library's folder;
+- a `<file>.corrupt-<timestamp>` file next to the data file means the file was not a valid `T`, or `Validate` threw, and the default was used; fix the data or the type, then rename it back;
+- a file that cannot be read at all, for example because another process locks it, throws on first use instead of falling back to the default;
+- moved-aside files and failed background writes are logged unless the store sets its own `OnError`; a failed write stays pending and is retried by the next change or flush;
+- with `SaveDelay`, a change is written only after changes pause or at exit; `IAppContext.FocusExitProcess()` and a killed process skip the exit flush, so call `FlushAsync()` after changes that must not be lost;
+- with `OwnerContext`, use `Value`, `Set`, and `MarkChanged` only on that thread after `LoadAsync`; a value changed in place without `MarkChanged` is never saved.
 
 ## Single Instance and Mutex Override
 

@@ -177,7 +177,7 @@ graph TD
 
 ファクトリは Priority の降順で並べられます。`IsSingle = true` では、URI パラメーターに関係なく、登録されたファクトリごとに全ワークスペースでタブは 1 つです。再度開くと既存タブにフォーカスし、URI を維持します。`IsSingle = false` では外部から開くたびに新しいタブを作成します。内部ナビゲーションはこのフラグとは独立して既存インスタンスを対象にします。一致するファクトリがない場合は not-found タブが作成され、作成中に失敗した場合は error タブが作成されます。
 
-## 設定と状態
+## 設定、状態、データ
 
 設定と状態はマーカー インターフェイスで発見されます。
 
@@ -196,6 +196,16 @@ graph TD
 | `AdditionalAssemblyNames` | 標準モジュール DLL に加えて、アプリ フォルダーからロードする追加 DLL。 |
 
 NuGet でインストールされたモジュールは、別の起動アーティファクト `settings/nuget.module.assets.json` を使います。これが存在する場合、`ModuleTools.RegisterModules(...)` はランタイム アセット ローダーに `net10.0-windows` 用のランタイム アセンブリをロードさせます。
+
+業務データ、つまりライブラリ、ドキュメント、履歴などユーザーが作成するコンテンツは、config でも state でもありません。起動時に発見されることはなく、モジュールが `ZYC.Framework.Core` の `IDataFileManager` を通じて data ディレクトリ内の自分のファイルを開きます。Host はアプリ ルート `IAppContext.GetAppRootDirectory()` (実行ファイルのあるフォルダーの 1 つ上) に 3 つのフォルダーを並べて置きます。
+
+| フォルダー | `IAppContext` メソッド | 内容 | 読み込み | 書き込み | Reset All |
+| --- | --- | --- | --- | --- | --- |
+| `settings/` | `GetSettingsDirectory()` | `IConfig` と `IState` の JSON (`ModuleConfig` を含む)、`nuget.module.assets.json`、`mutex-id.override` | 起動時 | `SaveAllConfig()` / `SaveAllState()` と終了時 | config と state が既定値に戻る |
+| `data/` | `GetDataDirectory()` | 業務データ ファイル。モジュールごとにサブフォルダー 1 つ | 初回使用時 | 変更後、および終了時に未保存の変更 | 影響なし |
+| `logs/` | `GetLogsDirectory()` | ログ ファイル | - | ロガーが書き込む | 影響なし |
+
+データ ファイル API は [業務データ](extension-points.md#business-data) を参照してください。
 
 ## ハイブリッド UI と Aspire 統合
 

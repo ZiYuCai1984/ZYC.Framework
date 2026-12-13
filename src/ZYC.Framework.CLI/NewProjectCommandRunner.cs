@@ -19,6 +19,10 @@ public static class NewProjectCommandRunner
             writeLine($"Created project '{result.Name}'.");
             writeLine($"Template: {result.Template}");
             writeLine($"Output root: {result.OutputRoot}");
+            if (result.MutexOverrideId != null)
+            {
+                writeLine($"Mutex override: {result.MutexOverrideId}");
+            }
 
             foreach (var file in result.GeneratedFiles)
             {

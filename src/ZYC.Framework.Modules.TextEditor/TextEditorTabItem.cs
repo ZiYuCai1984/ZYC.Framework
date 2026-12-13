@@ -12,7 +12,7 @@ using ZYC.Framework.Modules.TextEditor.UI;
 namespace ZYC.Framework.Modules.TextEditor;
 
 [Register]
-internal class TextEditorTabItem : TabItemInstanceBase, INotifyPropertyChanged
+internal class TextEditorTabItem : TabItemInstanceBase, IFileBackedTabItemInstance, INotifyPropertyChanged
 {
     private Uri _documentUri;
     private bool _isDirty;

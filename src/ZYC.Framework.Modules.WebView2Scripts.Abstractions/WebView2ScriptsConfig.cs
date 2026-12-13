@@ -12,8 +12,9 @@ public class WebView2ScriptsConfig : IConfig
     ///     Gets or sets the folder that holds the script files (<c>*.js</c>, top level only).
     /// </summary>
     /// <remarks>
-    ///     Empty means the <c>WebView2Scripts</c> folder in the settings directory. A relative path is resolved against
-    ///     the application root directory. Changes take effect after a restart.
+    ///     Empty means the module's folder in the data directory, <c>data/WebView2Scripts</c>, which Reset All does
+    ///     not touch. A relative path is resolved against the application root directory. Changes take effect after a
+    ///     restart.
     /// </remarks>
     public string ScriptsDirectory { get; set; } = "";
 

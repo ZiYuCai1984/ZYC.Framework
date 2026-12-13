@@ -8,4 +8,14 @@
   <ItemGroup>
     <PackageReference Include="ZYC.Framework.Alpha" Version="__V_ZYC_FRAMEWORK_ALPHA__" />
   </ItemGroup>
+  <ItemGroup>
+    <!--
+      Gives this app its own single-instance mutex. Optional: when the file is missing, the shared default is used.
+      PreserveNewest keeps a value saved from inside the app until this file changes.
+    -->
+    <None Update="mutex-id.override">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Link>../settings/mutex-id.override</Link>
+    </None>
+  </ItemGroup>
 </Project>

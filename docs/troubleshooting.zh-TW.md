@@ -24,6 +24,7 @@
 | 導航開啟 Not Found | 沒有 `ITabItemFactory` 符合該 URI。檢查路由特性、factory 註冊，以及傳給 `ITabManager.NavigateAsync(...)` 的 URI。 |
 | 導航開啟錯誤頁 | factory、tab item、view 或 tab 的 `LoadAsync` 失敗。查看錯誤頁和記錄中的例外。 |
 | NuGet 安裝的模組未生效 | 在 ModuleManager 中重新安裝或更新，確認寫入 `settings/nuget.module.assets.json`，然後重新啟動 Host。 |
+| 業務資料遺失或未保存 | 查看應用程式根目錄下的 `data/<Module>/`，而不是 `settings/`，再檢查是否有 `*.corrupt-*` 檔案以及記錄。請參閱下文「業務資料檔案」。 |
 | Aspire 資源不顯示 | 檢查模組是否註冊 `IExtensionResourcesProvider` 或 `ICommandlineResourcesProvider`，以及 Aspire 是否已啟用或啟動。 |
 | 內嵌終端失敗 | 確認終端 native DLL 已複製到輸出目錄中預期的 `runtimes` 資料夾。 |
 | 文件修改不顯示 | 修改 `src/ZYC.Framework.Build.Doc/Templates` 下的檔案，必要時再重新產生發佈文件。 |
@@ -33,8 +34,8 @@
 推薦的建立流程使用全域 dotnet tool：
 
 ```bash
-dotnet tool install --global ZYC.Framework.CLI --version 1.6.6
-dotnet tool update --global ZYC.Framework.CLI --version 1.6.6
+dotnet tool install --global ZYC.Framework.CLI --version 1.6.7
+dotnet tool update --global ZYC.Framework.CLI --version 1.6.7
 zyc new MyCompany.Tools --template minimal
 ```
 
@@ -129,6 +130,18 @@ Tab 導航依賴 `ITabItemFactory`。如果開啟 Not Found：
 - 在期望 config 或 state 型別存在之前，確認模組組件已被發現；
 - 確認 settings 檔案位於 Host 的 settings 目錄，而不是原始碼樹；
 - 不要只把契約型別放在 abstractions 組件中，然後期待它產生執行時 state。
+
+## 業務資料檔案
+
+透過 `IDataFileManager` 開啟的檔案位於應用程式根目錄的 `data/<Module>/`，與 `settings/`、`logs/` 並列。業務資料遺失或未保存時：
+
+- 查看 `data/` 而不是 `settings/`；該資料夾只在首次寫入後出現，Reset All 也不會變動它；
+- 如果模組資料夾名稱不符合預期，檢查傳給 `GetDirectory(...)` 的型別：名稱來自該型別所在的組件，因此共用程式庫中的型別會對應該程式庫的資料夾；
+- 資料檔案旁出現 `<file>.corrupt-<timestamp>`，表示該檔案不是有效的 `T` 或 `Validate` 擲回了例外，已改用預設值；修正資料或型別後再把檔名改回來；
+- 完全無法讀取的檔案（例如被其他程序鎖定）會在首次使用時擲回例外，而不是退回預設值；
+- 被移開的檔案與失敗的背景寫入會寫入記錄，除非儲存類別設定了自己的 `OnError`；失敗的寫入會保持待寫狀態，並在下一次變更或排清時重試；
+- 設定 `SaveDelay` 後，變更只在停頓之後或結束時寫入；`IAppContext.FocusExitProcess()` 與被強制結束的程序會略過結束時的排清，因此在不能遺失的變更之後呼叫 `FlushAsync()`；
+- 設定 `OwnerContext` 後，只能在 `LoadAsync` 之後、在該執行緒上使用 `Value`、`Set` 與 `MarkChanged`；就地修改卻沒有呼叫 `MarkChanged` 的值不會被保存。
 
 ## 單一實例與 Mutex Override
 

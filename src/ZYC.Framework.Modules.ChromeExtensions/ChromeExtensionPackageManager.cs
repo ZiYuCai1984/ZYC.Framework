@@ -8,7 +8,8 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using ZYC.CoreToolkit.Extensions.Autofac.Attributes;
-using ZYC.Framework.Abstractions;
+using ZYC.CoreToolkit.Extensions.Persistence;
+using ZYC.Framework.Core;
 using ZYC.Framework.Modules.ChromeExtensions.Abstractions;
 using ZYC.Framework.WebView2;
 
@@ -21,37 +22,51 @@ internal class ChromeExtensionPackageManager : IChromeExtensionPackageManager, I
     private readonly SemaphoreSlim _operationLock = new(1, 1);
 
     public ChromeExtensionPackageManager(
-        IAppContext appContext,
-        ChromeExtensionManagerConfig managerConfig,
+        IDataFileManager dataFileManager,
         IChromeExtensionPackageMetadataProvider packageMetadataProvider)
     {
-        AppContext = appContext;
-        ManagerConfig = managerConfig;
         PackageMetadataProvider = packageMetadataProvider;
+
+        var dataDirectory = dataFileManager.GetDirectory(typeof(ChromeExtensionPackageManager));
+        PackagesRoot = Path.Combine(dataDirectory, "packages");
+        InstalledExtensionsFile = dataFileManager.OpenJsonFile(new JsonFileOptions<List<ChromeInstalledExtension>>
+        {
+            Path = Path.Combine(dataDirectory, "extensions.json"),
+            TypeInfo = ChromeExtensionsJsonContext.Default.ListChromeInstalledExtension
+        });
     }
 
-    private IAppContext AppContext { get; }
-
-    private ChromeExtensionManagerConfig ManagerConfig { get; }
-
     private IChromeExtensionPackageMetadataProvider PackageMetadataProvider { get; }
+
+    /// <summary>
+    ///     The installed extension records. The file never resumes on the caller's context, so the synchronous
+    ///     members of <see cref="IChromeExtensionPackageManager" /> can wait on it without deadlocking the UI thread.
+    /// </summary>
+    private JsonFile<List<ChromeInstalledExtension>> InstalledExtensionsFile { get; }
+
+    private string PackagesRoot { get; }
 
     private HttpClient HttpClient => _httpClient ?? new HttpClient
     {
         Timeout = TimeSpan.FromMinutes(5)
     };
 
-    private string PackagesRoot => Path.Combine(
-        AppContext.GetSettingsDirectory(),
-        "ChromeExtensions");
-
     public IReadOnlyList<ChromeInstalledExtension> GetInstalledExtensions()
     {
-        RefreshManifestInfo();
-        return ManagerConfig.InstalledExtensions
-            .OrderBy(t => t.DisplayName, StringComparer.OrdinalIgnoreCase)
-            .ThenBy(t => t.ExtensionId, StringComparer.OrdinalIgnoreCase)
-            .ToArray();
+        return InstalledExtensionsFile.UpdateAsync<IReadOnlyList<ChromeInstalledExtension>>(installedExtensions =>
+            {
+                foreach (var installed in installedExtensions)
+                {
+                    TryRefreshManifestInfo(installed);
+                }
+
+                return installedExtensions
+                    .OrderBy(t => t.DisplayName, StringComparer.OrdinalIgnoreCase)
+                    .ThenBy(t => t.ExtensionId, StringComparer.OrdinalIgnoreCase)
+                    .ToArray();
+            })
+            .GetAwaiter()
+            .GetResult();
     }
 
     public ChromeInstalledExtension? GetInstalledExtension(string extensionId)
@@ -64,8 +79,10 @@ internal class ChromeExtensionPackageManager : IChromeExtensionPackageManager, I
     public bool IsInstalled(string extensionId)
     {
         var normalizedExtensionId = ChromeExtensionId.Normalize(extensionId);
-        return ManagerConfig.InstalledExtensions.Any(t =>
-            string.Equals(t.ExtensionId, normalizedExtensionId, StringComparison.OrdinalIgnoreCase));
+        return InstalledExtensionsFile.ReadAsync(installedExtensions => installedExtensions.Any(t =>
+                string.Equals(t.ExtensionId, normalizedExtensionId, StringComparison.OrdinalIgnoreCase)))
+            .GetAwaiter()
+            .GetResult();
     }
 
     public async Task<ChromeInstalledExtension> InstallAsync(
@@ -119,15 +136,14 @@ internal class ChromeExtensionPackageManager : IChromeExtensionPackageManager, I
                 InstalledAt = DateTimeOffset.UtcNow
             };
 
-            ManagerConfig.InstalledExtensions = ManagerConfig.InstalledExtensions
-                .Where(t => !string.Equals(t.ExtensionId, installed.ExtensionId, StringComparison.OrdinalIgnoreCase))
-                .Append(installed)
-                .OrderBy(t => t.DisplayName, StringComparer.OrdinalIgnoreCase)
-                .ThenBy(t => t.ExtensionId, StringComparer.OrdinalIgnoreCase)
-                .ToArray();
+            await InstalledExtensionsFile.UpdateAsync(installedExtensions =>
+            {
+                installedExtensions.RemoveAll(t =>
+                    string.Equals(t.ExtensionId, installed.ExtensionId, StringComparison.OrdinalIgnoreCase));
+                installedExtensions.Add(installed);
+            }, cancellationToken);
 
             DeleteOldVersionFolders(installed.ExtensionId, Path.GetDirectoryName(installed.PackagePath));
-            AppContext.SaveAllConfig();
 
             return installed;
         }
@@ -144,18 +160,15 @@ internal class ChromeExtensionPackageManager : IChromeExtensionPackageManager, I
         await _operationLock.WaitAsync();
         try
         {
-            if (!ManagerConfig.InstalledExtensions.Any(t =>
-                    string.Equals(t.ExtensionId, normalizedExtensionId, StringComparison.OrdinalIgnoreCase)))
+            var removed = await InstalledExtensionsFile.UpdateAsync(installedExtensions =>
+                installedExtensions.RemoveAll(t =>
+                    string.Equals(t.ExtensionId, normalizedExtensionId, StringComparison.OrdinalIgnoreCase)) > 0);
+            if (!removed)
             {
                 return false;
             }
 
-            ManagerConfig.InstalledExtensions = ManagerConfig.InstalledExtensions
-                .Where(t => !string.Equals(t.ExtensionId, normalizedExtensionId, StringComparison.OrdinalIgnoreCase))
-                .ToArray();
-
             DeleteExtensionPackageFolder(normalizedExtensionId);
-            AppContext.SaveAllConfig();
 
             return true;
         }
@@ -169,20 +182,6 @@ internal class ChromeExtensionPackageManager : IChromeExtensionPackageManager, I
     {
         HttpClient.Dispose();
         _operationLock.Dispose();
-    }
-
-    private void RefreshManifestInfo()
-    {
-        var changed = false;
-        foreach (var installed in ManagerConfig.InstalledExtensions)
-        {
-            changed |= TryRefreshManifestInfo(installed);
-        }
-
-        if (changed)
-        {
-            AppContext.SaveAllConfig();
-        }
     }
 
     private string GetPackagePath(ChromeExtensionPackageMetadata metadata)

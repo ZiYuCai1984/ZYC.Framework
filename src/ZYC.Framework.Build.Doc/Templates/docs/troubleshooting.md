@@ -24,6 +24,7 @@ This page lists the most common failure points in a ZYC.Framework host or module
 | Navigation opens Not Found | No `ITabItemFactory` matched the URI. Check route attributes, factory registration, and the URI passed to `ITabManager.NavigateAsync(...)`. |
 | Navigation opens an error tab | A factory, tab item, view, or tab `LoadAsync` failed. Check the exception shown by the error tab and logs. |
 | A NuGet-installed module is not active | Reinstall or update it from ModuleManager, confirm `settings/nuget.module.assets.json` was written, then restart the host. |
+| Business data is missing or not saved | Look in `data/<Module>/` in the app root, not `settings/`, then check for `*.corrupt-*` files and the logs. See Business Data Files below. |
 | Aspire resources do not appear | Check that the module registers `IExtensionResourcesProvider` or `ICommandlineResourcesProvider`, and that Aspire is enabled or started. |
 | The embedded terminal fails | Confirm the terminal native DLLs are copied to the expected `runtimes` folders in the output directory. |
 | Documentation changes do not appear | Edit files under `src/ZYC.Framework.Build.Doc/Templates`, then regenerate the published docs if needed. |
@@ -130,6 +131,18 @@ Concrete `IConfig` and `IState` types are loaded from the settings directory whi
 - confirm the settings file is under the host settings directory, not the source tree;
 - do not put only the contract type in an abstractions assembly and expect runtime state to be created from it.
 
+## Business Data Files
+
+Files opened through `IDataFileManager` live in `data/<Module>/` in the app root, next to `settings/` and `logs/`. If business data is missing or not saved:
+
+- look in `data/`, not `settings/`; the folder appears only after the first write, and Reset All never touches it;
+- if the module folder has an unexpected name, check the type passed to `GetDirectory(...)`: the name comes from that type's assembly, so a type from a shared library maps to that library's folder;
+- a `<file>.corrupt-<timestamp>` file next to the data file means the file was not a valid `T`, or `Validate` threw, and the default was used; fix the data or the type, then rename it back;
+- a file that cannot be read at all, for example because another process locks it, throws on first use instead of falling back to the default;
+- moved-aside files and failed background writes are logged unless the store sets its own `OnError`; a failed write stays pending and is retried by the next change or flush;
+- with `SaveDelay`, a change is written only after changes pause or at exit; `IAppContext.FocusExitProcess()` and a killed process skip the exit flush, so call `FlushAsync()` after changes that must not be lost;
+- with `OwnerContext`, use `Value`, `Set`, and `MarkChanged` only on that thread after `LoadAsync`; a value changed in place without `MarkChanged` is never saved.
+
 ## Single Instance and Mutex Override
 
 The host derives the single-instance mutex id from product information unless `settings/mutex-id.override` exists. Use Tools > Override Mutex Id to create, update, or delete that file.
@@ -204,6 +217,7 @@ If editing a generated root `docs` file appears to work locally but disappears l
 | ナビゲーションが Not Found を開く | URI に一致する `ITabItemFactory` がありません。ルート属性、ファクトリ登録、`ITabManager.NavigateAsync(...)` に渡す URI を確認します。 |
 | ナビゲーションがエラー タブを開く | ファクトリ、タブ項目、ビュー、またはタブの `LoadAsync` が失敗しています。エラー タブとログの例外を確認します。 |
 | NuGet インストール済みモジュールが有効にならない | ModuleManager から再インストールまたは更新し、`settings/nuget.module.assets.json` が書き込まれたことを確認してからホストを再起動します。 |
+| 業務データが見つからない、または保存されない | `settings/` ではなくアプリ ルートの `data/<Module>/` を確認し、`*.corrupt-*` ファイルとログを確認します。下の「業務データ ファイル」を参照してください。 |
 | Aspire リソースが表示されない | モジュールが `IExtensionResourcesProvider` または `ICommandlineResourcesProvider` を登録しているか、Aspire が有効または開始済みか確認します。 |
 | 組み込みターミナルが失敗する | ターミナルの native DLL が出力ディレクトリの想定された `runtimes` フォルダーにコピーされているか確認します。 |
 | ドキュメント変更が反映されない | `src/ZYC.Framework.Build.Doc/Templates` 配下を編集し、必要に応じて公開ドキュメントを再生成します。 |
@@ -310,6 +324,18 @@ zyc new MyCompany.Tools --template minimal
 - settings ファイルがソース ツリーではなく、ホストの settings ディレクトリにあることを確認します。
 - contract 型だけを abstractions アセンブリに置いて、そこからランタイム state が作成されると期待しないでください。
 
+## 業務データ ファイル
+
+`IDataFileManager` で開いたファイルは、アプリ ルートの `data/<Module>/` に `settings/`、`logs/` と並んで置かれます。業務データが見つからない、または保存されない場合:
+
+- `settings/` ではなく `data/` を確認します。フォルダーは最初の書き込み後にだけ作られ、Reset All の影響を受けません。
+- モジュール フォルダーの名前が想定と違う場合は、`GetDirectory(...)` に渡した型を確認します。名前はその型のアセンブリから決まるため、共有ライブラリの型を渡すとそのライブラリのフォルダーになります。
+- データ ファイルの隣に `<file>.corrupt-<timestamp>` がある場合、ファイルが有効な `T` でなかったか `Validate` が例外を投げたため、既定値が使われています。データまたは型を修正してから名前を戻します。
+- 別のプロセスがロックしているなど、まったく読めないファイルは、既定値に戻らず初回使用時に例外を投げます。
+- 退避されたファイルとバックグラウンド書き込みの失敗は、ストアが独自の `OnError` を設定していない限りログに記録されます。失敗した書き込みは保留のまま残り、次の変更またはフラッシュで再試行されます。
+- `SaveDelay` を設定すると、変更は変更が止まった後か終了時にだけ書き込まれます。`IAppContext.FocusExitProcess()` や強制終了されたプロセスでは終了時のフラッシュが行われないため、失いたくない変更の後は `FlushAsync()` を呼びます。
+- `OwnerContext` を設定した場合、`Value`、`Set`、`MarkChanged` は `LoadAsync` の後にそのスレッドでだけ使います。その場で変更して `MarkChanged` を呼ばない値は保存されません。
+
 ## シングル インスタンスと Mutex override
 
 `settings/mutex-id.override` が存在しない限り、ホストは製品情報から single-instance mutex id を作ります。Tools > Override Mutex Id でこのファイルを作成、更新、削除できます。
@@ -384,6 +410,7 @@ src\ZYC.Framework.Build.Doc\Templates
 | 导航打开 Not Found | 没有 `ITabItemFactory` 匹配该 URI。检查路由特性、factory 注册，以及传给 `ITabManager.NavigateAsync(...)` 的 URI。 |
 | 导航打开错误页 | factory、tab item、view 或 tab 的 `LoadAsync` 失败。查看错误页和日志中的异常。 |
 | NuGet 安装的模块未生效 | 在 ModuleManager 中重新安装或更新，确认写入 `settings/nuget.module.assets.json`，然后重启 Host。 |
+| 业务数据丢失或未保存 | 查看应用根目录下的 `data/<Module>/`，而不是 `settings/`，再检查是否有 `*.corrupt-*` 文件以及日志。参见下文“业务数据文件”。 |
 | Aspire 资源不显示 | 检查模块是否注册 `IExtensionResourcesProvider` 或 `ICommandlineResourcesProvider`，以及 Aspire 是否已启用或启动。 |
 | 内嵌终端失败 | 确认终端 native DLL 已复制到输出目录中预期的 `runtimes` 文件夹。 |
 | 文档修改不显示 | 修改 `src/ZYC.Framework.Build.Doc/Templates` 下的文件，必要时再重新生成发布文档。 |
@@ -490,6 +517,18 @@ Tab 导航依赖 `ITabItemFactory`。如果打开 Not Found：
 - 确认 settings 文件位于 Host 的 settings 目录，而不是源码树；
 - 不要只把契约类型放在 abstractions 程序集中，然后期待它生成运行时 state。
 
+## 业务数据文件
+
+通过 `IDataFileManager` 打开的文件位于应用根目录的 `data/<Module>/`，与 `settings/`、`logs/` 并列。业务数据丢失或未保存时：
+
+- 查看 `data/` 而不是 `settings/`；该文件夹只在首次写入后出现，Reset All 也不会改动它；
+- 如果模块文件夹名称不符合预期，检查传给 `GetDirectory(...)` 的类型：名称来自该类型所在的程序集，因此共享库中的类型会对应该库的文件夹；
+- 数据文件旁出现 `<file>.corrupt-<timestamp>`，说明该文件不是有效的 `T` 或 `Validate` 抛出了异常，已改用默认值；修正数据或类型后再把文件名改回来；
+- 完全无法读取的文件（例如被其他进程锁定）会在首次使用时抛出异常，而不是回退到默认值；
+- 被移开的文件和失败的后台写入会写入日志，除非存储类设置了自己的 `OnError`；失败的写入会保持待写状态，并在下一次变更或刷新时重试；
+- 设置 `SaveDelay` 后，变更只在停顿之后或退出时写入；`IAppContext.FocusExitProcess()` 和被强制结束的进程会跳过退出时的刷新，因此在不能丢失的变更之后调用 `FlushAsync()`；
+- 设置 `OwnerContext` 后，只能在 `LoadAsync` 之后、在该线程上使用 `Value`、`Set` 和 `MarkChanged`；就地修改却没有调用 `MarkChanged` 的值不会被保存。
+
 ## 单实例与 Mutex Override
 
 如果 `settings/mutex-id.override` 不存在，Host 会根据产品信息派生 single-instance mutex id。可以通过 Tools > Override Mutex Id 创建、更新或删除这个文件。
@@ -564,6 +603,7 @@ src\ZYC.Framework.Build.Doc\Templates
 | 導航開啟 Not Found | 沒有 `ITabItemFactory` 符合該 URI。檢查路由特性、factory 註冊，以及傳給 `ITabManager.NavigateAsync(...)` 的 URI。 |
 | 導航開啟錯誤頁 | factory、tab item、view 或 tab 的 `LoadAsync` 失敗。查看錯誤頁和記錄中的例外。 |
 | NuGet 安裝的模組未生效 | 在 ModuleManager 中重新安裝或更新，確認寫入 `settings/nuget.module.assets.json`，然後重新啟動 Host。 |
+| 業務資料遺失或未保存 | 查看應用程式根目錄下的 `data/<Module>/`，而不是 `settings/`，再檢查是否有 `*.corrupt-*` 檔案以及記錄。請參閱下文「業務資料檔案」。 |
 | Aspire 資源不顯示 | 檢查模組是否註冊 `IExtensionResourcesProvider` 或 `ICommandlineResourcesProvider`，以及 Aspire 是否已啟用或啟動。 |
 | 內嵌終端失敗 | 確認終端 native DLL 已複製到輸出目錄中預期的 `runtimes` 資料夾。 |
 | 文件修改不顯示 | 修改 `src/ZYC.Framework.Build.Doc/Templates` 下的檔案，必要時再重新產生發佈文件。 |
@@ -670,6 +710,18 @@ Tab 導航依賴 `ITabItemFactory`。如果開啟 Not Found：
 - 確認 settings 檔案位於 Host 的 settings 目錄，而不是原始碼樹；
 - 不要只把契約型別放在 abstractions 組件中，然後期待它產生執行時 state。
 
+## 業務資料檔案
+
+透過 `IDataFileManager` 開啟的檔案位於應用程式根目錄的 `data/<Module>/`，與 `settings/`、`logs/` 並列。業務資料遺失或未保存時：
+
+- 查看 `data/` 而不是 `settings/`；該資料夾只在首次寫入後出現，Reset All 也不會變動它；
+- 如果模組資料夾名稱不符合預期，檢查傳給 `GetDirectory(...)` 的型別：名稱來自該型別所在的組件，因此共用程式庫中的型別會對應該程式庫的資料夾；
+- 資料檔案旁出現 `<file>.corrupt-<timestamp>`，表示該檔案不是有效的 `T` 或 `Validate` 擲回了例外，已改用預設值；修正資料或型別後再把檔名改回來；
+- 完全無法讀取的檔案（例如被其他程序鎖定）會在首次使用時擲回例外，而不是退回預設值；
+- 被移開的檔案與失敗的背景寫入會寫入記錄，除非儲存類別設定了自己的 `OnError`；失敗的寫入會保持待寫狀態，並在下一次變更或排清時重試；
+- 設定 `SaveDelay` 後，變更只在停頓之後或結束時寫入；`IAppContext.FocusExitProcess()` 與被強制結束的程序會略過結束時的排清，因此在不能遺失的變更之後呼叫 `FlushAsync()`；
+- 設定 `OwnerContext` 後，只能在 `LoadAsync` 之後、在該執行緒上使用 `Value`、`Set` 與 `MarkChanged`；就地修改卻沒有呼叫 `MarkChanged` 的值不會被保存。
+
 ## 單一實例與 Mutex Override
 
 如果 `settings/mutex-id.override` 不存在，Host 會根據產品資訊派生 single-instance mutex id。可以透過 Tools > Override Mutex Id 建立、更新或刪除這個檔案。
@@ -744,6 +796,7 @@ src\ZYC.Framework.Build.Doc\Templates
 | 탐색이 Not Found를 엶 | URI와 일치하는 `ITabItemFactory`가 없습니다. route attribute, factory 등록, `ITabManager.NavigateAsync(...)`에 전달한 URI를 확인합니다. |
 | 탐색이 오류 탭을 엶 | factory, tab item, view 또는 tab `LoadAsync`가 실패했습니다. 오류 탭과 로그의 예외를 확인합니다. |
 | NuGet으로 설치한 모듈이 활성화되지 않음 | ModuleManager에서 다시 설치하거나 업데이트하고, `settings/nuget.module.assets.json`이 작성되었는지 확인한 뒤 호스트를 재시작합니다. |
+| 비즈니스 데이터가 없거나 저장되지 않음 | `settings/`가 아니라 앱 루트의 `data/<Module>/`를 확인한 뒤 `*.corrupt-*` 파일과 로그를 확인합니다. 아래의 비즈니스 데이터 파일을 참고하세요. |
 | Aspire 리소스가 보이지 않음 | 모듈이 `IExtensionResourcesProvider` 또는 `ICommandlineResourcesProvider`를 등록했는지, Aspire가 활성화 또는 시작되었는지 확인합니다. |
 | 내장 터미널 실패 | 터미널 native DLL이 출력 디렉터리의 예상 `runtimes` 폴더에 복사되었는지 확인합니다. |
 | 문서 변경이 보이지 않음 | `src/ZYC.Framework.Build.Doc/Templates` 아래의 파일을 수정하고, 필요하면 게시 문서를 다시 생성합니다. |
@@ -849,6 +902,18 @@ zyc new MyCompany.Tools --template minimal
 - config 또는 state 타입을 기대하기 전에 모듈 어셈블리가 발견되었는지 확인합니다.
 - settings 파일이 소스 트리가 아니라 호스트 settings 디렉터리에 있는지 확인합니다.
 - 계약 타입만 abstractions 어셈블리에 두고 거기서 런타임 state가 생성되리라 기대하지 마세요.
+
+## 비즈니스 데이터 파일
+
+`IDataFileManager`로 연 파일은 앱 루트의 `data/<Module>/`에 `settings/`, `logs/`와 나란히 있습니다. 비즈니스 데이터가 없거나 저장되지 않는다면:
+
+- `settings/`가 아니라 `data/`를 확인합니다. 이 폴더는 첫 쓰기 뒤에만 생기며 Reset All의 영향을 받지 않습니다.
+- 모듈 폴더 이름이 예상과 다르면 `GetDirectory(...)`에 넘긴 타입을 확인합니다. 이름은 그 타입의 어셈블리에서 정해지므로 공유 라이브러리의 타입을 넘기면 그 라이브러리의 폴더가 됩니다.
+- 데이터 파일 옆에 `<file>.corrupt-<timestamp>`가 있으면 파일이 유효한 `T`가 아니었거나 `Validate`가 예외를 던져 기본값이 사용된 것입니다. 데이터나 타입을 고친 뒤 이름을 되돌립니다.
+- 다른 프로세스가 잠근 경우처럼 아예 읽을 수 없는 파일은 기본값으로 돌아가지 않고 처음 사용할 때 예외를 던집니다.
+- 옆으로 옮겨진 파일과 실패한 백그라운드 쓰기는 저장소가 자체 `OnError`를 설정하지 않았다면 로그에 기록됩니다. 실패한 쓰기는 대기 상태로 남아 다음 변경이나 flush 때 다시 시도됩니다.
+- `SaveDelay`를 설정하면 변경은 변경이 멈춘 뒤나 종료 시에만 기록됩니다. `IAppContext.FocusExitProcess()`나 강제 종료된 프로세스는 종료 시 flush를 건너뛰므로, 잃으면 안 되는 변경 뒤에는 `FlushAsync()`를 호출합니다.
+- `OwnerContext`를 설정했다면 `Value`, `Set`, `MarkChanged`는 `LoadAsync` 뒤에 그 스레드에서만 사용합니다. 제자리에서 바꾸고 `MarkChanged`를 호출하지 않은 값은 저장되지 않습니다.
 
 ## 단일 인스턴스와 Mutex Override
 

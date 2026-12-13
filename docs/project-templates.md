@@ -21,8 +21,8 @@ ZYC.Framework provides `dotnet tool` commands for two common scaffolding tasks: 
 Install or update the CLI as a .NET tool:
 
 ```bash
-dotnet tool install -g ZYC.Framework.CLI --version 1.6.6
-dotnet tool update -g ZYC.Framework.CLI --version 1.6.6
+dotnet tool install -g ZYC.Framework.CLI --version 1.6.7
+dotnet tool update -g ZYC.Framework.CLI --version 1.6.7
 ```
 
 Then verify the command:
@@ -57,12 +57,15 @@ MyCompany.Tools/
   MyCompany.Tools.slnx
   Module.cs
   ModuleConfig.json
+  mutex-id.override
   UI/
     ToolsView.xaml
     ToolsView.xaml.cs
 ```
 
-`Directory.Build.props` holds the shared build properties and sends build output to `_bin/app/`, so the host's `settings/` and `logs/` folders are created in `_bin/`. `Directory.Build.targets` sets the `ZYC.Framework.Alpha` version and, once the package is restored, imports its dependency versions, so `ZYC.CoreToolkit.*` references you add later can omit `Version`.
+`Directory.Build.props` holds the shared build properties and sends build output to `_bin/app/`, so the host's `settings/`, `data/`, and `logs/` folders are created in `_bin/`. `Directory.Build.targets` sets the `ZYC.Framework.Alpha` version and, once the package is restored, imports its dependency versions, so `ZYC.CoreToolkit.*` references you add later can omit `Version`.
+
+`mutex-id.override` contains the project name and is copied to `_bin/settings/`. It gives the app its own single-instance mutex, so it does not clash with other apps built on ZYC.Framework, which share one by default. Pass `--no-mutex-override` to leave it out.
 
 Use this template when you want the shortest path to a runnable host and the feature surface is one simple WPF view.
 
@@ -84,6 +87,7 @@ MyCompany.Tools/
   MyCompany.Tools.slnx
   Module.cs
   ModuleConfig.json
+  mutex-id.override
   README.md
   UI/
     ToolsView.cs
@@ -109,6 +113,51 @@ MyCompany.Tools/
 - `ClientApp/src/webview.ts` gives the page typed calls to C# services: `await hostService('GreetingService').greetAsync('React')`. `Services/IGreetingService.cs` is marked with `[ExposeToWeb]` (and `[ExposeToMCP]`), `WebBridge` in the view dispatches the calls, and every build runs `ZYC.Framework.CLI.exe web-types` to regenerate `ClientApp/src/host-services.d.ts` from the `[ExposeToWeb]` interfaces.
 
 Use this template when you want to build the tab UI with React instead of XAML.
+
+## `vue` Template
+
+`vue` creates the same project as `react`, but the front end is a Vue 3 app with single-file components, built with Vite and TypeScript. Building the project requires Node.js 20.19+ or 22.12+.
+
+```bash
+zyc new MyCompany.Tools --template vue
+```
+
+Generated structure:
+
+```text
+MyCompany.Tools/
+  Directory.Build.props
+  Directory.Build.targets
+  MyCompany.Tools.csproj
+  MyCompany.Tools.slnx
+  Module.cs
+  ModuleConfig.json
+  mutex-id.override
+  README.md
+  UI/
+    ToolsView.cs
+  Services/
+    IGreetingService.cs
+    GreetingService.cs
+  ClientApp/
+    index.html
+    package.json
+    tsconfig.json
+    vite.config.ts
+    src/
+      App.vue
+      host-services.d.ts
+      index.css
+      main.ts
+      vue-shims.d.ts
+      webview.ts
+```
+
+- The C# host, the front-end build steps, the Debug dev server at `http://localhost:5173`, and the typed `hostService()` calls work the same way as in `react`. `npm run build` type-checks with `vue-tsc` before `vite build`, so the template keeps TypeScript on 6.x: `vue-tsc` does not run on TypeScript 7 yet.
+- `ClientApp/src/vue-shims.d.ts` lets editors that run the plain TypeScript language service, such as Visual Studio, resolve `.vue` imports. The build does not need it.
+- Keep the object that `hostService()` returns in a plain constant, not in `ref()` or `reactive()`.
+
+Use this template when you want to build the tab UI with Vue instead of XAML.
 
 ## `console` Template
 
@@ -195,6 +244,7 @@ MyCompany.Tools/
   MyCompany.Tools.slnx
   Entry/
     Entry.csproj
+    mutex-id.override
   ZYC.Framework.Modules.MyCompany.Tools/
     ZYC.Framework.Modules.MyCompany.Tools.csproj
     Module.cs
@@ -216,15 +266,16 @@ Use this template when the feature should look like a real framework module: pub
 | Option | Description |
 | --- | --- |
 | `<ProjectName>` | Required project name. It must be a valid dotted C# identifier, for example `Acme.Tools`. |
-| `--template`, `-t` | Project template. Supported values are `minimal`, `modular`, `console`, `build`, `wpf`, and `react`. Defaults to `minimal`. |
+| `--template`, `-t` | Project template. Supported values are `minimal`, `modular`, `console`, `build`, `wpf`, `react`, and `vue`. Defaults to `minimal`. |
 | `--output`, `-o` | Output directory. Defaults to `./<ProjectName>`. |
 | `--package-version` | `ZYC.Framework.Alpha` package version. Defaults to the CLI product version. |
 | `--overwrite`, `-f` | Overwrite existing files. Without this flag, existing target files fail the generation. |
+| `--no-mutex-override` | Do not write `mutex-id.override`. By default, `minimal`, `modular`, `react`, and `vue` write it with the project name so the app gets its own single-instance mutex. Other templates do not have this file. |
 
 Example with all common options:
 
 ```bash
-zyc new Acme.Tools --template modular --output ./Acme.Tools --package-version 1.6.6
+zyc new Acme.Tools --template modular --output ./Acme.Tools --package-version 1.6.7
 ```
 
 ## `new-module` for Existing Source Trees
@@ -285,7 +336,7 @@ Project templates replace these tokens in paths and text files:
 | `__PROJECT_WEB_NAME__` | Lowercase, hyphen-separated full name used as the npm package name and the WebView2 virtual host, for example `mycompany-tools`. |
 | `__V_ZYC_FRAMEWORK_ALPHA__` | Package version selected by `--package-version` or the CLI product version. |
 
-Text template files are normalized to CRLF line endings and written as UTF-8 with BOM. Front-end files (`package.json`, `tsconfig.json`, `.ts`, `.tsx`, `.html`, `.css`) are written without a BOM because Node.js tooling reads them.
+Text template files are normalized to CRLF line endings and written as UTF-8 with BOM. Front-end files (`package.json`, `tsconfig.json`, `.ts`, `.tsx`, `.vue`, `.html`, `.css`) are written without a BOM because Node.js tooling reads them. `mutex-id.override` is also written without a BOM, the same way the host saves it.
 
 ## Choosing a Template
 
@@ -293,6 +344,7 @@ Text template files are normalized to CRLF line endings and written as UTF-8 wit
 | --- | --- |
 | You want the fastest possible host with one view. | `zyc new MyCompany.Tools` |
 | You want the tab UI written in React. | `zyc new MyCompany.Tools --template react` |
+| You want the tab UI written in Vue. | `zyc new MyCompany.Tools --template vue` |
 | You want a console application that references `ZYC.CoreToolkit`. | `zyc new MyCompany.Tools --template console` |
 | You want an independent build project for versioning, compilation, and packaging. | `zyc new MyCompany.Tools --template build` |
 | You want a WPF application with Autofac and settings bootstrap. | `zyc new MyCompany.Desktop --template wpf` |

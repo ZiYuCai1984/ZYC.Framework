@@ -26,6 +26,7 @@ ZYC.Framework 的擴展大多透過模組與 Autofac 註冊。模組隨 Host 載
 | 狀態列 | `IStatusBarManager`, `IStatusBarItemsProvider` | `StatusBarManager`。 |
 | 工作列選單 | `ITaskbarMenuManager` | `TaskbarContextMenu`。 |
 | 設定/狀態 | `IConfig`, `IState` | `ModuleTools.RegisterAllFromAssembly(...)`。 |
+| 業務資料 | `IDataFileManager` | 模組自己的儲存類別；未保存的變更由 Host 在結束時寫入。 |
 | 事件 | `IEventAggregator` | 執行階段發布/訂閱匯流排。 |
 | Toast | `IToastManager`, `IToast` | Toast 彈出宿主。 |
 | 拖放 | `IDropActionProvider` | `DropOrchestrator`。 |
@@ -167,13 +168,50 @@ lifetimeScope.Resolve<ITaskbarMenuManager>()
 - 使用者可編輯選項放在 `IConfig`。
 - 執行階段持久化放在 `IState`。
 - 型別保持小型，並能承受版本演進。
-- 不要把 config/state 當成大型業務資料儲存。
+- 不要把 config/state 當成大型業務資料儲存，改用下文的業務資料檔案。
 
 ### 觀察屬性變更
 
 `ZYC.Framework.Core.ReactiveExtensions.ObserveProperty<T>(propertyName)` 回傳 `IObservable<T>`，在屬性名稱完全相符時發出 `PropertyChanged` 事件的傳送者。`ObserveAnyChange<T>()` 則在 `IPersistedData` 的任意屬性變更時發出傳送者。兩者皆要求物件實作 `INotifyPropertyChanged`；更新 WPF 控制項前使用 `ObserveOnUI()`，並隨所屬 View 釋放訂閱。
 
 從 1.5.0 開始，`ObserveProperty<T>` 的回傳型別由 `IObservable<System.Reactive.Unit>` 改為 `IObservable<T>`。請重新編譯相依模組，並更新明確指定型別的觀察者或處理鏈。如果下游 API 仍要求 `Unit` 串流，可附加 `.Select(_ => System.Reactive.Unit.Default)`。
+
+## 業務資料
+
+使用者建立的內容，例如收藏庫、文件與歷史紀錄，應保存在資料檔案中，而不是 config 或 state。Host 會把 `IDataFileManager`（命名空間 `ZYC.Framework.Core`）註冊為單例；它開啟 `IAppContext.GetDataDirectory()` 下的 JSON 檔案，並在應用程式結束時寫入未保存的變更。
+
+| | Config/state | 資料檔案 |
+| --- | --- | --- |
+| 資料夾 | `settings/` | `data/<Module>/` |
+| 讀取 | 啟動時讀取所有型別 | 每個檔案首次使用時 |
+| 保存 | 結束時，或呼叫 `SaveAllConfig()` / `SaveAllState()` 時 | 變更後（立即或在 `SaveDelay` 之後），結束時寫入未保存的變更 |
+| 數量 | 每個型別一個實例 | 任意數量，例如每份文件一個檔案 |
+| Reset All | 恢復預設值 | 從不變動 |
+
+| `IDataFileManager` 成員 | 用途 |
+| --- | --- |
+| `GetDirectory(Type owner)` | 模組的資料夾：`data/` 加上從 owner 所在組件取得的模組名稱，因此 `ZYC.Framework.Modules.Notes` 與 `ZYC.Framework.Modules.Notes.Abstractions` 都對應 `data/Notes/`。其他組件名稱照原樣使用。資料夾在首次寫入時建立。 |
+| `OpenJsonFile<T>(options)` | 單一 JSON 檔案，例如收藏庫索引或歷史紀錄。 |
+| `OpenJsonFileSet<TKey, T>(optionsOf, comparer)` | 每個鍵一個 JSON 檔案，例如每份文件一個。`Get(key)` 在首次使用時開啟檔案；`Close(key)` 寫入並釋放它。 |
+| `FlushAll()` | 寫入所有已開啟的檔案。Host 在結束時呼叫，模組通常不需要自己呼叫。 |
+
+`JsonFile<T>`、`JsonFileSet<TKey, T>`、`JsonFileOptions<T>` 與 `BlobFolder` 來自 `ZYC.CoreToolkit.Extensions.Persistence`，`ZYC.Framework.Core` 已參考它。主要的 `JsonFileOptions<T>` 屬性：
+
+| 屬性 | 含義 |
+| --- | --- |
+| `Path` | 必填。檔案路徑，通常位於 `GetDirectory(...)` 下。 |
+| `TypeInfo` | 來源產生 `JsonSerializerContext` 的中繼資料。建議使用：即使經過混淆，JSON 名稱也保持不變。為 null 時使用 `SerializerOptions`。 |
+| `CreateDefault` | 檔案不存在或不是有效 `T` 時使用的值。為 null 時使用新的 `T`。 |
+| `Validate` | 檢查剛讀到的值；它擲回的任何例外都會讓檔案被視為無法讀取。 |
+| `SaveDelay` | 為零時每次變更後都寫入；否則等變更停頓這麼久後再寫入。 |
+| `OwnerContext` | 為 null：檔案用自己的鎖保護值；使用 `ReadAsync`、`UpdateAsync` 與 `SetAsync`，且不要在其回呼中再呼叫同一個檔案。已設定（通常是 UI 內容）：值屬於該執行緒；在該執行緒上使用 `LoadAsync`、`Value`、`Set` 與 `MarkChanged`。 |
+| `OnError` | 接收無法擲回給呼叫端的錯誤。為 null 時，透過 `IDataFileManager` 開啟的檔案會將它們寫入記錄。 |
+
+寫入是不可分割的：內容先寫入暫存檔，再移動到目標位置。檔案存在但不是有效 `T` 時，會被重新命名為 `<file>.corrupt-<timestamp>` 並使用預設值；完全無法讀取的檔案（例如被鎖定）則會擲回例外，以免之後的保存覆寫可能完好的資料。
+
+圖片、音訊等不適合放進 JSON 的大型內容，可在 `GetDirectory(...)` 的子資料夾上建立 `BlobFolder`。它為每個 id 保存一個 `{id}{extension}` 檔案並立即寫入，因此不在 `FlushAll()` 範圍內。
+
+使用這些 API 的儲存類別範例請見 [模組開發](module-development.md)。
 
 ## 事件與 Toast
 
@@ -235,6 +273,7 @@ CLI 會載入模組，並在最終確定根命令前呼叫 `RegisterCommandLineO
 | 顯示輕量執行階段狀態 | Status bar provider |
 | 新增托盤/視窗命令 | `ITaskbarMenuManager` |
 | 持久化小型設定或狀態 | `IConfig` / `IState` |
+| 持久化使用者建立的內容 | `IDataFileManager` |
 | 協調執行階段行為 | `IEventAggregator` |
 | 顯示使用者回饋 | `IToastManager` |
 | 新增拖入檔案行為 | `IDropActionProvider` |

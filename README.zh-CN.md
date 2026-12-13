@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <img src="./docs/images/app.png" alt="ZYC.Framework Logo" width="120" />
+  <img src="./src/ZYC.Framework.Build.NuGet/app.png" alt="ZYC.Framework Logo" width="120" />
 </p>
 
 <h1 align="center">ZYC.Framework</h1>
@@ -56,6 +56,13 @@
 项目深度集成了 **.NET Aspire** 用于分布式应用编排，并支持 **Blazor** 与 **WebView2** 的混合开发模式，让你可以自由选择 Web 或原生技术栈。
 
 
+<p align="center">
+  <a href="./docs/images/overview.png">
+    <img src="./docs/images/overview.png" alt="TalkingClockResource.cs alongside the file browser and Aspire console logs" width="100%" />
+  </a><br />
+  在同一窗口查看源文件、C# 代码和 Aspire 实时日志
+</p>
+
 ---
 
 
@@ -100,7 +107,7 @@
 👉 **[快速开始指南 (quick-start.zh-CN.md)](docs/quick-start.zh-CN.md)**
 
 
-👉 **[下载 Demo 安装包](https://github.com/ZiYuCai1984/ZYC.Framework/releases/download/v1.6.6/ZYC.Framework.Setup.1.6.6.exe)**
+👉 **[下载 Demo 安装包](https://github.com/ZiYuCai1984/ZYC.Framework/releases/download/v1.6.7/ZYC.Framework.Setup.1.6.7.exe)**
 
 ### 创建项目
 
@@ -108,8 +115,8 @@
 推荐的开始方式是全局 dotnet tool。先安装或更新 CLI，然后通过 `zyc new` 创建 Host 项目：
 
 ```bash
-dotnet tool install --global ZYC.Framework.CLI --version 1.6.6
-dotnet tool update --global ZYC.Framework.CLI --version 1.6.6
+dotnet tool install --global ZYC.Framework.CLI --version 1.6.7
+dotnet tool update --global ZYC.Framework.CLI --version 1.6.7
 zyc new MyCompany.Tools --template minimal
 ```
 
@@ -117,7 +124,7 @@ zyc new MyCompany.Tools --template minimal
 如果需要手动集成，仍然可以通过 NuGet 直接添加核心包：
 
 ```bash
-dotnet add package ZYC.Framework.Alpha --version 1.6.6
+dotnet add package ZYC.Framework.Alpha --version 1.6.7
 ```
 
 ---
@@ -189,43 +196,45 @@ dotnet add package ZYC.Framework.Alpha --version 1.6.6
 
 <table align="center">
   <tr>
-    <td>
-      <img src="./docs/images/workspace.png" alt="workspace" width="400" />
-      <p align="center">工作区展示</p>
+    <td align="center" valign="top">
+      <a href="./docs/images/move-tab.gif">
+        <img src="./docs/images/move-tab.gif" alt="Moving the Hex Editor tab next to a PNG preview in another workspace" width="400" />
+      </a><br />
+      跨工作区移动标签，对照 PNG 文件头和原图
     </td>
-    <td>
-      <img src="./docs/images/multiple-tabs.png" alt="multiple-tabs" width="400" />
-      <p align="center">多 Tab 展示</p>
-    </td>
-  </tr>
-  <tr>
-    <td>
-      <img src="./docs/images/workspace-4.png" alt="workspace-4" width="400" />
-      <p align="center">多工作区展示</p>
-    </td>
-    <td>
-      <img src="./docs/images/workspace-4-tabs.gif" alt="workspace-4-tabs" width="400" />
-      <p align="center">多工作区 Tab 展示</p>
+    <td align="center" valign="top">
+      <a href="./docs/images/blazor-host.png">
+        <img src="./docs/images/blazor-host.png" alt="BlazorDemoView.xaml.cs alongside the embedded login page" width="400" />
+      </a><br />
+      在 WPF 中托管 Blazor 页面
     </td>
   </tr>
   <tr>
-    <td>
-      <img src="./docs/images/aspire-dashboard.gif" alt="aspire-dashboard" width="400" />
-      <p align="center">Aspire 仪表板</p>
+    <td align="center" valign="top">
+      <a href="./docs/images/modules.png">
+        <img src="./docs/images/modules.png" alt="Local Modules showing the Aspire dependencies of Mock and Translator" width="400" />
+      </a><br />
+      查看哪些模块依赖 Aspire
     </td>
-    <td>
-      <img src="./docs/images/blazor-auth.gif" alt="blazor-auth" width="400" />
-      <p align="center">Blazor with Auth</p>
+    <td align="center" valign="top">
+      <a href="./docs/images/aspire-dashboard.gif">
+        <img src="./docs/images/aspire-dashboard.gif" alt="Opening the TalkingClock console logs in the Aspire dashboard" width="400" />
+      </a><br />
+      从 Aspire 资源列表打开实时日志
     </td>
   </tr>
   <tr>
-    <td>
-      <img src="./docs/images/exception.png" alt="exception" width="400" />
-      <p align="center">异常处理</p>
+    <td align="center" valign="top">
+      <a href="./docs/images/taskmanager.gif">
+        <img src="./docs/images/taskmanager.gif" alt="One counting task pauses and resumes while others keep running" width="400" />
+      </a><br />
+      暂停并恢复队列中的任务
     </td>
-    <td>
-      <img src="./docs/images/taskmanager.png" alt="taskmanager" width="400" />
-      <p align="center">任务管理</p>
+    <td align="center" valign="top">
+      <a href="./docs/images/mcp-inspector.png">
+        <img src="./docs/images/mcp-inspector.png" alt="MCP Inspector showing the language resources returned by LanguageManager" width="400" />
+      </a><br />
+      用 MCP Inspector 查询语言资源
     </td>
   </tr>
 </table>

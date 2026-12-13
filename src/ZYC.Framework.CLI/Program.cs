@@ -25,7 +25,7 @@ internal class Program
             var webTypesRootCommand =
                 new RootCommand($"Command line tool for {ProductInfo.ProductName} {ProductInfo.Version}");
             RegisterWebTypesCommand(webTypesRootCommand);
-            return await webTypesRootCommand.InvokeAsync(args);
+            return await webTypesRootCommand.Parse(args).InvokeAsync();
         }
 
         var rootCommand = new RootCommand($"Command line tool for {ProductInfo.ProductName} {ProductInfo.Version}");
@@ -91,14 +91,14 @@ internal class Program
         optionRegister.FinalizeHandlers();
 
         var finalArgs = args.Length == 0 ? ["--help"] : args;
-        return await rootCommand.InvokeAsync(finalArgs);
+        return await rootCommand.Parse(finalArgs).InvokeAsync();
     }
 
     private static void RegisterClearNuGetHttpCacheCommand(RootCommand rootCommand)
     {
         var clearNuGetHttpCacheCommand = new Command("clear-nuget-http-cache", "Clear the NuGet HTTP cache using dotnet.");
 
-        clearNuGetHttpCacheCommand.SetHandler(async context =>
+        clearNuGetHttpCacheCommand.SetAction(async parseResult =>
         {
             try
             {
@@ -108,16 +108,16 @@ internal class Program
                 })!;
 
                 await process.WaitForExitAsync();
-                context.ExitCode = process.ExitCode;
+                return process.ExitCode;
             }
             catch (Exception exception)
             {
-                context.Console.Error.Write($"{exception.Message}{Environment.NewLine}");
-                context.ExitCode = 1;
+                parseResult.InvocationConfiguration.Error.WriteLine(exception.Message);
+                return 1;
             }
         });
 
-        rootCommand.AddCommand(clearNuGetHttpCacheCommand);
+        rootCommand.Subcommands.Add(clearNuGetHttpCacheCommand);
     }
 
     private static void RegisterWebTypesCommand(RootCommand rootCommand)
@@ -125,46 +125,47 @@ internal class Program
         var webTypesCommand = new Command(WebTypesCommandName,
             "Generate TypeScript declarations for the [ExposeToWeb] interfaces of the given assemblies.");
 
-        var assemblyOption = new Option<string[]>("--assembly", "Assembly to scan. Repeat the option for more assemblies.")
+        var assemblyOption = new Option<string[]>("--assembly", "-a")
         {
-            IsRequired = true
+            Description = "Assembly to scan. Repeat the option for more assemblies.",
+            Required = true
         };
-        assemblyOption.AddAlias("-a");
 
-        var outputOption = new Option<string>("--output",
-            "The .d.ts file to write. It is only rewritten when its content changes.")
+        var outputOption = new Option<string>("--output", "-o")
         {
-            IsRequired = true
+            Description = "The .d.ts file to write. It is only rewritten when its content changes.",
+            Required = true
         };
-        outputOption.AddAlias("-o");
 
-        webTypesCommand.AddOption(assemblyOption);
-        webTypesCommand.AddOption(outputOption);
+        webTypesCommand.Options.Add(assemblyOption);
+        webTypesCommand.Options.Add(outputOption);
 
-        webTypesCommand.SetHandler(context =>
+        webTypesCommand.SetAction(parseResult =>
         {
             try
             {
-                var assemblyPaths = context.ParseResult.GetValueForOption(assemblyOption)!;
-                var outputPath = Path.GetFullPath(context.ParseResult.GetValueForOption(outputOption)!);
+                var assemblyPaths = parseResult.GetRequiredValue(assemblyOption);
+                var outputPath = Path.GetFullPath(parseResult.GetRequiredValue(outputOption));
 
                 var result = WebTypesGenerator.Generate(assemblyPaths);
                 foreach (var warning in result.Warnings)
                 {
-                    context.Console.Error.Write($"warning: {warning}{Environment.NewLine}");
+                    parseResult.InvocationConfiguration.Error.WriteLine($"warning: {warning}");
                 }
 
                 var changed = WebTypesGenerator.WriteIfChanged(outputPath, result.Content);
-                context.Console.Out.Write($"{(changed ? "Generated" : "Up to date")}: {outputPath}{Environment.NewLine}");
+                parseResult.InvocationConfiguration.Output.WriteLine(
+                    $"{(changed ? "Generated" : "Up to date")}: {outputPath}");
+                return 0;
             }
             catch (Exception exception)
             {
-                context.Console.Error.Write($"{exception.Message}{Environment.NewLine}");
-                context.ExitCode = 1;
+                parseResult.InvocationConfiguration.Error.WriteLine(exception.Message);
+                return 1;
             }
         });
 
-        rootCommand.AddCommand(webTypesCommand);
+        rootCommand.Subcommands.Add(webTypesCommand);
     }
 
     private static void RegisterUpdateCommand(RootCommand rootCommand)
@@ -172,7 +173,7 @@ internal class Program
         var updateCommand = new Command("update",
             $"Update the {ProductInfoExtended.CLIPackageId} global dotnet tool to the latest version.");
 
-        updateCommand.SetHandler(async context =>
+        updateCommand.SetAction(async parseResult =>
         {
             try
             {
@@ -186,149 +187,179 @@ internal class Program
                 // so 'dotnet tool update' can only replace them after we exit. Let it finish on its own.
                 if (OperatingSystem.IsWindows())
                 {
-                    context.Console.Out.Write(
-                        $"Updating {ProductInfoExtended.CLIPackageId} in the background. Its output will follow below.{Environment.NewLine}");
-                    return;
+                    parseResult.InvocationConfiguration.Output.WriteLine(
+                        $"Updating {ProductInfoExtended.CLIPackageId} in the background. Its output will follow below.");
+                    return 0;
                 }
 
                 await process.WaitForExitAsync();
-                context.ExitCode = process.ExitCode;
+                return process.ExitCode;
             }
             catch (Exception exception)
             {
-                context.Console.Error.Write($"{exception.Message}{Environment.NewLine}");
-                context.ExitCode = 1;
+                parseResult.InvocationConfiguration.Error.WriteLine(exception.Message);
+                return 1;
             }
         });
 
-        rootCommand.AddCommand(updateCommand);
+        rootCommand.Subcommands.Add(updateCommand);
     }
 
     private static void RegisterNewProjectCommand(RootCommand rootCommand)
     {
         var newProjectCommand = new Command("new",
             $"Create a new project from template. [-t|--template <{string.Join("|", NewProjectGenerator.TemplateNames)}>] " +
-            "[-o|--output <directory>] [--package-version <version>] [-f|--overwrite]");
+            "[-o|--output <directory>] [--package-version <version>] [-f|--overwrite] [--no-mutex-override]");
 
-        var nameArgument = new Argument<string?>("name", "Project name.");
-
-        var templateOption = new Option<string>("--template", () => NewProjectGenerator.DefaultTemplateName,
-            $"Project template. Supported values: {string.Join(", ", NewProjectGenerator.TemplateNames)}.");
-        templateOption.AddAlias("-t");
-
-        var outputOption = new Option<string?>("--output", "Output directory. Defaults to ./<ProjectName>.");
-        outputOption.AddAlias("-o");
-
-        var packageVersionOption = new Option<string?>("--package-version",
-            "ZYC.Framework.Alpha package version. Defaults to the CLI product version.");
-
-        var overwriteOption = new Option<bool>("--overwrite", "Overwrite existing files.");
-        overwriteOption.AddAlias("-f");
-
-        newProjectCommand.AddArgument(nameArgument);
-        newProjectCommand.AddOption(templateOption);
-        newProjectCommand.AddOption(outputOption);
-        newProjectCommand.AddOption(packageVersionOption);
-        newProjectCommand.AddOption(overwriteOption);
-
-        newProjectCommand.SetHandler(context =>
+        var nameArgument = new Argument<string?>("name")
         {
-            var name = context.ParseResult.GetValueForArgument(nameArgument);
+            Description = "Project name."
+        };
+
+        var templateOption = new Option<string>("--template", "-t")
+        {
+            Description = $"Project template. Supported values: {string.Join(", ", NewProjectGenerator.TemplateNames)}.",
+            DefaultValueFactory = _ => NewProjectGenerator.DefaultTemplateName
+        };
+
+        var outputOption = new Option<string?>("--output", "-o")
+        {
+            Description = "Output directory. Defaults to ./<ProjectName>."
+        };
+
+        var packageVersionOption = new Option<string?>("--package-version")
+        {
+            Description = "ZYC.Framework.Alpha package version. Defaults to the CLI product version."
+        };
+
+        var overwriteOption = new Option<bool>("--overwrite", "-f")
+        {
+            Description = "Overwrite existing files."
+        };
+
+        var noMutexOverrideOption = new Option<bool>("--no-mutex-override")
+        {
+            Description = "Do not write mutex-id.override. By default, templates that run on the framework host " +
+                          "(minimal, modular, react, vue) write it with the project name, so the app gets its own single-instance mutex."
+        };
+
+        newProjectCommand.Arguments.Add(nameArgument);
+        newProjectCommand.Options.Add(templateOption);
+        newProjectCommand.Options.Add(outputOption);
+        newProjectCommand.Options.Add(packageVersionOption);
+        newProjectCommand.Options.Add(overwriteOption);
+        newProjectCommand.Options.Add(noMutexOverrideOption);
+
+        newProjectCommand.SetAction(parseResult =>
+        {
+            var output = parseResult.InvocationConfiguration.Output;
+            var error = parseResult.InvocationConfiguration.Error;
+            var name = parseResult.GetValue(nameArgument);
 
             if (string.IsNullOrWhiteSpace(name))
             {
-                context.Console.Error.Write(
-                    $"Project name is required. Pass <ProjectName> as the positional argument.{Environment.NewLine}");
-                context.ExitCode = 1;
-                return;
+                error.WriteLine("Project name is required. Pass <ProjectName> as the positional argument.");
+                return 1;
             }
 
             var options = new NewProjectGenerationOptions
             {
                 Name = name,
-                Template = context.ParseResult.GetValueForOption(templateOption)!,
-                OutputRoot = context.ParseResult.GetValueForOption(outputOption),
-                PackageVersion = context.ParseResult.GetValueForOption(packageVersionOption),
-                Overwrite = context.ParseResult.GetValueForOption(overwriteOption)
+                Template = parseResult.GetValue(templateOption)!,
+                OutputRoot = parseResult.GetValue(outputOption),
+                PackageVersion = parseResult.GetValue(packageVersionOption),
+                Overwrite = parseResult.GetValue(overwriteOption),
+                WriteMutexOverride = !parseResult.GetValue(noMutexOverrideOption)
             };
 
-            context.ExitCode = NewProjectCommandRunner.Run(
+            return NewProjectCommandRunner.Run(
                 options,
-                line => context.Console.Out.Write($"{line}{Environment.NewLine}"),
-                line => context.Console.Error.Write($"{line}{Environment.NewLine}"),
+                output.WriteLine,
+                error.WriteLine,
                 "Use 'zyc new --help' to view command usage.");
         });
 
-        rootCommand.AddCommand(newProjectCommand);
+        rootCommand.Subcommands.Add(newProjectCommand);
     }
 
     private static void RegisterNewModuleCommand(RootCommand rootCommand)
     {
         var newModuleCommand = new Command("new-module", "Create a new module from template.");
 
-        var targetOption = new Option<string?>("--target", "Target module name.");
-        targetOption.AddAlias("-t");
-
-        var targetArgument = new Argument<string?>("target", () => null, "Target module name.");
-
-        var sourceRootOption = new Option<string?>("--src-root",
-            "Source root directory. Defaults to the current directory.");
-        sourceRootOption.AddAlias("-s");
-
-        var slnxOption = new Option<string?>("--slnx", "Optional slnx path. Omit to skip updating any slnx.");
-
-        var overwriteOption = new Option<bool>("--overwrite", "Overwrite existing files.");
-        overwriteOption.AddAlias("-f");
-
-        newModuleCommand.AddOption(targetOption);
-        newModuleCommand.AddArgument(targetArgument);
-        newModuleCommand.AddOption(sourceRootOption);
-        newModuleCommand.AddOption(slnxOption);
-        newModuleCommand.AddOption(overwriteOption);
-
-        newModuleCommand.SetHandler(context =>
+        var targetOption = new Option<string?>("--target", "-t")
         {
-            var targetFromOption = context.ParseResult.GetValueForOption(targetOption);
-            var targetFromArgument = context.ParseResult.GetValueForArgument(targetArgument);
+            Description = "Target module name."
+        };
+
+        var targetArgument = new Argument<string?>("target")
+        {
+            Description = "Target module name.",
+            DefaultValueFactory = _ => null
+        };
+
+        var sourceRootOption = new Option<string?>("--src-root", "-s")
+        {
+            Description = "Source root directory. Defaults to the current directory."
+        };
+
+        var slnxOption = new Option<string?>("--slnx")
+        {
+            Description = "Optional slnx path. Omit to skip updating any slnx."
+        };
+
+        var overwriteOption = new Option<bool>("--overwrite", "-f")
+        {
+            Description = "Overwrite existing files."
+        };
+
+        newModuleCommand.Options.Add(targetOption);
+        newModuleCommand.Arguments.Add(targetArgument);
+        newModuleCommand.Options.Add(sourceRootOption);
+        newModuleCommand.Options.Add(slnxOption);
+        newModuleCommand.Options.Add(overwriteOption);
+
+        newModuleCommand.SetAction(parseResult =>
+        {
+            var output = parseResult.InvocationConfiguration.Output;
+            var error = parseResult.InvocationConfiguration.Error;
+            var targetFromOption = parseResult.GetValue(targetOption);
+            var targetFromArgument = parseResult.GetValue(targetArgument);
 
             if (!string.IsNullOrWhiteSpace(targetFromOption)
                 && !string.IsNullOrWhiteSpace(targetFromArgument)
                 && !string.Equals(targetFromOption, targetFromArgument, StringComparison.Ordinal))
             {
-                context.Console.Error.Write(
-                    $"Target was provided multiple times with different values.{Environment.NewLine}");
-                context.ExitCode = 1;
-                return;
+                error.WriteLine("Target was provided multiple times with different values.");
+                return 1;
             }
 
             var target = !string.IsNullOrWhiteSpace(targetFromOption)
                 ? targetFromOption
                 : targetFromArgument;
-            var sourceRoot = context.ParseResult.GetValueForOption(sourceRootOption);
+            var sourceRoot = parseResult.GetValue(sourceRootOption);
 
             if (string.IsNullOrWhiteSpace(target))
             {
-                context.Console.Error.Write(
-                    $"Target is required. Pass --target <ModuleName> or provide <ModuleName> as positional argument.{Environment.NewLine}");
-                context.ExitCode = 1;
-                return;
+                error.WriteLine(
+                    "Target is required. Pass --target <ModuleName> or provide <ModuleName> as positional argument.");
+                return 1;
             }
 
             var options = new NewModuleGenerationOptions
             {
                 Target = target,
                 SourceRoot = sourceRoot,
-                SlnxPath = context.ParseResult.GetValueForOption(slnxOption),
-                Overwrite = context.ParseResult.GetValueForOption(overwriteOption)
+                SlnxPath = parseResult.GetValue(slnxOption),
+                Overwrite = parseResult.GetValue(overwriteOption)
             };
 
-            context.ExitCode = NewModuleCommandRunner.Run(
+            return NewModuleCommandRunner.Run(
                 options,
-                line => context.Console.Out.Write($"{line}{Environment.NewLine}"),
-                line => context.Console.Error.Write($"{line}{Environment.NewLine}"),
+                output.WriteLine,
+                error.WriteLine,
                 "Use 'zyc new-module --help' to view command usage.");
         });
 
-        rootCommand.AddCommand(newModuleCommand);
+        rootCommand.Subcommands.Add(newModuleCommand);
     }
 }

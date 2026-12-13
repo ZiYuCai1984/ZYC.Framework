@@ -6,39 +6,43 @@
 
 ## 🆕 New Features
 
-* Added the `WebView2Scripts` module, a userscript manager for WebView2 hosts. It watches a folder of `*.js` files and injects the enabled ones into every `WebViewHostBase`:
-  * A script declares itself in a `==UserScript==` header with `@name`, `@version`, `@description`, `@match`/`@include`, `@exclude`, `@run-at` (`document-start`, `document-end` or `document-idle`) and `@noframes`. A pattern is a glob where `*` matches any text, `*` or `<all_urls>` for every URL, or a regular expression written as `/source/flags`.
-  * Scripts run in the page's main world, like `@grant none`. `@require`, `@resource` and `@grant` values other than `none` are not supported; the module reports them as problems of the script.
-  * The folder is the source of truth: files added, edited, renamed or deleted there are picked up automatically, and a page that a changed script acts on is reloaded (`WebView2ScriptsConfig.ReloadMatchingPagesOnChange`). The folder defaults to `WebView2Scripts` in the settings directory; set `WebView2ScriptsConfig.ScriptsDirectory` to use another one.
-  * The "WebView2 Scripts" page in the Extensions menu lists the scripts and the problems found in their headers, enables or disables them, creates a new script from a template, opens a script in the text editor, and opens the folder.
-  * Other modules can manage the scripts through `IWebView2ScriptsManager` (`ZYC.Framework.Modules.WebView2Scripts.Abstractions`).
-* Added `IWebView2ScriptsProvider` and `IWebView2Script` (`ZYC.Framework.Abstractions.WebView2`), so any module can supply scripts to WebView2 hosts. `WebViewHostBase` injects the scripts of every registered provider before the first navigation, and again whenever a provider raises `ScriptsChanged`. The menu bar shows a "Scripts" button that lists the scripts matching the current page; clicking one opens its `NavigateUri`.
-* `WebViewHostBase` now installs the framework's private browser extensions into its WebView2 profile before the first navigation. They are embedded in `ZYC.Framework.WebView2`, and the `key` in each `manifest.json` pins the extension id. This release ships a placeholder `ZYC.Framework WebViewHost` extension.
-* WebView2 hosts add a "Show Menu Bar" check item to the page's context menu, which shows or hides the menu bar. `IsMenuBarVisible` now has a public setter.
-* Added a data directory for content that users create, such as libraries, documents and histories, as opposed to the configuration and state kept in the settings directory:
-  * `IAppContext.GetDataDirectory()` returns the `data` folder under the app root. Resetting the settings does not touch it.
-  * `IDataFileManager` (`ZYC.Framework.Core`) opens JSON data files: `OpenJsonFile<T>` for a single file and `OpenJsonFileSet<TKey, T>` for one file per key, such as one per document. A file is read on first use and saved after changes, and the pending changes of every open file are written when the app exits. `GetDirectory(owner)` returns the folder of the module that a type belongs to.
-* Added helpers:
-  * `EnumerableToVisibilityConverter` (`ZYC.Framework.Core.Converters`) shows an element when a collection has items. Set `Reverse` to invert it.
-  * `ShellIconBase64.TryGetIconPngBase64(path)` gets the shell icon of a file, such as an executable, or of a folder as a Base64-encoded PNG.
+* Added the `vue` project template. `zyc new <Name> --template vue` creates the same project as `react`, but the front end is a Vue 3 app with single-file components, built with Vite and TypeScript; `npm run build` type-checks with `vue-tsc` before `vite build`. Building the project requires Node.js 20.19+ or 22.12+.
+* The `minimal`, `modular`, `react` and `vue` templates now write a `mutex-id.override` file that holds the project name and is copied to the app's `settings` folder. The generated app gets its own single-instance mutex instead of the one that apps built on ZYC.Framework share by default. `zyc new` prints the id it wrote; pass `--no-mutex-override` to leave the file out.
+* Tabs of a local file or folder now have an "Open In File Explorer" item in their header context menu. For a file it opens the containing folder in Windows Explorer and selects the file; for a folder it opens the folder.
+* Added `IFileBackedTabItemInstance` (`ZYC.Framework.Abstractions.Tab`) for tabs that show a file. `DocumentUri` returns the tab's URI by default; a tab whose URI is an application route, such as `hexeditor/edit?file=...`, returns the file's URI instead. The text editor, text preview and hex editor tabs implement it, and "Open In File Explorer" uses it.
+* Added `ExplorerTools.SelectFile(path)` (`ZYC.Framework.Core`), which opens the containing folder in Windows Explorer and selects the file.
 
 ---
 
 ## 🛠 Improvements
 
-* CLI tabs and the CLI item in the Tools menu now show the icon of the executable in `CLIConfig.StartupCommandLine`. The executable is looked up the way Windows runs a command line, `PATH` included; the icon is cached in `CLIState` and updated when the setting changes. A tab started with its own command line keeps the default icon.
-* When a URI reuses a single-instance tab but differs from the tab's own URI, for example by a query that selects an item, the tab manager now passes it to `INavigableTabItemInstance.TryNavigateAsync`. A failure is logged and the tab stays as it was.
-* The Edge DevTools Welcome tab and its "Show Welcome after each update" option are now turned off for WebView2 hosts.
-* The project templates now set the version of `ZYC.CoreToolkit.Extensions.Persistence`, so a project can reference it without a version.
-* Updated `ZYC.CoreToolkit` to 4.0.9.
+* The task manager, accounts, Chrome extensions and WebView2 scripts modules now keep their data in the data directory, which "Reset All" does not touch, instead of the settings directory:
+  * Task records: `data/TaskManager/tasks.json`.
+  * Account tokens: `data/Accounts/tokens`.
+  * Chrome extension packages and the list of installed extensions: `data/ChromeExtensions/packages` and `data/ChromeExtensions/extensions.json`.
+  * Userscripts, when `WebView2ScriptsConfig.ScriptsDirectory` is empty: `data/WebView2Scripts`.
+* `ExplorerTools.OpenFolder` now quotes the path it passes to Windows Explorer, so a path with spaces or commas stays one argument.
+* The `zyc` CLI now uses System.CommandLine 3.0.1. Its commands and options are unchanged.
+* Updated `ZYC.CoreToolkit` to 4.1.1.
+
+---
+
+## 🐛 Fixes
+
+* Fixed starting an app a second time bringing other running ZYC.Framework apps to the front. The window message that asks the running instance to show its window was registered under one name for every app; it is now registered per mutex id, so only instances of the same app respond.
 
 ---
 
 ## 🔄 Compatibility
 
-* `IAppContext` has a new member, `GetDataDirectory()`. A class outside the framework that implements `IAppContext` must add it.
-* `WebViewHostBase` now injects the scripts of registered `IWebView2ScriptsProvider`s, installs the private browser extensions, adds "Show Menu Bar" to the page's context menu, and writes the DevTools preferences into its User Data Folder. A host that must not do one of these overrides the matching property to return `false`: `IsWebView2ScriptsEnabled`, `IsPrivateBrowserExtensionsEnabled`, `IsMenuBarToggleInContextMenu` or `IsDevToolsWelcomeDisabled`. Browser extensions belong to a WebView2 profile, so a host that must not run them also needs its own `WebView2UserDataFolder`.
-* `SelfProxyWebViewHostBase` now creates its WebView2 environment with `AreBrowserExtensionsEnabled = true`.
+* Existing data is not moved out of the settings directory. After upgrading:
+  * Task history in `settings/tasks.json` is no longer shown. Move the file to `data/TaskManager/tasks.json` to keep it.
+  * Account sign-ins saved in `settings/accounts` are no longer read, so users have to sign in again.
+  * Extensions installed through the Chrome extensions module are no longer listed and have to be installed again. `settings/ChromeExtensions` can then be deleted.
+  * Userscripts in `settings/WebView2Scripts` are no longer loaded. Move them to `data/WebView2Scripts`, or set `WebView2ScriptsConfig.ScriptsDirectory` to the old folder.
+* `ChromeExtensionManagerConfig.InstalledExtensions` is obsolete and no longer read or written. Use `IChromeExtensionPackageManager.GetInstalledExtensions()`.
+* Projects created with earlier templates still share the default single-instance mutex. To give one its own, add a `mutex-id.override` file with a unique id and copy it to the app's `settings` folder, as the new templates do. Keep the id short: the full mutex id, `<user name>-<package id>-<override>`, must not exceed 245 characters, or a second start no longer brings the running window to the front.
+* The package now ships System.CommandLine 3.0.1 instead of 2.0.0-beta4, and its `nuget.targets` pins that version. A module that uses System.CommandLine must move to the 3.x API.
 
 ---
 

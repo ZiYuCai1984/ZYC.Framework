@@ -44,7 +44,8 @@
             {
                 "files": [
                     "LICENSE",
-                    "docs/images/**"
+                    "docs/images/**",
+                    "src/ZYC.Framework.Build.NuGet/app.png"
                 ],
                 "exclude": [
                     "_site/**",

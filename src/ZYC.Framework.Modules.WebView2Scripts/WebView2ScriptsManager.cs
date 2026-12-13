@@ -4,6 +4,7 @@ using Microsoft.Extensions.Logging;
 using ZYC.CoreToolkit.Extensions.Autofac.Attributes;
 using ZYC.Framework.Abstractions;
 using ZYC.Framework.Abstractions.WebView2;
+using ZYC.Framework.Core;
 using ZYC.Framework.Modules.WebView2Scripts.Abstractions;
 
 namespace ZYC.Framework.Modules.WebView2Scripts;
@@ -41,6 +42,7 @@ internal class WebView2ScriptsManager : IWebView2ScriptsManager, IWebView2Script
 
     public WebView2ScriptsManager(
         IAppContext appContext,
+        IDataFileManager dataFileManager,
         ILogger<WebView2ScriptsManager> logger,
         WebView2ScriptsConfig config)
     {
@@ -48,7 +50,7 @@ internal class WebView2ScriptsManager : IWebView2ScriptsManager, IWebView2Script
         Logger = logger;
         Config = config;
 
-        ScriptsDirectory = ResolveScriptsDirectory();
+        ScriptsDirectory = ResolveScriptsDirectory(dataFileManager);
         ReloadTimer = new Timer(_ => ReloadSafely(), null, Timeout.Infinite, Timeout.Infinite);
 
         try
@@ -222,15 +224,14 @@ internal class WebView2ScriptsManager : IWebView2ScriptsManager, IWebView2Script
         }
     }
 
-    private string ResolveScriptsDirectory()
+    private string ResolveScriptsDirectory(IDataFileManager dataFileManager)
     {
         // ReSharper disable once ConstantConditionalAccessQualifier
         var configured = Config.ScriptsDirectory?.Trim() ?? "";
         if (configured.Length == 0)
         {
-            return Path.Combine(
-                AppContext.GetSettingsDirectory(),
-                WebView2ScriptsModuleConstants.DefaultScriptsFolderName);
+            // Scripts are content users write, so they live with the module's business data, not its settings.
+            return dataFileManager.GetDirectory(typeof(WebView2ScriptsManager));
         }
 
         return Path.GetFullPath(Path.Combine(

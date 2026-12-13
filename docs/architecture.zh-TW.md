@@ -177,7 +177,7 @@ graph TD
 
 Factory 依 Priority 遞減排序。`IsSingle = true` 表示每個已註冊的 Factory 在所有工作區中只允許一個 Tab，與 URI 參數無關；再次開啟時聚焦原 Tab，保留其 URI。`IsSingle = false` 表示每次外部開啟都建立新 Tab。內部導覽獨立於此屬性，直接面向既有實例。沒有 Factory 符合時，Shell 會建立 not-found 分頁；建立失敗時，Shell 會建立 error 分頁。
 
-## 設定與狀態
+## 設定、狀態與資料
 
 設定與狀態透過標記介面發現：
 
@@ -196,6 +196,16 @@ Factory 依 Priority 遞減排序。`IsSingle = true` 表示每個已註冊的 F
 | `AdditionalAssemblyNames` | 除標準模組 DLL 外，需要從 app 資料夾額外載入的 DLL。 |
 
 NuGet 安裝的模組使用獨立的啟動產物：`settings/nuget.module.assets.json`。當它存在時，`ModuleTools.RegisterModules(...)` 會讓執行時資產載入器載入 `net10.0-windows` 對應的執行時組件。
+
+業務資料，即使用者建立的內容，例如收藏庫、文件與歷史紀錄，既不是 config 也不是 state。啟動時不會發現它：模組透過 `ZYC.Framework.Core` 中的 `IDataFileManager` 自行開啟 data 目錄下的檔案。Host 在應用程式根目錄 `IAppContext.GetAppRootDirectory()`（可執行檔所在資料夾的上一層）中並列保存三個資料夾：
+
+| 資料夾 | `IAppContext` 方法 | 內容 | 讀取 | 寫入 | Reset All |
+| --- | --- | --- | --- | --- | --- |
+| `settings/` | `GetSettingsDirectory()` | `IConfig` 與 `IState` 的 JSON（包含 `ModuleConfig`）、`nuget.module.assets.json`、`mutex-id.override` | 啟動時 | `SaveAllConfig()` / `SaveAllState()` 以及結束時 | config 與 state 恢復預設值 |
+| `data/` | `GetDataDirectory()` | 業務資料檔案，每個模組一個子資料夾 | 首次使用時 | 變更後，以及結束時寫入未保存的變更 | 不受影響 |
+| `logs/` | `GetLogsDirectory()` | 記錄檔 | - | 由記錄器寫入 | 不受影響 |
+
+資料檔案 API 請見 [業務資料](extension-points.md#business-data)。
 
 ## 混合 UI 與 Aspire 整合
 

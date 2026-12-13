@@ -12,7 +12,7 @@ using ZYC.Framework.Modules.HexEditor.UI;
 namespace ZYC.Framework.Modules.HexEditor;
 
 [Register]
-internal class HexEditorTabItem : TabItemInstanceBase, INotifyPropertyChanged
+internal class HexEditorTabItem : TabItemInstanceBase, IFileBackedTabItemInstance, INotifyPropertyChanged
 {
     private Uri _documentUri;
     private bool _isDirty;
