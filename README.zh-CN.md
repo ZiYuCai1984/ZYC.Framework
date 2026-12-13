@@ -261,6 +261,7 @@ dotnet add package ZYC.Framework.Alpha --version 1.6.7
 * [MdXaml](https://github.com/whistyun/MdXaml): 文档预览支持。
 * [titanium-web-proxy](https://github.com/justcoding121/titanium-web-proxy): 网络代理核心。
 * [EasyWindowsTerminalControl](https://github.com/mitchcapper/EasyWindowsTerminalControl): 终端集成方案。
+* [WPFHexaEditor](https://github.com/abbaye/WpfHexEditorIDE): 十六进制编辑器控件。
 
 > 以上项目的许可证归其原作者所有；
 > 本仓库在遵循对应许可证条款的前提下使用/参考其实现。

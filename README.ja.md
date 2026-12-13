@@ -260,6 +260,7 @@ dotnet add package ZYC.Framework.Alpha --version 1.6.7
 * [MdXaml](https://github.com/whistyun/MdXaml): Markdown 表示。
 * [titanium-web-proxy](https://github.com/justcoding121/titanium-web-proxy): プロキシのコア。
 * [EasyWindowsTerminalControl](https://github.com/mitchcapper/EasyWindowsTerminalControl): ターミナル統合。
+* [WPFHexaEditor](https://github.com/abbaye/WpfHexEditorIDE): 16 進エディター コントロール。
 
 > ライセンスおよび著作権は各プロジェクトの作者に帰属します。
 > 本リポジトリは各ライセンス条項に従って利用・参照しています。

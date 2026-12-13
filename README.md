@@ -259,6 +259,7 @@ This project uses (and/or references parts of implementations from) the followin
 * [MdXaml](https://github.com/whistyun/MdXaml): Markdown rendering.
 * [titanium-web-proxy](https://github.com/justcoding121/titanium-web-proxy): Proxy core.
 * [EasyWindowsTerminalControl](https://github.com/mitchcapper/EasyWindowsTerminalControl): Terminal integration.
+* [WPFHexaEditor](https://github.com/abbaye/WpfHexEditorIDE): Hex editor control.
 
 > Licenses and copyrights belong to their respective authors.
 > This repository uses or references them in compliance with each project's license terms.
