@@ -19,7 +19,8 @@ internal partial class WebBrowserView
         ILifetimeScope lifetimeScope,
         Uri uri,
         IWebTabItemInstance instance,
-        WebBrowserConfig webBrowserConfig) : base(lifetimeScope)
+        WebBrowserConfig webBrowserConfig,
+        WebBrowserState webBrowserState) : base(lifetimeScope)
     {
         ToastManager = toastManager;
         Logger = logger;
@@ -28,6 +29,7 @@ internal partial class WebBrowserView
         Uri = uri;
         Instance = instance;
         WebBrowserConfig = webBrowserConfig;
+        WebBrowserState = webBrowserState;
 
         CustomBrowserArguments.AddRange(webBrowserConfig.CustomBrowserArguments);
     }
@@ -47,6 +49,14 @@ internal partial class WebBrowserView
     private IWebTabItemInstance Instance { get; }
 
     private WebBrowserConfig WebBrowserConfig { get; }
+
+    private WebBrowserState WebBrowserState { get; }
+
+    /// <summary>
+    ///     The <see cref="WebBrowserConfig.StartupUri" /> the current navigation was started for, until its favicon
+    ///     is cached in <see cref="WebBrowserState" />; null when the navigation is not to the home page.
+    /// </summary>
+    private string? PendingHomePageUri { get; set; }
 
     protected override bool IsApplyFaviconChanged => true;
 
@@ -84,7 +94,30 @@ internal partial class WebBrowserView
     protected override Task InternalFaviconChangedAsync(object? sender, string base64)
     {
         Instance.SetIcon(base64);
+
+        // Keep the first favicon of a home page navigation; later changes (e.g. unread badges) are not cached.
+        if (PendingHomePageUri != null)
+        {
+            WebBrowserIconTools.UpdateIcon(WebBrowserConfig, WebBrowserState, PendingHomePageUri, base64);
+            PendingHomePageUri = null;
+        }
+
         return Task.CompletedTask;
+    }
+
+    protected override void OnNavigationStarting(object? sender, CoreWebView2NavigationStartingEventArgs e)
+    {
+        base.OnNavigationStarting(sender, e);
+
+        // A redirect continues the navigation it belongs to: the home page often redirects
+        // (https://google.com -> https://www.google.com/), so only the requested URI is compared.
+        if (e.IsRedirected)
+        {
+            return;
+        }
+
+        var startupUri = WebBrowserConfig.StartupUri;
+        PendingHomePageUri = WebBrowserIconTools.IsHomePage(e.Uri, startupUri) ? startupUri : null;
     }
 
 
