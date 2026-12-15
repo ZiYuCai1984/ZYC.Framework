@@ -14,6 +14,13 @@ internal class Module : ModuleBase
         lifetimeScope.RegisterTabItemFactory<WebBrowserTabItemFactory>();
         lifetimeScope.RegisterToolsMainMenuItem<WebBrowserMainMenuItem>();
 
+        var webBrowserConfig = lifetimeScope.Resolve<WebBrowserConfig>();
+        var webBrowserState = lifetimeScope.Resolve<WebBrowserState>();
+
+        WebBrowserIconTools.InvalidateIcon(webBrowserConfig, webBrowserState);
+        webBrowserConfig.ObserveProperty(nameof(WebBrowserConfig.StartupUri))
+            .Subscribe(_ => WebBrowserIconTools.InvalidateIcon(webBrowserConfig, webBrowserState));
+
         return Task.CompletedTask;
     }
 }

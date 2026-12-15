@@ -68,6 +68,7 @@
     <File Path="../README.md" />
     <File Path=".editorconfig" />
     <File Path=".gitignore" />
+    <File Path="BuildShader.targets" />
     <File Path="DefineConstants.props" />
     <File Path="Directory.Build.props" />
     <File Path="Directory.Build.targets" />

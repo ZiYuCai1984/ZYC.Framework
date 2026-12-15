@@ -1,10 +1,12 @@
-﻿using ZYC.CoreToolkit.Abstractions.Settings;
+﻿using PropertyChanged;
+using ZYC.CoreToolkit.Abstractions.Settings;
 
 namespace ZYC.Framework.Modules.WebBrowser.Abstractions;
 
 /// <summary>
 ///     Configuration for the web browser module.
 /// </summary>
+[AddINotifyPropertyChangedInterface]
 public class WebBrowserConfig : IConfig
 {
     /// <summary>

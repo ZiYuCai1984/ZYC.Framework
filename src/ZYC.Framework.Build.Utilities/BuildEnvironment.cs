@@ -63,6 +63,8 @@ public static class BuildEnvironment
 
     public static string NuGetPropsPath => Path.Combine(SrcFolder, "nuget.props");
 
+    public static string BuildShaderTargetsPath => Path.Combine(SrcFolder, "BuildShader.targets");
+
     public static string NuGetREADMEPath => Path.Combine(BuildProjectPath, "README.md");
 
     public static string GlobalJsonPath => Path.Combine(SrcFolder, "global.json");

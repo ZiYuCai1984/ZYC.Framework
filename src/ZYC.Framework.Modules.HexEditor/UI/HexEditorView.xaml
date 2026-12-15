@@ -34,13 +34,13 @@
                 <buttons:IconButton Kind="Reload"
                                     Text="Reload"
                                     IsEnabled="{Binding IsIdle}"
-                                    Margin="0 0 16 0"
+                                    Margin="0 0 8 0"
                                     Click="OnReloadButtonClick" />
                 <buttons:IconButton Kind="ContentSaveOutline"
                                     Text="Save"
                                     ToolTip="Save (Ctrl+S)"
                                     IsEnabled="{Binding CanSave}"
-                                    Margin="0 0 16 0"
+                                    Margin="0 0 8 0"
                                     Click="OnSaveButtonClick" />
                 <buttons:IconButton Kind="ContentSaveMoveOutline"
                                     Text="Save As"
