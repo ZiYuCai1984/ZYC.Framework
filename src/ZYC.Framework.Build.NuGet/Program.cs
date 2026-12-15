@@ -303,6 +303,10 @@ public class Program
                 BuildEnvironment.NuGetTargetsPath,
                 $"{BuildEnvironment.OutputPath}\\build\\nuget.targets");
 
+            IOTools.CopyFile(
+                BuildEnvironment.BuildShaderTargetsPath,
+                $"{BuildEnvironment.OutputPath}\\build\\BuildShader.targets");
+
             IOTools.CopyDirectory(
                 $"{BuildEnvironment.BuildProjectPath}\\SharedSources",
                 $"{BuildEnvironment.OutputPath}\\SharedSources");
