@@ -169,4 +169,13 @@
     <PackageReference Update="WPFHexaEditor" Version="3.4.5" />
   </ItemGroup>
 
+
+  <PropertyGroup>
+    <V_ZYC_Codex_Protocol>1.0.1-0.177.1</V_ZYC_Codex_Protocol>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Update="ZYC.Codex.Protocol" Version="$(V_ZYC_Codex_Protocol)" />
+  </ItemGroup>
+
 </Project>
