@@ -43,6 +43,10 @@ It applies to the entire repository unless the user explicitly overrides it.
 - Prefer `Grid` or `StackPanel` for WPF layouts. Use `DockPanel` only when its docking behavior is necessary.
 - Keep module XAML focused on layout, data binding, and interaction. Prefer existing framework controls (e.g., `buttons:IconButton`), converters, default styles, and theme resources. Avoid hard-coded colors, font settings, and other visual overrides.
 - Define a local `Style` or replace a `ControlTemplate` only when required behavior cannot be expressed with the framework defaults and bindings. When extending a control style, use `BasedOn` to preserve the default style where available.
+- Lists and grids: rely on the framework list styles (`src/ZYC.Framework/Styles/Lists.xaml`) and the `ZYC.Brushes.List.*` theme tokens. Do not set item selection or hover colors locally.
+  - Master/detail lists whose selection drives another view: `ItemContainerStyle="{StaticResource ZYC.Styles.ListBoxItem.Navigation}"`.
+  - A local `ItemContainerStyle` or `RowStyle` must use `BasedOn` the default style (e.g., `BasedOn="{StaticResource {x:Type ListBoxItem}}"`); without it the item falls back to the system theme.
+  - Use `ListBox` for lists whose items open something on click; reserve `DataGrid` for tabular or editable data.
 - Do not split a view into additional `UserControl`s unless the part is reused elsewhere or the user asks for it.
 - Do NOT add tooltips (`ToolTip`, `ToolTipService.*`) or `AutomationProperties.*` (e.g., `AutomationProperties.Name`, `AutomationProperties.AutomationId`) in XAML or code unless the user explicitly asks for or approves them. Leave existing usages unchanged unless asked.
 

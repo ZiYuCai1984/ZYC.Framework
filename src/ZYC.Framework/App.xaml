@@ -22,6 +22,7 @@
                 <ResourceDictionary Source="pack://application:,,,/MahApps.Metro;component/Styles/Fonts.xaml" />
                 <ResourceDictionary
                     Source="Styles/ZYC.Indigo.Light.xaml" />
+                <ResourceDictionary Source="Styles/Lists.xaml" />
                 <ResourceDictionary>
 
                     <Style TargetType="{x:Type buttons:IconButton}"

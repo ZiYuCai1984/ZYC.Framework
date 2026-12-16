@@ -27,6 +27,8 @@
     <Project Path="ZYC.Framework.Modules.ChromeExtensions/ZYC.Framework.Modules.ChromeExtensions.csproj" />
     <Project Path="ZYC.Framework.Modules.CLI.Abstractions/ZYC.Framework.Modules.CLI.Abstractions.csproj" />
     <Project Path="ZYC.Framework.Modules.CLI/ZYC.Framework.Modules.CLI.csproj" />
+    <Project Path="ZYC.Framework.Modules.Codex.Abstractions/ZYC.Framework.Modules.Codex.Abstractions.csproj" />
+    <Project Path="ZYC.Framework.Modules.Codex/ZYC.Framework.Modules.Codex.csproj" />
     <Project Path="ZYC.Framework.Modules.FileExplorer.Abstractions/ZYC.Framework.Modules.FileExplorer.Abstractions.csproj" />
     <Project Path="ZYC.Framework.Modules.FileExplorer.Features.Abstractions/ZYC.Framework.Modules.FileExplorer.Features.Abstractions.csproj" />
     <Project Path="ZYC.Framework.Modules.FileExplorer.Features/ZYC.Framework.Modules.FileExplorer.Features.csproj" />

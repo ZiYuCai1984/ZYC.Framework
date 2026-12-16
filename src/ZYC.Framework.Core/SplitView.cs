@@ -1,12 +1,27 @@
-﻿using System.Windows;
+﻿using System.Collections;
+using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 
 namespace ZYC.Framework.Core;
 
-public partial class SplitView
+/// <summary>
+///     Lookless two-pane split control. The default template is defined in Themes/Generic.xaml.
+/// </summary>
+[TemplatePart(Name = PartRoot, Type = typeof(Grid))]
+[TemplatePart(Name = PartLeftPresenter, Type = typeof(ContentPresenter))]
+[TemplatePart(Name = PartRightPresenter, Type = typeof(ContentPresenter))]
+[TemplatePart(Name = PartSplitter, Type = typeof(GridSplitter))]
+[TemplatePart(Name = PartSplitterVisual, Type = typeof(Border))]
+public partial class SplitView : Control
 {
+    private const string PartRoot = "PART_Root";
+    private const string PartLeftPresenter = "PART_LeftPresenter";
+    private const string PartRightPresenter = "PART_RightPresenter";
+    private const string PartSplitter = "PART_Splitter";
+    private const string PartSplitterVisual = "PART_SplitterVisual";
+
     private const double DefaultSplitterHitThickness = 10.0;
     private const double DefaultSplitterThickness = 1.0;
     private const double RatioMin = 0.05;
@@ -18,13 +33,32 @@ public partial class SplitView
             nameof(Orientation), typeof(Orientation), typeof(SplitView),
             new PropertyMetadata(Orientation.Horizontal, OnOrientationChanged));
 
+    static SplitView()
+    {
+        DefaultStyleKeyProperty.OverrideMetadata(typeof(SplitView),
+            new FrameworkPropertyMetadata(typeof(SplitView)));
+
+        // Keep the former UserControl focus defaults so keyboard navigation does not stop on the SplitView itself.
+        FocusableProperty.OverrideMetadata(typeof(SplitView),
+            new FrameworkPropertyMetadata(false));
+        KeyboardNavigation.IsTabStopProperty.OverrideMetadata(typeof(SplitView),
+            new FrameworkPropertyMetadata(false));
+    }
+
     public SplitView()
     {
-        InitializeComponent();
-
         Loaded += OnLoaded;
-        Unloaded += OnUnloaded;
     }
+
+    private Grid? Root { get; set; }
+
+    private ContentPresenter? LeftPresenter { get; set; }
+
+    private ContentPresenter? RightPresenter { get; set; }
+
+    private GridSplitter? Splitter { get; set; }
+
+    private Border? SplitterVisual { get; set; }
 
     private ColumnDefinition? ColLeft { get; set; }
 
@@ -40,15 +74,60 @@ public partial class SplitView
         set => SetValue(OrientationProperty, value);
     }
 
-    private void OnLoaded(object sender, RoutedEventArgs e)
+    public override void OnApplyTemplate()
     {
-        BuildLayout();
+        if (Splitter != null)
+        {
+            Splitter.DragCompleted -= OnSplitterDragCompleted;
+            Splitter.PreviewMouseLeftButtonDown -= OnSplitterPreviewMouseLeftButtonDown;
+        }
+
+        base.OnApplyTemplate();
+
+        Root = GetTemplateChild(PartRoot) as Grid;
+        LeftPresenter = GetTemplateChild(PartLeftPresenter) as ContentPresenter;
+        RightPresenter = GetTemplateChild(PartRightPresenter) as ContentPresenter;
+        Splitter = GetTemplateChild(PartSplitter) as GridSplitter;
+        SplitterVisual = GetTemplateChild(PartSplitterVisual) as Border;
 
         if (Splitter != null)
         {
             Splitter.DragCompleted += OnSplitterDragCompleted;
             Splitter.PreviewMouseLeftButtonDown += OnSplitterPreviewMouseLeftButtonDown;
         }
+
+        // A collapsed SplitView applies its template after Loaded, so the layout is built here as well.
+        BuildLayout();
+        ApplyRatio(Ratio);
+    }
+
+    protected override IEnumerator LogicalChildren
+    {
+        get
+        {
+            if (LeftContent != null)
+            {
+                yield return LeftContent;
+            }
+
+            if (RightContent != null)
+            {
+                yield return RightContent;
+            }
+        }
+    }
+
+    private static void OnSideContentChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        // Side contents are logical children so that ElementName/FindName inside them resolve in the outer scope.
+        var sv = (SplitView)d;
+        sv.RemoveLogicalChild(e.OldValue);
+        sv.AddLogicalChild(e.NewValue);
+    }
+
+    private void OnLoaded(object sender, RoutedEventArgs e)
+    {
+        BuildLayout();
 
         if (AutoPersist && !string.IsNullOrEmpty(PersistKey) && TryLoadRatio(out var r))
         {
@@ -61,6 +140,12 @@ public partial class SplitView
 
     private void BuildLayout()
     {
+        if (Root == null || LeftPresenter == null || RightPresenter == null || Splitter == null ||
+            SplitterVisual == null)
+        {
+            return;
+        }
+
         var splitterThickness = GetVisibleSplitterThickness();
         var splitterHitThickness = GetHitSplitterThickness(splitterThickness);
         var splitterHitPadding = (splitterHitThickness - splitterThickness) / 2;
@@ -147,15 +232,6 @@ public partial class SplitView
         {
             sv.BuildLayout();
             sv.ApplyRatio(sv.Ratio);
-        }
-    }
-
-    private void OnUnloaded(object sender, RoutedEventArgs e)
-    {
-        if (Splitter != null)
-        {
-            Splitter.DragCompleted -= OnSplitterDragCompleted;
-            Splitter.PreviewMouseLeftButtonDown -= OnSplitterPreviewMouseLeftButtonDown;
         }
     }
 
@@ -403,7 +479,7 @@ public partial class SplitView
 
     public static readonly DependencyProperty LeftContentProperty =
         DependencyProperty.Register(nameof(LeftContent), typeof(object), typeof(SplitView),
-            new PropertyMetadata(null));
+            new PropertyMetadata(null, OnSideContentChanged));
 
     public object? RightContent
     {
@@ -413,7 +489,7 @@ public partial class SplitView
 
     public static readonly DependencyProperty RightContentProperty =
         DependencyProperty.Register(nameof(RightContent), typeof(object), typeof(SplitView),
-            new PropertyMetadata(null));
+            new PropertyMetadata(null, OnSideContentChanged));
 
     public double Ratio
     {
