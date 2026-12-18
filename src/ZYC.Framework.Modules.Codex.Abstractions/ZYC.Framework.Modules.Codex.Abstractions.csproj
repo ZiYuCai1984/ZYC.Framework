@@ -1,5 +1,13 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <EnableFody>true</EnableFody>
+  </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\ZYC.Framework.Abstractions\ZYC.Framework.Abstractions.csproj" />
+    <ProjectReference Include="..\ZYC.Framework.Modules.Codex.Threads.Abstractions\ZYC.Framework.Modules.Codex.Threads.Abstractions.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="ZYC.Codex.Protocol" />
+    <PackageReference Include="ZYC.CoreToolkit.Abstractions" />
   </ItemGroup>
 </Project>

@@ -3,6 +3,8 @@ using ZYC.CoreToolkit.Extensions.Autofac.Attributes;
 using ZYC.Framework.Abstractions.MainMenu;
 using ZYC.Framework.Core.Menu;
 using ZYC.Framework.Modules.Codex.Abstractions;
+using ZYC.Framework.Modules.Codex.Accounts.Abstractions;
+using ZYC.Framework.Modules.Codex.Threads.Abstractions;
 
 namespace ZYC.Framework.Modules.Codex;
 
@@ -19,8 +21,8 @@ internal class CodexMainMenuItemsProvider : MainMenuItemsProvider
         };
 
         RegisterSubItem<CodexHomeMainMenuItem>();
-        RegisterSubItem<CodexRecentThreadsMainMenuItemsProvider>();
-        RegisterSubItem<CodexAccountMainMenuItemsProvider>();
+        RegisterSubItem<ICodexRecentThreadsMainMenuItemsProvider>();
+        RegisterSubItem<ICodexAccountMainMenuItemsProvider>();
     }
 
     public override MenuItemInfo Info { get; }

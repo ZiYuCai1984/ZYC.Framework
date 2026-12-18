@@ -1,0 +1,120 @@
+﻿<UserControl x:Class="ZYC.Framework.Modules.Codex.Threads.UI.CodexThreadListView"
+             x:ClassModifier="internal"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:converters="clr-namespace:ZYC.Framework.Core.Converters;assembly=ZYC.Framework.Core"
+             xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
+             xmlns:core="clr-namespace:ZYC.Framework.Core;assembly=ZYC.Framework.Core"
+             xmlns:ui="clr-namespace:ZYC.Framework.Modules.Codex.Threads.UI"
+             xmlns:threads="clr-namespace:ZYC.Framework.Modules.Codex.Threads.Abstractions;assembly=ZYC.Framework.Modules.Codex.Threads.Abstractions">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid >
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition />
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <TextBlock Text="Working Directories" 
+                       FontSize="16"
+                       FontWeight="Bold"
+                       VerticalAlignment="Center">
+
+            </TextBlock>
+
+            <Button x:Name="RefreshButton"
+                    Grid.Column="1"
+                    Click="OnRefreshClick" 
+                    Margin="0 0 8 0">
+                <core:HybridIcon Icon="Refresh" 
+                                 Style="{StaticResource HybridIcon16Style}"/>
+            </Button>
+
+        </Grid>
+
+        <ListBox x:Name="RowsList"
+                 Grid.Row="1"
+                 Margin="0,8,0,0"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+            <!--PreviewKeyDown="OnRowKeyDown"-->
+            <ListBox.ItemContainerStyle>
+                <Style TargetType="{x:Type ListBoxItem}"
+                       BasedOn="{StaticResource {x:Type ListBoxItem}}">
+                    <EventSetter Event="MouseLeftButtonUp" Handler="OnRowClick" />
+                    <Setter Property="Padding" Value="0"></Setter>
+                </Style>
+            </ListBox.ItemContainerStyle>
+            <ListBox.Resources>
+                <DataTemplate DataType="{x:Type ui:CodexDirectoryRow}">
+                    <Grid Margin="0,2"
+                          Background="Transparent">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Button Click="OnExpandClick">
+                            <iconPacks:PackIconMaterial x:Name="Chevron"
+                                                        Width="12"
+                                                        Height="12"
+                                                        VerticalAlignment="Center"
+                                                        Kind="ChevronRight" />
+                        </Button>
+                        <TextBlock Grid.Column="1"
+                                   Margin="8,0,0,0"
+                                   VerticalAlignment="Center"
+                                   FontWeight="SemiBold"
+                                   Text="{Binding Name}" />
+                        <TextBlock Grid.Column="2"
+                                   Margin="8,0,0,0"
+                                   VerticalAlignment="Center"
+                                   Opacity="0.72"
+                                   Text="{Binding Parent}"
+                                   TextTrimming="CharacterEllipsis" />
+                        <!--<TextBlock Grid.Column="3"
+                                   Margin="16,0,0,0"
+                                   VerticalAlignment="Center"
+                                   Opacity="0.72"
+                                   Text="{Binding ThreadCount}" />-->
+
+                    </Grid>
+                    <DataTemplate.Triggers>
+                        <DataTrigger Binding="{Binding IsExpanded}" Value="True">
+                            <Setter TargetName="Chevron" Property="Kind" Value="ChevronDown" />
+                        </DataTrigger>
+                    </DataTemplate.Triggers>
+                </DataTemplate>
+
+                <!--  Left margin aligns thread titles with folder names.  -->
+                <DataTemplate DataType="{x:Type threads:CodexThreadSummary}">
+                    <Grid Margin="24,4,4,4">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{Binding Title}"
+                                   TextTrimming="CharacterEllipsis" />
+                        <TextBlock Grid.Column="1"
+                                   Margin="16,0,0,0"
+                                   Opacity="0.72"
+                                   Text="{Binding Updated}" />
+                    </Grid>
+                </DataTemplate>
+            </ListBox.Resources>
+        </ListBox>
+
+        <StackPanel Grid.Row="1"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Visibility="{Binding ItemsSource, ElementName=RowsList, Converter={converters:NullToVisibilityConverter}}">
+            <TextBlock Text="No threads"
+                       Visibility="{Binding HasItems, ElementName=RowsList, Converter={converters:BoolToVisibilityConverter Reverse=True}}" />
+        </StackPanel>
+    </Grid>
+</UserControl>

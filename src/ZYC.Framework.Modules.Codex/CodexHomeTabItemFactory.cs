@@ -16,10 +16,21 @@ internal class CodexHomeTabItemFactory : TabItemFactoryBase
         return Task.FromResult(uri.Scheme == ProductInfo.Scheme && AttributeMightMatch(uri));
     }
 
-    public override Task<ITabItemInstance> CreateTabItemInstanceAsync(TabItemCreationContext context)
+    public override async Task<ITabItemInstance> CreateTabItemInstanceAsync(TabItemCreationContext context)
     {
-        var tabReference = new TabReference(CodexModuleConstants.Uri);
-        return Task.FromResult<ITabItemInstance>(context.Resolve<CodexHomeTabItem>(
-            new TypedParameter(typeof(TabReference), tabReference)));
+        // The working directory in the query is not part of the tab's URI, see CodexHomeTabItem.TryNavigateAsync.
+        var tabItem = context.Resolve<CodexHomeTabItem>(
+            new TypedParameter(typeof(TabReference), new TabReference(CodexModuleConstants.Uri)));
+        try
+        {
+            await tabItem.TryNavigateAsync(context.Uri);
+        }
+        catch
+        {
+            tabItem.Dispose();
+            throw;
+        }
+
+        return tabItem;
     }
 }

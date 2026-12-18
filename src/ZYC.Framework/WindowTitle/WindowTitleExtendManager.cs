@@ -29,6 +29,6 @@ internal class WindowTitleExtendManager : IWindowTitleExtendManager
 
     public IWindowTitleExtendItem[] GetItems()
     {
-        return Items.ToArray();
+        return Items.OrderBy(t => t.Order).ToArray();
     }
 }

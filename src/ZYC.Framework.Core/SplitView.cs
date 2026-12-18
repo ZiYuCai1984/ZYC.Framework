@@ -150,14 +150,20 @@ public partial class SplitView : Control
         var splitterHitThickness = GetHitSplitterThickness(splitterThickness);
         var splitterHitPadding = (splitterHitThickness - splitterThickness) / 2;
 
+        // A collapsed side takes no space, and the splitter goes with it.
+        var collapsedSide = CollapsedSide;
+        var minLeftLength = collapsedSide == CollapsedSide.Left ? 0 : MinLeftWidth;
+        var minRightLength = collapsedSide == CollapsedSide.Right ? 0 : MinRightWidth;
+        var splitterLength = collapsedSide == CollapsedSide.None ? splitterThickness : 0;
+
         Root.RowDefinitions.Clear();
         Root.ColumnDefinitions.Clear();
 
         if (Orientation == Orientation.Horizontal)
         {
-            var left = new ColumnDefinition { MinWidth = MinLeftWidth, Width = new GridLength(1, GridUnitType.Star) };
-            var mid = new ColumnDefinition { Width = new GridLength(splitterThickness, GridUnitType.Pixel) };
-            var right = new ColumnDefinition { MinWidth = MinRightWidth, Width = new GridLength(1, GridUnitType.Star) };
+            var left = new ColumnDefinition { MinWidth = minLeftLength, Width = new GridLength(1, GridUnitType.Star) };
+            var mid = new ColumnDefinition { Width = new GridLength(splitterLength, GridUnitType.Pixel) };
+            var right = new ColumnDefinition { MinWidth = minRightLength, Width = new GridLength(1, GridUnitType.Star) };
 
             Root.ColumnDefinitions.Add(left);
             Root.ColumnDefinitions.Add(mid);
@@ -185,9 +191,9 @@ public partial class SplitView : Control
         }
         else
         {
-            var top = new RowDefinition { MinHeight = MinLeftWidth, Height = new GridLength(1, GridUnitType.Star) };
-            var middle = new RowDefinition { Height = new GridLength(splitterThickness, GridUnitType.Pixel) };
-            var bottom = new RowDefinition { MinHeight = MinRightWidth, Height = new GridLength(1, GridUnitType.Star) };
+            var top = new RowDefinition { MinHeight = minLeftLength, Height = new GridLength(1, GridUnitType.Star) };
+            var middle = new RowDefinition { Height = new GridLength(splitterLength, GridUnitType.Pixel) };
+            var bottom = new RowDefinition { MinHeight = minRightLength, Height = new GridLength(1, GridUnitType.Star) };
 
             Root.RowDefinitions.Add(top);
             Root.RowDefinitions.Add(middle);
@@ -217,6 +223,12 @@ public partial class SplitView : Control
         Panel.SetZIndex(Splitter, 10);
         Panel.SetZIndex(SplitterVisual, 11);
 
+        var splitterVisibility = collapsedSide == CollapsedSide.None ? Visibility.Visible : Visibility.Collapsed;
+        LeftPresenter.Visibility = collapsedSide == CollapsedSide.Left ? Visibility.Collapsed : Visibility.Visible;
+        RightPresenter.Visibility = collapsedSide == CollapsedSide.Right ? Visibility.Collapsed : Visibility.Visible;
+        Splitter.Visibility = splitterVisibility;
+        SplitterVisual.Visibility = splitterVisibility;
+
         UpdateSplitterInteractionState();
 
         ColLeft = Orientation == Orientation.Horizontal ? Root.ColumnDefinitions[0] : null;
@@ -227,6 +239,15 @@ public partial class SplitView : Control
     }
 
     private static void OnOrientationChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        if (d is SplitView sv && sv.IsLoaded)
+        {
+            sv.BuildLayout();
+            sv.ApplyRatio(sv.Ratio);
+        }
+    }
+
+    private static void OnCollapsedSideChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         if (d is SplitView sv && sv.IsLoaded)
         {
@@ -366,6 +387,14 @@ public partial class SplitView : Control
 
     private void ApplyRatio(double ratio)
     {
+        // Ratio is kept while a side is collapsed, so expanding restores the previous split.
+        var (first, second) = CollapsedSide switch
+        {
+            CollapsedSide.Left => (new GridLength(0), new GridLength(1, GridUnitType.Star)),
+            CollapsedSide.Right => (new GridLength(1, GridUnitType.Star), new GridLength(0)),
+            _ => (new GridLength(ratio, GridUnitType.Star), new GridLength(1 - ratio, GridUnitType.Star))
+        };
+
         if (Orientation == Orientation.Horizontal)
         {
             if (ColLeft == null || ColRight == null)
@@ -373,8 +402,8 @@ public partial class SplitView : Control
                 return;
             }
 
-            ColLeft.Width = new GridLength(ratio, GridUnitType.Star);
-            ColRight.Width = new GridLength(1 - ratio, GridUnitType.Star);
+            ColLeft.Width = first;
+            ColRight.Width = second;
         }
         else
         {
@@ -383,8 +412,8 @@ public partial class SplitView : Control
                 return;
             }
 
-            RowTop.Height = new GridLength(ratio, GridUnitType.Star);
-            RowBottom.Height = new GridLength(1 - ratio, GridUnitType.Star);
+            RowTop.Height = first;
+            RowBottom.Height = second;
         }
     }
 
@@ -544,6 +573,20 @@ public partial class SplitView : Control
     public static readonly DependencyProperty IsSplitterLockContextMenuEnabledProperty =
         DependencyProperty.Register(nameof(IsSplitterLockContextMenuEnabled), typeof(bool), typeof(SplitView),
             new PropertyMetadata(true, OnIsSplitterLockContextMenuEnabledChanged));
+
+    /// <summary>
+    ///     Hides one side and the splitter, giving the other side all the space.
+    ///     <see cref="Ratio" /> is kept, so expanding restores the previous split.
+    /// </summary>
+    public CollapsedSide CollapsedSide
+    {
+        get => (CollapsedSide)GetValue(CollapsedSideProperty);
+        set => SetValue(CollapsedSideProperty, value);
+    }
+
+    public static readonly DependencyProperty CollapsedSideProperty =
+        DependencyProperty.Register(nameof(CollapsedSide), typeof(CollapsedSide), typeof(SplitView),
+            new PropertyMetadata(CollapsedSide.None, OnCollapsedSideChanged));
 
     public double MinLeftWidth
     {

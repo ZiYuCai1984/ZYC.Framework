@@ -16,4 +16,7 @@ internal class AccountsWindowTitleItem : IWindowTitleExtendItem
     private ILifetimeScope LifetimeScope { get; }
 
     public object View => LifetimeScope.Resolve<AccountsWindowTitleItemView>();
+
+    // Keep the app account entry at the right end of the title bar extension area.
+    public int Order => 1000;
 }

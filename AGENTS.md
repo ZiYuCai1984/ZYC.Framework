@@ -37,6 +37,7 @@ It applies to the entire repository unless the user explicitly overrides it.
 - Namespaces: file-scoped; match folder structure where practical.
 - Avoid adding `sealed` unless it is required for correctness, API contract, or an explicit user request.
 - Do NOT write calls to `ArgumentNullException.ThrowIfNull`.
+- Collections: use arrays (`T[]`) for collection-typed return values, properties, fields, and parameters, including public APIs in `*.Abstractions`; do not use `IReadOnlyCollection<T>` or `IReadOnlyList<T>`. Call `ToArray()` where the collection is produced, so callers get a snapshot rather than a live view such as `Dictionary.Values`.
 - XML docs: required for public APIs in `*.Abstractions` projects; optional elsewhere.
 
 ## XAML & UI

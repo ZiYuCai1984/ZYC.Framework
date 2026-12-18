@@ -21,6 +21,7 @@
 
                             <GridSplitter x:Name="PART_Splitter"
                                           Background="Transparent"
+                                          FocusVisualStyle="{x:Null}"
                                           ContextMenuService.IsEnabled="{TemplateBinding IsSplitterLockContextMenuEnabled}"
                                           Tag="{Binding RelativeSource={RelativeSource TemplatedParent}}"
                                           ShowsPreview="False">

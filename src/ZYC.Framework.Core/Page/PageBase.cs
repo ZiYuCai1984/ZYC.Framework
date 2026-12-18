@@ -35,6 +35,8 @@ public abstract class PageBase : Control, IDisposable, INotifyPropertyChanged
         new PropertyMetadata(null, OnLogicalContentChanged)
     );
 
+    private bool _isLogicalContentLinked;
+
     static PageBase()
     {
         DefaultStyleKeyProperty.OverrideMetadata(typeof(PageBase),
@@ -83,22 +85,22 @@ public abstract class PageBase : Control, IDisposable, INotifyPropertyChanged
 
     protected CompositeDisposable CompositeDisposable { get; } = new();
 
-    public virtual void Dispose()
-    {
-        CompositeDisposable.Dispose();
-    }
-
-    public event PropertyChangedEventHandler? PropertyChanged;
-
     protected override IEnumerator LogicalChildren
     {
         get
         {
+            if (!_isLogicalContentLinked)
+            {
+                yield break;
+            }
+
+            // ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract
             if (HeaderAdditionContent != null)
             {
                 yield return HeaderAdditionContent;
             }
 
+            // ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract
             if (BodyContent != null)
             {
                 yield return BodyContent;
@@ -106,10 +108,39 @@ public abstract class PageBase : Control, IDisposable, INotifyPropertyChanged
         }
     }
 
+    public virtual void Dispose()
+    {
+        CompositeDisposable.Dispose();
+    }
+
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+    public override void OnApplyTemplate()
+    {
+        base.OnApplyTemplate();
+
+        if (_isLogicalContentLinked)
+        {
+            return;
+        }
+
+        // Linking is deferred until the template is applied: InitializeComponent runs in the PageBase constructor,
+        // so linking earlier would let bindings inside the contents inherit the page DataContext and evaluate
+        // before the derived constructor has initialized the members they bind to.
+        _isLogicalContentLinked = true;
+        AddLogicalChild(HeaderAdditionContent);
+        AddLogicalChild(BodyContent);
+    }
+
     private static void OnLogicalContentChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         // Header and body contents are logical children so that ElementName/FindName inside them resolve in the page scope.
         var page = (PageBase)d;
+        if (!page._isLogicalContentLinked)
+        {
+            return;
+        }
+
         page.RemoveLogicalChild(e.OldValue);
         page.AddLogicalChild(e.NewValue);
     }

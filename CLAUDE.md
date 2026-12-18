@@ -40,7 +40,7 @@ ZYC.Framework (WinExe host)
 └── ZYC.Framework.Build.*/          ← build automation tools
 ```
 
-Modules are discovered at runtime via `settings/ModuleConfig.json` (`AdditionalAssemblyNames`). Each module implements `ModuleBase` and calls `LoadAsync` to register tabs, menu items, and services.
+At startup the host loads every `ZYC.Framework.Modules*.dll` in its output folder, plus the assemblies listed in `settings/ModuleConfig.json` (`AdditionalAssemblyNames`). A renamed or removed module project leaves its old DLL in `src/_bin/{Version}/`, which keeps loading until it is deleted. Each module implements `ModuleBase` and calls `LoadAsync` to register tabs, menu items, and services.
 
 ### DI Container
 

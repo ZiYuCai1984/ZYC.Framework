@@ -1,0 +1,40 @@
+﻿<UserControl x:Class="ZYC.Framework.Modules.Codex.Threads.UI.CodexThreadView"
+             x:ClassModifier="internal"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:core="clr-namespace:ZYC.Framework.Core;assembly=ZYC.Framework.Core"
+             xmlns:converters="clr-namespace:ZYC.Framework.Core.Converters;assembly=ZYC.Framework.Core"
+             xmlns:page="clr-namespace:ZYC.Framework.Core.Page;assembly=ZYC.Framework.Core"
+             DataContext="{Binding RelativeSource={RelativeSource Self}}">
+    <core:SplitView x:Name="ThreadSplitView"
+                    Margin="8"
+                    Ratio="{Binding CodexThreadPageState.Ratio}"
+                    CollapsedSide="{Binding CodexThreadPageState.IsThreadListCollapsed,Converter={converters:BoolToObjectConverter TrueValue={x:Static core:CollapsedSide.Left},FalseValue={x:Static core:CollapsedSide.None}}}"
+                    MinLeftWidth="240"
+                    MinRightWidth="360">
+        <core:SplitView.RightContent>
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <StackPanel>
+                    <Button HorizontalAlignment="Left"
+                            Margin="8 0 0 0"
+                            Click="OnToggleThreadListClick">
+                        <!--PageNextOutline-->
+                        <core:HybridIcon Icon="PagePreviousOutline" 
+                                         Style="{StaticResource HybridIcon16Style}"/>
+                    </Button>
+                </StackPanel>
+
+                <page:ComingSoonView Grid.Row="1" />
+
+                <!--  Composer placeholder  -->
+                <Grid Grid.Row="2" />
+            </Grid>
+        </core:SplitView.RightContent>
+    </core:SplitView>
+</UserControl>

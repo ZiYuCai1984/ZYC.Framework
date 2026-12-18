@@ -1,5 +1,10 @@
 
 <Solution>
+  <Configurations>
+    <Platform Name="Any CPU" />
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
   <Folder Name="/Archived/" />
   <Folder Name="/Build/">
     <Project Path="ZYC.Framework.Build.Doc/ZYC.Framework.Build.Doc.csproj" />
@@ -27,8 +32,6 @@
     <Project Path="ZYC.Framework.Modules.ChromeExtensions/ZYC.Framework.Modules.ChromeExtensions.csproj" />
     <Project Path="ZYC.Framework.Modules.CLI.Abstractions/ZYC.Framework.Modules.CLI.Abstractions.csproj" />
     <Project Path="ZYC.Framework.Modules.CLI/ZYC.Framework.Modules.CLI.csproj" />
-    <Project Path="ZYC.Framework.Modules.Codex.Abstractions/ZYC.Framework.Modules.Codex.Abstractions.csproj" />
-    <Project Path="ZYC.Framework.Modules.Codex/ZYC.Framework.Modules.Codex.csproj" />
     <Project Path="ZYC.Framework.Modules.FileExplorer.Abstractions/ZYC.Framework.Modules.FileExplorer.Abstractions.csproj" />
     <Project Path="ZYC.Framework.Modules.FileExplorer.Features.Abstractions/ZYC.Framework.Modules.FileExplorer.Features.Abstractions.csproj" />
     <Project Path="ZYC.Framework.Modules.FileExplorer.Features/ZYC.Framework.Modules.FileExplorer.Features.csproj" />
@@ -63,6 +66,14 @@
     <Project Path="ZYC.Framework.Modules.WebView2Scripts/ZYC.Framework.Modules.WebView2Scripts.csproj" />
     <Project Path="ZYC.Framework.Modules.WebBrowser.Abstractions/ZYC.Framework.Modules.WebBrowser.Abstractions.csproj" />
     <Project Path="ZYC.Framework.Modules.WebBrowser/ZYC.Framework.Modules.WebBrowser.csproj" />
+  </Folder>
+  <Folder Name="/Modules/Codex/">
+    <Project Path="ZYC.Framework.Modules.Codex.Abstractions/ZYC.Framework.Modules.Codex.Abstractions.csproj" />
+    <Project Path="ZYC.Framework.Modules.Codex.Accounts.Abstractions/ZYC.Framework.Modules.Codex.Accounts.Abstractions.csproj" Id="9fd20f9d-daa4-489d-9a2e-ee6c3b79ffee" />
+    <Project Path="ZYC.Framework.Modules.Codex.Accounts/ZYC.Framework.Modules.Codex.Accounts.csproj" Id="040e9e8b-030c-4394-85bc-8888b40a7060" />
+    <Project Path="ZYC.Framework.Modules.Codex.Threads.Abstractions/ZYC.Framework.Modules.Codex.Threads.Abstractions.csproj" Id="486d8b91-0031-4fc6-b5c9-5cbda097b976" />
+    <Project Path="ZYC.Framework.Modules.Codex.Threads/ZYC.Framework.Modules.Codex.Threads.csproj" Id="11eafb96-febb-45e7-a1d8-23b7d3b2451c" />
+    <Project Path="ZYC.Framework.Modules.Codex/ZYC.Framework.Modules.Codex.csproj" />
   </Folder>
   <Folder Name="/Solution Items/">
     <File Path="../AGENTS.md" />

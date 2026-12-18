@@ -12,20 +12,15 @@ public static class CodexModuleConstants
 
     public const string Icon = Base64IconResources.ChatGPT;
 
+    public const string WorkingDirectoryQueryName = "cwd";
+
     /// <summary>Opens the working directory and thread list.</summary>
     public static Uri Uri => UriTools.CreateAppUri(Host);
 
-    /// <summary>Opens a new draft in the specified working directory.</summary>
+    /// <summary>Opens the home page with the working directory selected for a new thread.</summary>
     public static Uri CreateNewThreadUri(string workingDirectory)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(workingDirectory);
-        return UriTools.CreateAppUri(Host, "/new", "cwd=" + Uri.EscapeDataString(workingDirectory));
-    }
-
-    /// <summary>Opens or focuses the tab for an existing thread.</summary>
-    public static Uri CreateThreadUri(string threadId)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(threadId);
-        return UriTools.CreateAppUri(Host, "/thread/" + Uri.EscapeDataString(threadId));
+        return UriTools.CreateAppUri(Host, "",
+            $"{WorkingDirectoryQueryName}={System.Uri.EscapeDataString(workingDirectory)}");
     }
 }
