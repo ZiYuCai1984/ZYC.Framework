@@ -1,4 +1,6 @@
 ﻿using System.ComponentModel;
+using System.Reactive.Disposables;
+using System.Reactive.Disposables.Fluent;
 using System.Windows;
 using System.Windows.Threading;
 using Microsoft.Extensions.Logging;
@@ -8,6 +10,7 @@ using ZYC.Framework.Abstractions;
 using ZYC.Framework.Abstractions.Notification.Toast;
 using ZYC.Framework.Modules.Codex.Abstractions;
 using ZYC.Framework.Modules.Codex.Abstractions.Event;
+using ZYC.Framework.Modules.Codex.Accounts.Abstractions.Event;
 
 namespace ZYC.Framework.Modules.Codex.Accounts;
 
@@ -23,19 +26,19 @@ internal class CodexRateLimitManager : INotifyPropertyChanged, IDisposable
     private DateTimeOffset _lastRefreshAttempt;
 
     public CodexRateLimitManager(
-        CodexAccountManager codexAccountManager,
         ICodexSession codexSession,
         IEventAggregator eventAggregator,
         IToastManager toastManager,
         ILogger<CodexRateLimitManager> logger)
     {
-        CodexAccountManager = codexAccountManager;
         CodexSession = codexSession;
         ToastManager = toastManager;
         Logger = logger;
 
-        CodexAccountManager.AccountUpdated += OnAccountUpdated;
-        RateLimitsSubscription = eventAggregator.Subscribe<CodexRateLimitsUpdatedEvent>(OnRateLimitsUpdated, true);
+        eventAggregator.Subscribe<CodexAccountUpdatedEvent>(OnAccountUpdated, true)
+            .DisposeWith(CompositeDisposable);
+        eventAggregator.Subscribe<CodexRateLimitsUpdatedEvent>(OnRateLimitsUpdated, true)
+            .DisposeWith(CompositeDisposable);
         ResetTimer.Tick += OnReset;
         if (App != null)
         {
@@ -43,15 +46,13 @@ internal class CodexRateLimitManager : INotifyPropertyChanged, IDisposable
         }
     }
 
-    private CodexAccountManager CodexAccountManager { get; }
+    private CompositeDisposable CompositeDisposable { get; } = new();
 
     private ICodexSession CodexSession { get; }
 
     private IToastManager ToastManager { get; }
 
     private ILogger<CodexRateLimitManager> Logger { get; }
-
-    private IDisposable RateLimitsSubscription { get; }
 
     private Application? App { get; } = Application.Current;
 
@@ -82,8 +83,7 @@ internal class CodexRateLimitManager : INotifyPropertyChanged, IDisposable
 
         ResetTimer.Stop();
         ResetTimer.Tick -= OnReset;
-        RateLimitsSubscription.Dispose();
-        CodexAccountManager.AccountUpdated -= OnAccountUpdated;
+        CompositeDisposable.Dispose();
         _account = null;
         CancelRefresh();
     }
@@ -126,9 +126,9 @@ internal class CodexRateLimitManager : INotifyPropertyChanged, IDisposable
         }
     }
 
-    private async void OnAccountUpdated(object? sender, EventArgs e)
+    private async void OnAccountUpdated(CodexAccountUpdatedEvent accountUpdatedEvent)
     {
-        var account = CodexAccountManager.Account as ChatgptAccount;
+        var account = accountUpdatedEvent.Account as ChatgptAccount;
         if (account == null || _account == null || account.Email != _account.Email ||
             account.WorkspaceName != _account.WorkspaceName)
         {

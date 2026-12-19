@@ -1,5 +1,6 @@
 ﻿using ZYC.CoreToolkit.Extensions.Autofac.Attributes;
 using ZYC.Framework.Abstractions;
+using ZYC.Framework.Abstractions.Notification.Toast;
 using ZYC.Framework.Abstractions.State;
 
 namespace ZYC.Framework.Core.Commands;
@@ -11,11 +12,15 @@ public class RestartAsAdminCommand : RestartCommand
         IAppContext appContext,
         IEventAggregator eventAggregator,
         IAppLogger<RestartCommand> logger,
-        DesktopWindowState desktopWindowState) : base(
+        DesktopWindowState desktopWindowState,
+        IDataFileManager dataFileManager,
+        IToastManager toastManager) : base(
         appContext,
         eventAggregator,
         logger,
-        desktopWindowState)
+        desktopWindowState,
+        dataFileManager,
+        toastManager)
     {
     }
 

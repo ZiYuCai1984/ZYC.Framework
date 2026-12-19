@@ -38,6 +38,8 @@ It applies to the entire repository unless the user explicitly overrides it.
 - Avoid adding `sealed` unless it is required for correctness, API contract, or an explicit user request.
 - Do NOT write calls to `ArgumentNullException.ThrowIfNull`.
 - Collections: use arrays (`T[]`) for collection-typed return values, properties, fields, and parameters, including public APIs in `*.Abstractions`; do not use `IReadOnlyCollection<T>` or `IReadOnlyList<T>`. Call `ToArray()` where the collection is produced, so callers get a snapshot rather than a live view such as `Dictionary.Values`.
+- Commands: register with `[RegisterSingleInstance]` unless the command must hold per-instance state. Bind them in XAML with `{markupEx:LifetimeScopeResolve commands:XxxCommand}` rather than injecting them into views; put CanExecute triggers in the command, keyboard shortcuts in `KeyBinding`s, and cross-view refreshes in `IEventAggregator` events.
+- Disposal: when a class owns more than one disposable (owned dependencies, subscriptions, `OnFirstLoaded` handles), collect them in a `private CompositeDisposable CompositeDisposable { get; } = new();` with `.DisposeWith(CompositeDisposable)` where each is assigned or created, and call `CompositeDisposable.Dispose()` in `Dispose`. A `CancellationTokenSource` stays outside it: call `Cancel()` and `Dispose()` on it first, since disposing does not cancel.
 - XML docs: required for public APIs in `*.Abstractions` projects; optional elsewhere.
 
 ## XAML & UI

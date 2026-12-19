@@ -1,12 +1,15 @@
 ﻿using System.IO;
+using System.Reactive.Disposables;
+using System.Reactive.Disposables.Fluent;
 using Autofac;
 using Microsoft.Extensions.Logging;
 using ZYC.Framework.Abstractions.Notification.Toast;
+using ZYC.Framework.Core;
 using ZYC.Framework.Core.Commands;
 
 namespace ZYC.Framework.Modules.Codex.Accounts.Commands;
 
-internal abstract class CodexAccountCommandBase : AsyncCommandBase
+internal abstract class CodexAccountCommandBase : AsyncCommandBase, IDisposable
 {
     private ILogger<CodexAccountCommandBase>? _logger;
     private IToastManager? _toastManager;
@@ -17,10 +20,14 @@ internal abstract class CodexAccountCommandBase : AsyncCommandBase
         LifetimeScope = lifetimeScope;
 
         CodexAccountManager = LifetimeScope.Resolve<CodexAccountManager>();
-        CodexAccountManager.PropertyChanged += (_, _) => RaiseCanExecuteChanged();
+        CodexAccountManager.ObservePropertyChanged()
+            .Subscribe(_ => RaiseCanExecuteChanged())
+            .DisposeWith(CompositeDisposable);
     }
 
     protected CodexAccountManager CodexAccountManager { get; }
+
+    protected CompositeDisposable CompositeDisposable { get; } = new();
 
     protected IToastManager ToastManager => _toastManager ??= LifetimeScope.Resolve<IToastManager>();
 
@@ -28,6 +35,11 @@ internal abstract class CodexAccountCommandBase : AsyncCommandBase
 
     private ILogger<CodexAccountCommandBase> Logger =>
         _logger ??= LifetimeScope.Resolve<ILogger<CodexAccountCommandBase>>();
+
+    public void Dispose()
+    {
+        CompositeDisposable.Dispose();
+    }
 
     protected abstract Task ExecuteCoreAsync();
 

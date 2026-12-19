@@ -39,6 +39,9 @@ internal class CodexSession : ICodexSession
 
     private static AskForApproval DefaultApprovalPolicy => new AskForApprovalOnRequest();
 
+    //TODO-zyc Approvals are accepted automatically until the thread view handles them; remove this to prompt again.
+    private static bool AcceptAllApprovals => true;
+
     private IEventAggregator EventAggregator { get; }
 
     private ILogger<CodexSession> Logger { get; }
@@ -60,6 +63,7 @@ internal class CodexSession : ICodexSession
     /// <summary>All server notifications, pushed on the read loop. UI subscribers must observe on the UI thread.</summary>
     public IObservable<CodexNotification> Notifications => NotificationSubject;
 
+    //TODO-zyc Never raised while AcceptAllApprovals is on.
     /// <summary>
     ///     Pending approvals, pushed off the UI thread. Declined automatically when nothing subscribes, so the turn does
     ///     not hang.
@@ -468,7 +472,15 @@ internal class CodexSession : ICodexSession
         CodexApprovalRequest approval,
         CancellationToken resolved)
     {
-        // TODO: subscribers filter by thread id, so an observer does not mean this thread has one.
+        //TODO-zyc Temporary: every approval is accepted without asking; see AcceptAllApprovals.
+        if (AcceptAllApprovals)
+        {
+            Logger.LogInformation("Accepted {Kind} in thread {ThreadId} automatically: {Target}", approval.Kind,
+                approval.ThreadId, approval.Command ?? approval.Directory);
+            return CodexApprovalDecision.Accept;
+        }
+
+        //TODO-zyc Subscribers filter by thread id, so an observer does not mean this thread has one.
         if (!ApprovalSubject.HasObservers)
         {
             Logger.LogWarning("No approval handler; declined {Kind} in thread {ThreadId}.", approval.Kind,

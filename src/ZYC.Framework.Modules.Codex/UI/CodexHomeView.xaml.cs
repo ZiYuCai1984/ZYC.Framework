@@ -1,17 +1,14 @@
 ﻿using System.IO;
 using System.Reactive.Disposables;
 using System.Reactive.Disposables.Fluent;
-using System.Reactive.Linq;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Input;
 using Microsoft.Extensions.Logging;
 using ZYC.Codex.Protocol;
 using ZYC.CoreToolkit.Extensions.Autofac.Attributes;
 using ZYC.Framework.Abstractions.Notification.Toast;
 using ZYC.Framework.Core;
 using ZYC.Framework.Modules.Codex.Abstractions;
-using ZYC.Framework.Modules.Codex.Commands;
 using ZYC.Framework.Modules.Codex.Threads.Abstractions;
 
 namespace ZYC.Framework.Modules.Codex.UI;
@@ -22,14 +19,12 @@ internal partial class CodexHomeView : IDisposable
     public CodexHomeView(
         CodexSession codexSession,
         CodexHomePageState codexHomePageState,
-        CodexStartThreadCommand codexStartThreadCommand,
         ICodexThreadListView codexThreadListView,
         IToastManager toastManager,
         ILogger<CodexHomeView> logger)
     {
         CodexSession = codexSession;
         CodexHomePageState = codexHomePageState;
-        StartThreadCommand = codexStartThreadCommand;
 
         CodexThreadListView = codexThreadListView;
         CodexThreadListView.DisposeWith(CompositeDisposable);
@@ -37,12 +32,6 @@ internal partial class CodexHomeView : IDisposable
 
         ToastManager = toastManager;
         Logger = logger;
-
-        CodexHomePageState.ObserveProperty(nameof(CodexHomePageState.WorkingDirectory))
-            .Merge(CodexHomePageState.ObserveProperty(nameof(CodexHomePageState.Prompt)))
-            .Subscribe(_ => StartThreadCommand.RaiseCanExecuteChanged())
-            .DisposeWith(CompositeDisposable);
-        StartThreadCommand.Executed += OnStartThreadCommandExecuted;
 
         InitializeComponent();
 
@@ -52,8 +41,6 @@ internal partial class CodexHomeView : IDisposable
     }
 
     public CodexHomePageState CodexHomePageState { get; }
-
-    public CodexStartThreadCommand StartThreadCommand { get; }
 
     private CodexSession CodexSession { get; }
 
@@ -70,7 +57,6 @@ internal partial class CodexHomeView : IDisposable
 
     public void Dispose()
     {
-        StartThreadCommand.Executed -= OnStartThreadCommandExecuted;
         CancellationTokenSource.Cancel();
         CancellationTokenSource.Dispose();
 
@@ -132,23 +118,6 @@ internal partial class CodexHomeView : IDisposable
         {
             PrepareNewThread(CodexThreadSummary.NormalizeDirectory(folder));
         }
-    }
-
-    private async void OnPromptPreviewKeyDown(object sender, KeyEventArgs e)
-    {
-        // Enter sends; Shift+Enter inserts a line break.
-        if (e.Key != Key.Enter || Keyboard.Modifiers != ModifierKeys.None)
-        {
-            return;
-        }
-
-        e.Handled = true;
-        await StartThreadCommand.ExecuteAsync(null);
-    }
-
-    private async void OnStartThreadCommandExecuted(object? sender, EventArgs e)
-    {
-        await CodexThreadListView.RefreshAsync();
     }
 
     private async Task RunAsync(Func<Task> action)

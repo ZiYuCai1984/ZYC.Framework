@@ -1,5 +1,7 @@
 ﻿using System.Collections.ObjectModel;
 using System.IO;
+using System.Reactive.Disposables;
+using System.Reactive.Disposables.Fluent;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -33,7 +35,9 @@ internal partial class CodexThreadListView : ICodexThreadListView
         Logger = logger;
 
         InitializeComponent();
-        FirstLoaded = this.OnFirstLoaded(OnCodexThreadListViewFirstLoaded);
+        this.OnFirstLoaded(OnCodexThreadListViewFirstLoaded).DisposeWith(CompositeDisposable);
+        EventAggregator.Subscribe<CodexThreadStartedEvent>(OnCodexThreadStarted, true)
+            .DisposeWith(CompositeDisposable);
     }
 
     private ICodexSession CodexSession { get; }
@@ -46,9 +50,9 @@ internal partial class CodexThreadListView : ICodexThreadListView
 
     private ILogger<CodexThreadListView> Logger { get; }
 
-    private IDisposable FirstLoaded { get; }
-
     private CancellationTokenSource CancellationTokenSource { get; } = new();
+
+    private CompositeDisposable CompositeDisposable { get; } = new();
 
     private bool IsRefreshing { get; set; }
 
@@ -60,9 +64,10 @@ internal partial class CodexThreadListView : ICodexThreadListView
 
     public void Dispose()
     {
-        FirstLoaded.Dispose();
         CancellationTokenSource.Cancel();
         CancellationTokenSource.Dispose();
+
+        CompositeDisposable.Dispose();
     }
 
     /// <summary>Reloads the threads. Failures are reported here.</summary>
@@ -77,6 +82,11 @@ internal partial class CodexThreadListView : ICodexThreadListView
     }
 
     private async void OnRefreshClick(object sender, RoutedEventArgs e)
+    {
+        await RefreshAsync();
+    }
+
+    private async void OnCodexThreadStarted(CodexThreadStartedEvent codexThreadStartedEvent)
     {
         await RefreshAsync();
     }

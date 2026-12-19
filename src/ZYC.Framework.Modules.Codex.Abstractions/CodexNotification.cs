@@ -1,13 +1,20 @@
 ﻿using System.Text.Json;
 using ZYC.Codex.Protocol;
 
-namespace ZYC.Framework.Modules.Codex;
+namespace ZYC.Framework.Modules.Codex.Abstractions;
 
 /// <summary>
 ///     A server notification with both its raw parameters and the strongly typed message.
 /// </summary>
-internal class CodexNotification
+public class CodexNotification
 {
+    /// <summary>
+    ///     Creates a notification.
+    /// </summary>
+    /// <param name="method">The JSON-RPC method, such as <c>item/completed</c>.</param>
+    /// <param name="threadId"><c>params.threadId</c>, or null when the notification has none.</param>
+    /// <param name="params">The raw parameters.</param>
+    /// <param name="message">The typed notification, or null when it could not be read.</param>
     public CodexNotification(string method, string? threadId, JsonElement @params, ServerNotification? message)
     {
         Method = method;
@@ -16,6 +23,7 @@ internal class CodexNotification
         Message = message;
     }
 
+    /// <summary>The JSON-RPC method, such as <c>item/completed</c>.</summary>
     public string Method { get; }
 
     /// <summary>
@@ -23,6 +31,7 @@ internal class CodexNotification
     /// </summary>
     public string? ThreadId { get; }
 
+    /// <summary>The raw parameters, for notifications <see cref="Message" /> does not cover.</summary>
     public JsonElement Params { get; }
 
     /// <summary>The typed notification; null when the method is unknown or does not match the schema.</summary>

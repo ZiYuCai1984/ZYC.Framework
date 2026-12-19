@@ -3,6 +3,6 @@
     <ProjectReference Include="..\ZYC.Framework.Abstractions\ZYC.Framework.Abstractions.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <!--<PackageReference Include="ZYC.Codex.Protocol" />-->
+    <PackageReference Include="ZYC.Codex.Protocol" />
   </ItemGroup>
 </Project>

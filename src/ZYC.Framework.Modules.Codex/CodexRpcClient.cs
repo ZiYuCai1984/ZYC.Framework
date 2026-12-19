@@ -5,6 +5,7 @@ using System.Text.Json;
 using Microsoft.Extensions.Logging;
 using ZYC.Codex.Protocol;
 using ZYC.Framework.Core;
+using ZYC.Framework.Modules.Codex.Abstractions;
 using ProductInfo = ZYC.Framework.Abstractions.ProductInfo;
 
 namespace ZYC.Framework.Modules.Codex;

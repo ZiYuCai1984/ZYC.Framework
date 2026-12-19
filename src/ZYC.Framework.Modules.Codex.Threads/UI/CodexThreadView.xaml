@@ -4,10 +4,12 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:core="clr-namespace:ZYC.Framework.Core;assembly=ZYC.Framework.Core"
              xmlns:converters="clr-namespace:ZYC.Framework.Core.Converters;assembly=ZYC.Framework.Core"
-             xmlns:page="clr-namespace:ZYC.Framework.Core.Page;assembly=ZYC.Framework.Core"
+             xmlns:markupEx="clr-namespace:ZYC.Framework.Core.MarkupEx;assembly=ZYC.Framework.Core"
+             xmlns:commands="clr-namespace:ZYC.Framework.Modules.Codex.Threads.Commands"
+             xmlns:conversation="clr-namespace:ZYC.Framework.Modules.Codex.Threads.Conversation"
+             xmlns:mdxaml="clr-namespace:ZYC.MdXaml;assembly=ZYC.MdXaml"
              DataContext="{Binding RelativeSource={RelativeSource Self}}">
     <core:SplitView x:Name="ThreadSplitView"
-                    Margin="8"
                     Ratio="{Binding CodexThreadPageState.Ratio}"
                     CollapsedSide="{Binding CodexThreadPageState.IsThreadListCollapsed,Converter={converters:BoolToObjectConverter TrueValue={x:Static core:CollapsedSide.Left},FalseValue={x:Static core:CollapsedSide.None}}}"
                     MinLeftWidth="240"
@@ -20,17 +22,249 @@
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
 
-                <StackPanel>
-                    <Button HorizontalAlignment="Left"
-                            Margin="8 0 0 0"
-                            Click="OnToggleThreadListClick">
-                        <!--PageNextOutline-->
-                        <core:HybridIcon Icon="PagePreviousOutline" 
-                                         Style="{StaticResource HybridIcon16Style}"/>
-                    </Button>
-                </StackPanel>
+                <Border
+                        Margin="8 8 0 0">
+                    <StackPanel VerticalAlignment="Center">
+                        <Button HorizontalAlignment="Left"
+                                Command="{markupEx:LifetimeScopeResolve commands:CodexToggleThreadListCommand}">
+                            <core:HybridIcon
+                                Icon="{Binding CodexThreadPageState.IsThreadListCollapsed,Converter={converters:BoolToObjectConverter TrueValue=PageNextOutline,FalseValue=PagePreviousOutline}}"
+                                Style="{StaticResource HybridIcon16Style}" />
+                        </Button>
+                    </StackPanel>
+                </Border>
 
-                <page:ComingSoonView Grid.Row="1" />
+
+                <!--  ItemsControl has no ScrollViewer of its own; virtualizing the entries needs one around the panel.  -->
+                <ItemsControl x:Name="ItemsList"
+                              Grid.Row="1"
+                              Margin="0,8,0,0"
+                              ItemsSource="{Binding CodexThreadConversation.Items}"
+                              VirtualizingPanel.IsVirtualizing="True"
+                              VirtualizingPanel.ScrollUnit="Pixel"
+                              ScrollViewer.ScrollChanged="OnItemsScrollChanged">
+                    <ItemsControl.Resources>
+                        <DataTemplate DataType="{x:Type conversation:CodexUserMessageItem}">
+                            <Border Margin="48,0,0,0"
+                                    Padding="10,6"
+                                    HorizontalAlignment="Right"
+                                    CornerRadius="6"
+                                    Background="{DynamicResource MahApps.Brushes.Gray10}">
+                                <TextBlock Text="{Binding Text}"
+                                           TextWrapping="Wrap" />
+                            </Border>
+                        </DataTemplate>
+
+                        <DataTemplate DataType="{x:Type conversation:CodexAgentMessageItem}">
+                            <ContentControl Content="{Binding}"
+                                            Focusable="False">
+                                <ContentControl.Style>
+                                    <!--  Markdown is rendered once the message completes; re-parsing it on every delta is too slow.  -->
+                                    <Style TargetType="{x:Type ContentControl}">
+                                        <Setter Property="ContentTemplate">
+                                            <Setter.Value>
+                                                <DataTemplate>
+                                                    <mdxaml:MarkdownScrollViewer ClickAction="SafetyOpenBrowser"
+                                                            HorizontalScrollBarVisibility="Disabled"
+                                                            VerticalScrollBarVisibility="Disabled"
+                                                            Markdown="{Binding Text}"
+                                                            PreviewMouseWheel="OnMarkdownPreviewMouseWheel" />
+                                                </DataTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsStreaming}" Value="True">
+                                                <Setter Property="ContentTemplate">
+                                                    <Setter.Value>
+                                                        <DataTemplate>
+                                                            <TextBlock Text="{Binding Text}"
+                                                                       TextWrapping="Wrap" />
+                                                        </DataTemplate>
+                                                    </Setter.Value>
+                                                </Setter>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </ContentControl.Style>
+                            </ContentControl>
+                        </DataTemplate>
+
+                        <DataTemplate DataType="{x:Type conversation:CodexCommandItem}">
+                            <Expander IsExpanded="{Binding IsExpanded}">
+                                <Expander.Header>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock FontFamily="Consolas"
+                                                   Text="{Binding Command}"
+                                                   TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Grid.Column="1"
+                                                   Margin="16,0,0,0"
+                                                   Opacity="0.72">
+                                            <TextBlock.Style>
+                                                <Style TargetType="{x:Type TextBlock}">
+                                                    <Setter Property="Text"
+                                                            Value="{Binding ExitCode, StringFormat='Exit {0}'}" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding Status}" Value="InProgress">
+                                                            <Setter Property="Text" Value="Running" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding Status}" Value="Declined">
+                                                            <Setter Property="Text" Value="Declined" />
+                                                        </DataTrigger>
+                                                        <MultiDataTrigger>
+                                                            <MultiDataTrigger.Conditions>
+                                                                <Condition Binding="{Binding Status}" Value="Failed" />
+                                                                <Condition Binding="{Binding ExitCode}"
+                                                                           Value="{x:Null}" />
+                                                            </MultiDataTrigger.Conditions>
+                                                            <Setter Property="Text" Value="Failed" />
+                                                        </MultiDataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </Grid>
+                                </Expander.Header>
+                                <TextBox MaxHeight="240"
+                                         FontFamily="Consolas"
+                                         IsReadOnly="True"
+                                         TextWrapping="NoWrap"
+                                         HorizontalScrollBarVisibility="Auto"
+                                         VerticalScrollBarVisibility="Auto"
+                                         Text="{Binding Output, Mode=OneWay}" />
+                            </Expander>
+                        </DataTemplate>
+
+                        <DataTemplate DataType="{x:Type conversation:CodexFileChangeItem}">
+                            <Expander IsExpanded="{Binding IsExpanded}">
+                                <Expander.Header>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <ItemsControl Grid.IsSharedSizeScope="True"
+                                                      ItemsSource="{Binding Changes}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate DataType="{x:Type conversation:CodexFileChange}">
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="Auto"
+                                                                              SharedSizeGroup="Kind" />
+                                                            <ColumnDefinition Width="*" />
+                                                        </Grid.ColumnDefinitions>
+                                                        <TextBlock Opacity="0.72">
+                                                            <TextBlock.Style>
+                                                                <Style TargetType="{x:Type TextBlock}">
+                                                                    <Setter Property="Text" Value="Edited" />
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding Kind}"
+                                                                                Value="Add">
+                                                                            <Setter Property="Text" Value="Added" />
+                                                                        </DataTrigger>
+                                                                        <DataTrigger Binding="{Binding Kind}"
+                                                                                Value="Delete">
+                                                                            <Setter Property="Text" Value="Deleted" />
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </TextBlock.Style>
+                                                        </TextBlock>
+                                                        <TextBlock Grid.Column="1"
+                                                                   Margin="8,0,0,0"
+                                                                   Text="{Binding Path}"
+                                                                   TextTrimming="CharacterEllipsis" />
+                                                    </Grid>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                        <TextBlock Grid.Column="1"
+                                                   Margin="16,0,0,0"
+                                                   VerticalAlignment="Top"
+                                                   Opacity="0.72">
+                                            <TextBlock.Style>
+                                                <Style TargetType="{x:Type TextBlock}">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding Status}" Value="InProgress">
+                                                            <Setter Property="Visibility" Value="Visible" />
+                                                            <Setter Property="Text" Value="Running" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding Status}" Value="Failed">
+                                                            <Setter Property="Visibility" Value="Visible" />
+                                                            <Setter Property="Text" Value="Failed" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding Status}" Value="Declined">
+                                                            <Setter Property="Visibility" Value="Visible" />
+                                                            <Setter Property="Text" Value="Declined" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </Grid>
+                                </Expander.Header>
+                                <ItemsControl ItemsSource="{Binding Changes}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="{x:Type conversation:CodexFileChange}">
+                                            <StackPanel Margin="0,0,0,8">
+                                                <TextBlock Text="{Binding Path}"
+                                                           TextTrimming="CharacterEllipsis" />
+                                                <TextBox MaxHeight="240"
+                                                         Margin="0,4,0,0"
+                                                         FontFamily="Consolas"
+                                                         IsReadOnly="True"
+                                                         TextWrapping="NoWrap"
+                                                         HorizontalScrollBarVisibility="Auto"
+                                                         VerticalScrollBarVisibility="Auto"
+                                                         Text="{Binding Diff, Mode=OneWay}" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </Expander>
+                        </DataTemplate>
+
+                        <DataTemplate DataType="{x:Type conversation:CodexTurnResultItem}">
+                            <TextBlock Opacity="0.72"
+                                       TextWrapping="Wrap">
+                                <TextBlock.Style>
+                                    <Style TargetType="{x:Type TextBlock}">
+                                        <Setter Property="Text" Value="{Binding ErrorMessage, TargetNullValue=Failed}" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Status}" Value="Interrupted">
+                                                <Setter Property="Text" Value="Interrupted" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </DataTemplate>
+                    </ItemsControl.Resources>
+                    <ItemsControl.Template>
+                        <ControlTemplate TargetType="{x:Type ItemsControl}">
+                            <ScrollViewer CanContentScroll="True"
+                                          Focusable="False"
+                                          HorizontalScrollBarVisibility="Disabled"
+                                          VerticalScrollBarVisibility="Auto">
+                                <ItemsPresenter />
+                            </ScrollViewer>
+                        </ControlTemplate>
+                    </ItemsControl.Template>
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <VirtualizingStackPanel />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemContainerStyle>
+                        <Style TargetType="{x:Type ContentPresenter}">
+                            <Setter Property="Margin" Value="8,0,8,12" />
+                        </Style>
+                    </ItemsControl.ItemContainerStyle>
+                </ItemsControl>
 
                 <!--  Composer placeholder  -->
                 <Grid Grid.Row="2" />

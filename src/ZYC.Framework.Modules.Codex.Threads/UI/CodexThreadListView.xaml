@@ -7,7 +7,7 @@
              xmlns:core="clr-namespace:ZYC.Framework.Core;assembly=ZYC.Framework.Core"
              xmlns:ui="clr-namespace:ZYC.Framework.Modules.Codex.Threads.UI"
              xmlns:threads="clr-namespace:ZYC.Framework.Modules.Codex.Threads.Abstractions;assembly=ZYC.Framework.Modules.Codex.Threads.Abstractions">
-    <Grid>
+    <Grid Margin="8 8 0 0">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
@@ -40,7 +40,6 @@
                  Grid.Row="1"
                  Margin="0,8,0,0"
                  ScrollViewer.HorizontalScrollBarVisibility="Disabled">
-            <!--PreviewKeyDown="OnRowKeyDown"-->
             <ListBox.ItemContainerStyle>
                 <Style TargetType="{x:Type ListBoxItem}"
                        BasedOn="{StaticResource {x:Type ListBoxItem}}">

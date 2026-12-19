@@ -28,6 +28,20 @@
         <Setter Property="RowStyle" Value="{StaticResource ZYC.Styles.DataGridRow}" />
     </Style>
 
+    <!--
+        Fluent defines an implicit DataGridColumnHeader style, which wins over the ColumnHeaderStyle
+        set by MahApps.Styles.DataGrid. Restore the MahApps header so it matches GridViewColumnHeader,
+        which has no bottom border.
+    -->
+    <Style TargetType="{x:Type DataGridColumnHeader}"
+           BasedOn="{StaticResource MahApps.Styles.DataGridColumnHeader}">
+        <Setter Property="BorderThickness" Value="0" />
+    </Style>
+
+    <!--  MahApps upper-cases column headers by default.  -->
+    <CharacterCasing x:Key="MahApps.CharacterCasing.DataGridColumnHeader">Normal</CharacterCasing>
+    <CharacterCasing x:Key="MahApps.CharacterCasing.GridViewColumnHeader">Normal</CharacterCasing>
+
     <!--  Default for every ListBox. Extend with BasedOn="{StaticResource {x:Type ListBoxItem}}".  -->
     <Style TargetType="{x:Type ListBoxItem}"
            BasedOn="{StaticResource MahApps.Styles.ListBoxItem}">

@@ -47,24 +47,21 @@ internal class CloseOtherTabsCommand : AsyncCommandBase<ITabItemInstance>
             return false;
         }
 
-
-        var workspace = TabManager.GetTabItemInstanceWorkspace(parameter);
-        var tabInstances = TabManager.GetTabItemInstances(workspace.Id);
-
-        foreach (var tabInstance in tabInstances)
+        //!WARNING parameter may be a tab that is already closed. Header context menu items are recreated every time
+        // the menu opens and subscribe weakly to this singleton command's CanExecuteChanged, so items of closed tabs
+        // are still queried until they are collected (e.g. by RaiseCanExecuteChanged when IsExecuting is reset after
+        // this command closes them). Do not call TabManager.GetTabItemInstanceWorkspace here: it throws for a closed
+        // tab, and the exception escapes AsyncCommandBase.Execute (async void) and terminates the process.
+        foreach (var workspaceId in ParallelWorkspaceManager.GetWorkspaceDictionary().Keys)
         {
-            if (tabInstance == parameter)
+            var tabInstances = TabManager.GetTabItemInstances(workspaceId);
+            if (!tabInstances.Contains(parameter))
             {
                 continue;
             }
 
-            if (TabItemLockState.TabItems.Contains(tabInstance.TabReference))
-            {
-                continue;
-            }
-
-
-            return true;
+            return tabInstances.Any(t => t != parameter
+                                         && !TabItemLockState.TabItems.Contains(t.TabReference));
         }
 
         return false;

@@ -12,6 +12,7 @@ using ZYC.Framework.Abstractions.Event;
 using ZYC.Framework.Abstractions.Notification.Toast;
 using ZYC.Framework.Modules.Codex.Abstractions;
 using ZYC.Framework.Modules.Codex.Abstractions.Event;
+using ZYC.Framework.Modules.Codex.Accounts.Abstractions.Event;
 
 namespace ZYC.Framework.Modules.Codex.Accounts;
 
@@ -63,8 +64,6 @@ internal class CodexAccountManager : INotifyPropertyChanged, IDisposable
     public bool CanLogin => HasReadAccount && Account == null && Login == null;
 
     public event PropertyChangedEventHandler? PropertyChanged;
-
-    public event EventHandler? AccountUpdated;
 
     public Task ReadAccountAsync()
     {
@@ -196,7 +195,7 @@ internal class CodexAccountManager : INotifyPropertyChanged, IDisposable
         ++_accountVersion;
         Account = null;
         HasReadAccount = false;
-        AccountUpdated?.Invoke(this, EventArgs.Empty);
+        EventAggregator.Publish(new CodexAccountUpdatedEvent(Account));
     }
 
     private async Task ReadAccountCoreAsync()
@@ -215,7 +214,7 @@ internal class CodexAccountManager : INotifyPropertyChanged, IDisposable
             Login = null;
         }
 
-        AccountUpdated?.Invoke(this, EventArgs.Empty);
+        EventAggregator.Publish(new CodexAccountUpdatedEvent(Account));
     }
 
     private async Task RunExclusiveAsync(Func<Task> action)

@@ -7,9 +7,9 @@
              xmlns:core="clr-namespace:ZYC.Framework.Core;assembly=ZYC.Framework.Core"
              xmlns:markupEx="clr-namespace:ZYC.Framework.Core.MarkupEx;assembly=ZYC.Framework.Core"
              xmlns:abstractions="clr-namespace:ZYC.Framework.Modules.Codex.Abstractions;assembly=ZYC.Framework.Modules.Codex.Abstractions"
+             xmlns:commands="clr-namespace:ZYC.Framework.Modules.Codex.Commands"
              DataContext="{Binding RelativeSource={RelativeSource Self}}">
     <core:SplitView x:Name="HomeSplitView"
-                    Margin="8"
                     Ratio="{Binding Source={markupEx:LifetimeScopeResolve abstractions:CodexHomePageState},Path=Ratio}"
                     MinLeftWidth="240"
                     MinRightWidth="360">
@@ -17,7 +17,7 @@
             <Grid MaxWidth="760"
                   Margin="24,0"
                   VerticalAlignment="Center"
-                  IsEnabled="{Binding StartThreadCommand.IsExecuting, Converter={converters:BoolInvertConverter}}">
+                  IsEnabled="{Binding Source={markupEx:LifetimeScopeResolve commands:CodexStartThreadCommand},Path=IsExecuting,Converter={converters:BoolInvertConverter}}">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
@@ -25,12 +25,12 @@
                 </Grid.RowDefinitions>
 
                 <StackPanel>
-                    <TextBlock Text="New Thread" 
+                    <TextBlock Text="New Thread"
                                FontWeight="Bold"
                                FontSize="24"
                                Margin="0 0  0 8" />
 
-                    <StackPanel Orientation="Horizontal" 
+                    <StackPanel Orientation="Horizontal"
                                 VerticalAlignment="Center"
                                 Margin="0 0 0 8">
                         <buttons:IconButton Margin="0 0 0 0"
@@ -40,8 +40,8 @@
                         <TextBlock Margin="8,0,8,0"
                                    VerticalAlignment="Center"
                                    Opacity="0.72"
-                                   TextTrimming="CharacterEllipsis" 
-                                   Text="{Binding CodexHomePageState.WorkingDirectory}"/>
+                                   TextTrimming="CharacterEllipsis"
+                                   Text="{Binding CodexHomePageState.WorkingDirectory}" />
                     </StackPanel>
 
 
@@ -55,8 +55,14 @@
                          TextWrapping="Wrap"
                          VerticalContentAlignment="Top"
                          VerticalScrollBarVisibility="Auto"
-                         PreviewKeyDown="OnPromptPreviewKeyDown" 
-                         Text="{Binding CodexHomePageState.Prompt, UpdateSourceTrigger=PropertyChanged}"/>
+                         Text="{Binding CodexHomePageState.Prompt, UpdateSourceTrigger=PropertyChanged}">
+                    <!--//TODO-zyc CodexHomeView KeyBinding-->
+                    <!--  Enter sends; Shift+Enter inserts a line break.  -->
+                    <TextBox.InputBindings>
+                        <KeyBinding Key="Enter"
+                                    Command="{markupEx:LifetimeScopeResolve commands:CodexStartThreadCommand}" />
+                    </TextBox.InputBindings>
+                </TextBox>
 
                 <Grid Grid.Row="2"
                       Margin="0,8,0,0">
@@ -79,10 +85,11 @@
                               DisplayMemberPath="ReasoningEffort"
                               SelectionChanged="OnEffortSelectionChanged" />
 
+                    <!--//TODO-zyc CodexStartThread Button-->
                     <buttons:IconButton Grid.Column="4"
                                         Kind="Send"
                                         Text="Send"
-                                        Command="{Binding StartThreadCommand}" />
+                                        Command="{markupEx:LifetimeScopeResolve commands:CodexStartThreadCommand}" />
                 </Grid>
             </Grid>
         </core:SplitView.RightContent>
