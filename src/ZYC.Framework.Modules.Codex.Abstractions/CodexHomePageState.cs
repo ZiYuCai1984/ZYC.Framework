@@ -1,4 +1,5 @@
-﻿using PropertyChanged;
+﻿using System.Text.Json.Serialization;
+using PropertyChanged;
 using ZYC.CoreToolkit.Abstractions.Settings;
 
 namespace ZYC.Framework.Modules.Codex.Abstractions;
@@ -33,4 +34,17 @@ public class CodexHomePageState : IState
     ///     Gets or sets the prompt being composed for the next new thread.
     /// </summary>
     public string Prompt { get; set; } = "";
+
+    /// <summary>
+    ///     Gets or sets the keyboard shortcut for sending the prompt.
+    /// </summary>
+    public CodexSendShortcut SendShortcut { get; set; } = CodexSendShortcut.Enter;
+
+    // Read the previous setting without writing it back.
+    [JsonInclude]
+    [JsonPropertyName("UseCtrlEnterToSend")]
+    private bool LegacyCtrlEnter
+    {
+        set => SendShortcut = value ? CodexSendShortcut.CtrlEnter : CodexSendShortcut.Enter;
+    }
 }

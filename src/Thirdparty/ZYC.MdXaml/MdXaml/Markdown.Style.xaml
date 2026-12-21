@@ -6,55 +6,65 @@
 	>
 
     <Style TargetType="FlowDocument" x:Key="DocumentStyleStandard">
-        <Setter Property="FontFamily"	 Value="Calibri" />
+        <!-- FlowDocument does not inherit text settings from its host; its theme default is Georgia 16. -->
+        <Setter Property="FontFamily"    Value="{Binding FontFamily, RelativeSource={RelativeSource AncestorType={x:Type mdx:MarkdownScrollViewer}}}" />
+        <Setter Property="FontSize"      Value="{Binding FontSize, RelativeSource={RelativeSource AncestorType={x:Type mdx:MarkdownScrollViewer}}}" />
+        <Setter Property="Foreground"    Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type mdx:MarkdownScrollViewer}}}" />
         <Setter Property="TextAlignment" Value="Left" />
         <Setter Property="PagePadding"   Value="0"/>
 
+        <!--
+        Grays are translucent black so they sit on any light background:
+        #08000000 subtle fill, #0F000000 surface, #1F000000 line, #99000000 secondary text.
+        -->
         <Style.Resources>
             <Style TargetType="Section">
                 <Style.Triggers>
                     <Trigger Property="Tag" Value="Blockquote">
-                        <Setter Property="Padding"         Value="10, 5"/>
-                        <Setter Property="BorderBrush"     Value="#DEDEDE"/>
-                        <Setter Property="BorderThickness" Value="5,0,0,0"/>
+                        <Setter Property="Padding"         Value="12,4"/>
+                        <Setter Property="BorderBrush"     Value="#1F000000"/>
+                        <Setter Property="BorderThickness" Value="3,0,0,0"/>
+                        <Setter Property="Foreground"      Value="#99000000"/>
                     </Trigger>
                 </Style.Triggers>
             </Style>
 
+            <!-- CodeBlockView sets the border, padding and font of code blocks. -->
             <Style TargetType="avalonEdit:TextEditor" xmlns:avalonEdit="http://icsharpcode.net/sharpdevelop/avalonedit">
-                <Setter Property="Background"      Value="#EEEEEE"/>
-                <Setter Property="BorderBrush"     Value="#DEDEDE"/>
-                <Setter Property="BorderThickness" Value="0,5,0,5"/>
-
+                <Setter Property="Background"                    Value="#0F000000"/>
                 <Setter Property="HorizontalScrollBarVisibility" Value="Auto"/>
                 <Setter Property="VerticalScrollBarVisibility"   Value="Auto"/>
-                <Setter Property="Padding"                       Value="5,0,5,0"/>
             </Style>
 
             <Style TargetType="Paragraph">
                 <Style.Triggers>
                     <Trigger Property="Tag" Value="Heading1">
-                        <Setter Property="FontSize"    Value="42" />
-                        <Setter Property="Foreground"  Value="#ff000000" />
-                        <Setter Property="FontWeight"  Value="Light" />
+                        <Setter Property="FontSize"   Value="{mde:FontSizeScale 1.6667, TargetType={x:Type mdx:MarkdownScrollViewer} }" />
+                        <Setter Property="FontWeight" Value="SemiBold" />
                     </Trigger>
 
                     <Trigger Property="Tag" Value="Heading2">
-                        <Setter Property="FontSize"    Value="20" />
-                        <Setter Property="Foreground"  Value="#ff000000" />
-                        <Setter Property="FontWeight"  Value="Light" />
+                        <Setter Property="FontSize"   Value="{mde:FontSizeScale 1.4167, TargetType={x:Type mdx:MarkdownScrollViewer} }" />
+                        <Setter Property="FontWeight" Value="SemiBold" />
                     </Trigger>
 
                     <Trigger Property="Tag" Value="Heading3">
-                        <Setter Property="FontSize"    Value="20" />
-                        <Setter Property="Foreground"  Value="#99000000" />
-                        <Setter Property="FontWeight"  Value="Light" />
+                        <Setter Property="FontSize"   Value="{mde:FontSizeScale 1.25, TargetType={x:Type mdx:MarkdownScrollViewer} }" />
+                        <Setter Property="FontWeight" Value="SemiBold" />
                     </Trigger>
 
                     <Trigger Property="Tag" Value="Heading4">
-                        <Setter Property="FontSize"    Value="14" />
-                        <Setter Property="Foreground"  Value="#99000000" />
-                        <Setter Property="FontWeight"  Value="Light" />
+                        <Setter Property="FontSize"   Value="{mde:FontSizeScale 1.0833, TargetType={x:Type mdx:MarkdownScrollViewer} }" />
+                        <Setter Property="FontWeight" Value="SemiBold" />
+                    </Trigger>
+
+                    <Trigger Property="Tag" Value="Heading5">
+                        <Setter Property="FontWeight" Value="SemiBold" />
+                    </Trigger>
+
+                    <Trigger Property="Tag" Value="Heading6">
+                        <Setter Property="FontWeight" Value="SemiBold" />
+                        <Setter Property="Foreground" Value="#99000000" />
                     </Trigger>
 
                     <Trigger Property="Tag" Value="CodeBlock">
@@ -69,9 +79,9 @@
                     <Trigger Property="Tag" Value="Note">
                         <Setter Property="Margin"          Value="5,0,5,0"/>
                         <Setter Property="Padding"         Value="10, 5"/>
-                        <Setter Property="BorderBrush"     Value="#DEDEDE"/>
-                        <Setter Property="BorderThickness" Value="3,3,3,3"/>
-                        <Setter Property="Background"      Value="#FAFAFA"/>
+                        <Setter Property="BorderBrush"     Value="#1F000000"/>
+                        <Setter Property="BorderThickness" Value="1"/>
+                        <Setter Property="Background"      Value="#08000000"/>
                     </Trigger>
 
                 </Style.Triggers>
@@ -80,24 +90,28 @@
             <Style TargetType="Run">
                 <Style.Triggers>
                     <Trigger Property="Tag" Value="CodeSpan">
-                        <Setter Property="FontFamily" Value="Courier New"/>
-                        <Setter Property="Foreground" Value="DarkBlue"/>
-                        <Setter Property="Background" Value="#E0E0E0"/>
+                        <Setter Property="FontFamily" Value="Consolas"/>
+                        <Setter Property="Background" Value="#0F000000"/>
                     </Trigger>
                 </Style.Triggers>
             </Style>
             <Style TargetType="Span">
                 <Style.Triggers>
                     <Trigger Property="Tag" Value="CodeSpan">
-                        <Setter Property="FontFamily" Value="Courier New"/>
-                        <Setter Property="Foreground" Value="DarkBlue"/>
-                        <Setter Property="Background" Value="#E0E0E0"/>
+                        <Setter Property="FontFamily" Value="Consolas"/>
+                        <Setter Property="Background" Value="#0F000000"/>
                     </Trigger>
                 </Style.Triggers>
             </Style>
 
             <Style TargetType="Hyperlink">
+                <Setter Property="Foreground"      Value="{DynamicResource MahApps.Brushes.Highlight}" />
                 <Setter Property="TextDecorations" Value="None" />
+                <Style.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True">
+                        <Setter Property="TextDecorations" Value="Underline" />
+                    </Trigger>
+                </Style.Triggers>
             </Style>
 
             <Style TargetType="Image">
@@ -111,32 +125,32 @@
             </Style>
 
             <!--
-			The Table's style don't seem to support border-collapse.
-			By making the ruled line width 0.5 and applying it to cell and table,
-			it looks like the ruled lines are not doubled.
-			-->
+            The Table's style doesn't support border-collapse.
+            The table draws the top and left edges and each cell its right and bottom edges,
+            so every ruled line is drawn once.
+            -->
             <Style TargetType="Table">
-                <Setter Property="CellSpacing" Value="0"/>
-                <Setter Property="BorderThickness" Value="0.5"/>
-                <Setter Property="BorderBrush" Value="Gray"/>
+                <Setter Property="CellSpacing"     Value="0"/>
+                <Setter Property="BorderThickness" Value="1,1,0,0"/>
+                <Setter Property="BorderBrush"     Value="#1F000000"/>
             </Style>
 
             <Style TargetType="TableRowGroup">
                 <Style.Triggers>
                     <Trigger Property="Tag" Value="TableHeader">
                         <Setter Property="FontWeight" Value="DemiBold"/>
-                        <Setter Property="Background" Value="LightGray"/>
+                        <Setter Property="Background" Value="#0F000000"/>
                     </Trigger>
                 </Style.Triggers>
             </Style>
 
             <Style TargetType="TableCell">
-                <Setter Property="BorderThickness" Value="0.5"/>
-                <Setter Property="BorderBrush" Value="Gray"/>
-                <Setter Property="Padding" Value="2"/>
+                <Setter Property="BorderThickness" Value="0,0,1,1"/>
+                <Setter Property="BorderBrush"     Value="#1F000000"/>
+                <Setter Property="Padding"         Value="6,3"/>
                 <Style.Triggers>
                     <DataTrigger Binding="{Binding RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type TableRow}}, Path=Tag}" Value="EvenTableRow">
-                        <Setter Property="Background" Value="#F5F5F5"/>
+                        <Setter Property="Background" Value="#08000000"/>
                     </DataTrigger>
                 </Style.Triggers>
             </Style>

@@ -1,5 +1,4 @@
 ﻿using System.IO;
-using System.Reactive.Linq;
 using Microsoft.Extensions.Logging;
 using ZYC.CoreToolkit.Extensions.Autofac.Attributes;
 using ZYC.Framework.Abstractions;
@@ -8,7 +7,6 @@ using ZYC.Framework.Abstractions.Tab;
 using ZYC.Framework.Core;
 using ZYC.Framework.Core.Commands;
 using ZYC.Framework.Modules.Codex.Abstractions;
-using ZYC.Framework.Modules.Codex.Threads.Abstractions;
 using ZYC.Framework.Modules.Codex.Threads.Abstractions.Event;
 
 namespace ZYC.Framework.Modules.Codex.Commands;
@@ -34,8 +32,9 @@ internal class CodexStartThreadCommand : AsyncCommandBase
         ToastManager = toastManager;
         Logger = logger;
 
-        CodexHomePageState.ObserveProperty(nameof(CodexHomePageState.WorkingDirectory))
-            .Merge(CodexHomePageState.ObserveProperty(nameof(CodexHomePageState.Prompt)))
+        CodexHomePageState.ObserveProperties(
+                nameof(CodexHomePageState.WorkingDirectory),
+                nameof(CodexHomePageState.Prompt))
             .Subscribe(_ => RaiseCanExecuteChanged());
     }
 
@@ -69,7 +68,7 @@ internal class CodexStartThreadCommand : AsyncCommandBase
 
             CodexHomePageState.Prompt = "";
             EventAggregator.Publish(new CodexThreadStartedEvent(threadId));
-            await TabManager.NavigateAsync(CodexThreadsModuleConstants.CreateThreadUri(threadId));
+            await TabManager.NavigateAsync(CodexModuleConstants.CreateThreadUri(threadId));
         }
         catch (OperationCanceledException)
         {

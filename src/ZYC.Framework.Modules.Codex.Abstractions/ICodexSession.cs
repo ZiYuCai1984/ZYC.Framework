@@ -19,6 +19,13 @@ public interface ICodexSession
     IObservable<CodexNotification> ObserveThread(string threadId);
 
     /// <summary>
+    ///     Lists the visible models across all pages. The result depends on the connection's account and provider.
+    /// </summary>
+    /// <param name="cancellationToken">Cancels this request without closing the shared session.</param>
+    /// <returns>The models the server offers.</returns>
+    Task<Model[]> ListModelsAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>
     ///     Reads a thread with all its turns without loading it; call <see cref="ResumeThreadAsync" /> before sending.
     /// </summary>
     /// <param name="threadId">The thread to read.</param>

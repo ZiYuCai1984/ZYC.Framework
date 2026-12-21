@@ -1,4 +1,5 @@
-﻿using System.Windows.Input;
+﻿using System.Windows.Documents;
+using System.Windows.Input;
 using ZYC.MdXaml.Plugins;
 
 namespace ZYC.MdXaml.MdXaml.Extensions;
@@ -23,4 +24,10 @@ internal class MarkdownHtmlContext : IMarkdownHtmlContext
 
     public bool DisabledContextMenu
         => Markdown is ZYC.MdXaml.Markdown engine && engine.DisabledContextMenu;
+
+    public bool DisabledTag
+        => Markdown is ZYC.MdXaml.Markdown engine && engine.DisabledTag;
+
+    public Block? CreateCodeBlock(string code)
+        => Markdown is ZYC.MdXaml.Markdown engine ? engine.CodeBlocksEvaluator(null, code) : null;
 }

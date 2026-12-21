@@ -2,13 +2,25 @@
              x:ClassModifier="internal"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:input="clr-namespace:System.Windows.Input;assembly=WindowsBase"
+             xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls"
+             xmlns:bindings="clr-namespace:ZYC.Framework.Core.Bindings;assembly=ZYC.Framework.Core"
+             xmlns:buttons="clr-namespace:ZYC.Framework.Core.Buttons;assembly=ZYC.Framework.Core"
              xmlns:core="clr-namespace:ZYC.Framework.Core;assembly=ZYC.Framework.Core"
              xmlns:converters="clr-namespace:ZYC.Framework.Core.Converters;assembly=ZYC.Framework.Core"
              xmlns:markupEx="clr-namespace:ZYC.Framework.Core.MarkupEx;assembly=ZYC.Framework.Core"
+             xmlns:abstractions="clr-namespace:ZYC.Framework.Modules.Codex.Abstractions;assembly=ZYC.Framework.Modules.Codex.Abstractions"
              xmlns:commands="clr-namespace:ZYC.Framework.Modules.Codex.Threads.Commands"
              xmlns:conversation="clr-namespace:ZYC.Framework.Modules.Codex.Threads.Conversation"
              xmlns:mdxaml="clr-namespace:ZYC.MdXaml;assembly=ZYC.MdXaml"
              DataContext="{Binding RelativeSource={RelativeSource Self}}">
+    <UserControl.Resources>
+        <bindings:BindingProxy x:Key="SendRequiresCtrl"
+                               Data="{Binding SendShortcut,
+                                              Source={markupEx:LifetimeScopeResolve abstractions:CodexHomePageState},
+                                              Converter={converters:EqualsConverter},
+                                              ConverterParameter={x:Static abstractions:CodexSendShortcut.CtrlEnter}}" />
+    </UserControl.Resources>
     <core:SplitView x:Name="ThreadSplitView"
                     Ratio="{Binding CodexThreadPageState.Ratio}"
                     CollapsedSide="{Binding CodexThreadPageState.IsThreadListCollapsed,Converter={converters:BoolToObjectConverter TrueValue={x:Static core:CollapsedSide.Left},FalseValue={x:Static core:CollapsedSide.None}}}"
@@ -24,14 +36,21 @@
 
                 <Border
                         Margin="8 8 0 0">
-                    <StackPanel VerticalAlignment="Center">
+                    <Grid VerticalAlignment="Center">
                         <Button HorizontalAlignment="Left"
                                 Command="{markupEx:LifetimeScopeResolve commands:CodexToggleThreadListCommand}">
                             <core:HybridIcon
                                 Icon="{Binding CodexThreadPageState.IsThreadListCollapsed,Converter={converters:BoolToObjectConverter TrueValue=PageNextOutline,FalseValue=PagePreviousOutline}}"
                                 Style="{StaticResource HybridIcon16Style}" />
                         </Button>
-                    </StackPanel>
+                        <Button HorizontalAlignment="Right"
+                                Margin="0 0 8 0"
+                                CommandParameter="{Binding CodexThreadTabItem.ThreadId}"
+                                Command="{markupEx:LifetimeScopeResolve commands:CodexOpenRpcLogCommand}">
+                            <core:HybridIcon Icon="CodeJson"
+                                             Style="{StaticResource HybridIcon16Style}" />
+                        </Button>
+                    </Grid>
                 </Border>
 
 
@@ -266,8 +285,81 @@
                     </ItemsControl.ItemContainerStyle>
                 </ItemsControl>
 
-                <!--  Composer placeholder  -->
-                <Grid Grid.Row="2" />
+                <Grid Grid.Row="2"
+                      Margin="8,0,8,8">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <!--  Read-only rather than disabled while sending, so the prompt keeps the focus.  -->
+                    <TextBox x:Name="PromptBox"
+                             MinHeight="60"
+                             MaxHeight="240"
+                             AcceptsReturn="True"
+                             TextWrapping="Wrap"
+                             VerticalContentAlignment="Top"
+                             VerticalScrollBarVisibility="Auto"
+                             IsReadOnly="{Binding CodexSendTurnCommand.IsExecuting, Mode=OneWay}"
+                             Text="{Binding CodexThreadConversation.Prompt, UpdateSourceTrigger=PropertyChanged}">
+                        <TextBox.InputBindings>
+                            <KeyBinding Key="Enter"
+                                        Modifiers="{Binding Data, Source={StaticResource SendRequiresCtrl},
+                                                            Converter={converters:BoolToObjectConverter TrueValue={x:Static input:ModifierKeys.Control},
+                                                                                                      FalseValue={x:Static input:ModifierKeys.None}}}"
+                                        Command="{Binding CodexSendTurnCommand}" />
+                        </TextBox.InputBindings>
+                    </TextBox>
+
+                    <Grid Grid.Row="1"
+                          Margin="0,8,0,0"
+                          IsEnabled="{Binding CodexSendTurnCommand.IsExecuting, Converter={converters:BoolInvertConverter}}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="3*" MaxWidth="160" />
+                            <ColumnDefinition Width="2*" MaxWidth="108" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <ComboBox x:Name="ModelComboBox"
+                                  DisplayMemberPath="DisplayName"
+                                  SelectionChanged="OnModelSelectionChanged" />
+                        <ComboBox x:Name="EffortComboBox"
+                                  Grid.Column="1"
+                                  Margin="8,0,0,0"
+                                  DisplayMemberPath="ReasoningEffort"
+                                  SelectionChanged="OnEffortSelectionChanged" />
+
+                        <buttons:IconButton Grid.Column="3"
+                                            Margin="0,0,8,0"
+                                            Padding="10,4"
+                                            Kind="Stop"
+                                            Text="Stop"
+                                            Command="{Binding CodexInterruptTurnCommand}" />
+
+                        <Button Grid.Column="4"
+                                Padding="10,4"
+                                mah:ControlsHelper.CornerRadius="2,0,0,2"
+                                Style="{StaticResource MahApps.Styles.Button.Accent.Win10}"
+                                Command="{Binding CodexSendTurnCommand}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock VerticalAlignment="Center"
+                                           Text="Send"
+                                           Margin="0 0 8 0" />
+                                <TextBlock VerticalAlignment="Center"
+                                           Visibility="{Binding Data, Source={StaticResource SendRequiresCtrl}, Converter={converters:BoolToVisibilityConverter}}"
+                                           Text="Ctrl"
+                                           Margin="0 0 8 0" />
+                                <core:HybridIcon Icon="KeyboardReturn"
+                                                 Style="{StaticResource HybridIcon16Style}" />
+                            </StackPanel>
+                        </Button>
+                        <ContentPresenter x:Name="SendShortcutPresenter"
+                                          Grid.Column="5" />
+                    </Grid>
+                </Grid>
             </Grid>
         </core:SplitView.RightContent>
     </core:SplitView>

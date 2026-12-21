@@ -20,6 +20,7 @@ internal partial class CodexHomeView : IDisposable
         CodexSession codexSession,
         CodexHomePageState codexHomePageState,
         ICodexThreadListView codexThreadListView,
+        ICodexSendShortcutButton codexSendShortcutButton,
         IToastManager toastManager,
         ILogger<CodexHomeView> logger)
     {
@@ -36,6 +37,7 @@ internal partial class CodexHomeView : IDisposable
         InitializeComponent();
 
         HomeSplitView.LeftContent = CodexThreadListView;
+        SendShortcutPresenter.Content = codexSendShortcutButton;
 
         this.OnFirstLoaded(OnCodexHomeViewFirstLoaded).DisposeWith(CompositeDisposable);
     }

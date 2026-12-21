@@ -28,21 +28,24 @@ internal class CodexSession : ICodexSession
 
     public CodexSession(
         IEventAggregator eventAggregator,
+        CodexConfig codexConfig,
+        CodexRpcLog codexRpcLog,
         ILogger<CodexSession> logger)
     {
         EventAggregator = eventAggregator;
+        CodexConfig = codexConfig;
+        CodexRpcLog = codexRpcLog;
         Logger = logger;
     }
-
-    //TODO-zyc Workspace-write sandbox with on-request approvals; make it configurable.
-    private static SandboxMode DefaultSandbox => SandboxMode.WorkspaceWrite;
-
-    private static AskForApproval DefaultApprovalPolicy => new AskForApprovalOnRequest();
 
     //TODO-zyc Approvals are accepted automatically until the thread view handles them; remove this to prompt again.
     private static bool AcceptAllApprovals => true;
 
     private IEventAggregator EventAggregator { get; }
+
+    private CodexConfig CodexConfig { get; }
+
+    private CodexRpcLog CodexRpcLog { get; }
 
     private ILogger<CodexSession> Logger { get; }
 
@@ -155,8 +158,8 @@ internal class CodexSession : ICodexSession
             Params = new ThreadStartParams
             {
                 Cwd = cwd,
-                Sandbox = DefaultSandbox,
-                ApprovalPolicy = DefaultApprovalPolicy
+                Sandbox = CodexConfig.Sandbox,
+                ApprovalPolicy = CodexConfig.ApprovalPolicy
             }
         }, cancellationToken);
     }
@@ -185,8 +188,8 @@ internal class CodexSession : ICodexSession
             {
                 ThreadId = threadId,
                 ExcludeTurns = excludeTurns,
-                Sandbox = DefaultSandbox,
-                ApprovalPolicy = DefaultApprovalPolicy
+                Sandbox = CodexConfig.Sandbox,
+                ApprovalPolicy = CodexConfig.ApprovalPolicy
             }
         }, cancellationToken);
     }
@@ -337,7 +340,7 @@ internal class CodexSession : ICodexSession
             }
 
             // Subscribe and publish the connection before starting it, so nothing sent during the handshake is lost.
-            var rpcClient = new CodexRpcClient(HandleServerRequestAsync, Logger);
+            var rpcClient = new CodexRpcClient(HandleServerRequestAsync, CodexRpcLog, Logger);
             rpcClient.Notifications.Subscribe(notification => OnNotification(rpcClient, notification));
             rpcClient.Disconnected += exception => OnDisconnected(rpcClient, exception);
             ActiveTurns.Clear();

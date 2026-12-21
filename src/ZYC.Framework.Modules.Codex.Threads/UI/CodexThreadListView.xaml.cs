@@ -274,7 +274,7 @@ internal partial class CodexThreadListView : ICodexThreadListView
 
     private Task OpenThreadAsync(CodexThreadSummary thread)
     {
-        return RunAsync(() => TabManager.NavigateAsync(CodexThreadsModuleConstants.CreateThreadUri(thread.Id)));
+        return RunAsync(() => TabManager.NavigateAsync(CodexModuleConstants.CreateThreadUri(thread.Id)));
     }
 
     private async Task RunAsync(Func<Task> action)

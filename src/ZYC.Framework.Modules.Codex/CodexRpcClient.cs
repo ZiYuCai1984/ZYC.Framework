@@ -27,13 +27,17 @@ internal class CodexRpcClient : StdioProcessHost
     ///     is sent with its code. The token is canceled when the server sends serverRequest/resolved or the connection
     ///     closes, and nothing is sent then.
     /// </param>
+    /// <param name="codexRpcLog">Records every line written and read, under a new connection number.</param>
     /// <param name="logger">Logger for protocol traffic and dispatch failures.</param>
     public CodexRpcClient(
         Func<ServerRequest, CancellationToken, Task<object>> serverRequestHandler,
+        CodexRpcLog codexRpcLog,
         ILogger logger)
     {
         ServerRequestHandler = serverRequestHandler;
+        CodexRpcLog = codexRpcLog;
         Logger = logger;
+        Connection = CodexRpcLog.BeginConnection();
     }
 
     protected override string FileName => CodexTools.FindExecutable() ??
@@ -47,7 +51,11 @@ internal class CodexRpcClient : StdioProcessHost
 
     private Func<ServerRequest, CancellationToken, Task<object>> ServerRequestHandler { get; }
 
+    private CodexRpcLog CodexRpcLog { get; }
+
     private ILogger Logger { get; }
+
+    private int Connection { get; }
 
     private StreamWriter Writer { get; set; } = null!;
 
@@ -134,6 +142,8 @@ internal class CodexRpcClient : StdioProcessHost
                 Logger.LogTrace("codex -> {Line}", line);
             }
 
+            // Recorded before writing, so that the reply cannot be recorded first.
+            CodexRpcLog.Add(Connection, CodexRpcDirection.Sent, line);
             await Writer.WriteLineAsync(line.AsMemory(), cancellationToken).ConfigureAwait(false);
         }
         finally
@@ -160,6 +170,9 @@ internal class CodexRpcClient : StdioProcessHost
                     {
                         Logger.LogTrace("codex <- {Line}", line);
                     }
+
+                    // Recorded before dispatch, so that lines it cannot read are kept as well.
+                    CodexRpcLog.Add(Connection, CodexRpcDirection.Received, line);
 
                     // One bad message must not close the connection.
                     try

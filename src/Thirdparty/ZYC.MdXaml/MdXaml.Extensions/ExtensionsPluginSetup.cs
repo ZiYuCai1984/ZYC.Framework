@@ -9,7 +9,6 @@ internal class ExtensionsPluginSetup : IPluginSetup
     {
         plugins.TopBlock.Add(new HtmlBlockParser());
 
-        plugins.Inline.Add(new EmojiInlineParser());
         plugins.Inline.Add(new HtmlInlineParser());
     }
 }

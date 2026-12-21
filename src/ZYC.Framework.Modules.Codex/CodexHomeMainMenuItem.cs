@@ -14,6 +14,7 @@ internal class CodexHomeMainMenuItem : MainMenuItem
         Info = new MenuItemInfo
         {
             Title = "Home",
+            Icon = CodexModuleConstants.Icon,
             Localization = false
         };
 

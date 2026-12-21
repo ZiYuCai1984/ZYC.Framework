@@ -22,6 +22,7 @@ internal class Module : ModuleBase
         lifetimeScope.RegisterRootMainMenuItem<CodexMainMenuItemsProvider>();
 
         lifetimeScope.RegisterTabItemFactory<CodexHomeTabItemFactory>();
+        lifetimeScope.RegisterTabItemFactory<CodexRpcLogTabItemFactory>();
 
         lifetimeScope.SubscribeEvent<CodexNewThreadRequestedEvent>(
                 newThreadRequestedEvent => OnNewThreadRequested(lifetimeScope, newThreadRequestedEvent), true)

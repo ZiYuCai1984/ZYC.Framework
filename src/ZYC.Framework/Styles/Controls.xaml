@@ -29,6 +29,12 @@
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
     </Style>
 
+    <!-- Not a tab stop, but takes keyboard focus when the focused element in a tab is disabled or removed. -->
+    <Style TargetType="{x:Type TabControl}"
+           BasedOn="{StaticResource {x:Type TabControl}}">
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+    </Style>
+
     <Style TargetType="{x:Type iconPacks:PackIconMaterial}"
            BasedOn="{StaticResource {x:Type iconPacks:PackIconMaterial}}">
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
@@ -129,8 +135,10 @@
     </Style>
 
 
-    <Style TargetType="{x:Type Expander}" 
+    <Style TargetType="{x:Type Expander}"
            BasedOn="{StaticResource {x:Type Expander}}">
+        <!-- Like TabControl: the toggle is the tab stop; the Expander only catches focus from disabled or collapsed content. -->
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
         <Setter Property="Template">
             <Setter.Value>

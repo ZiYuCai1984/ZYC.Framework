@@ -8,7 +8,8 @@ using ZYC.Framework.Modules.Codex.Abstractions;
 namespace ZYC.Framework.Modules.Codex.Threads;
 
 [RegisterSingleInstance]
-[TabItemRoute(Host = CodexModuleConstants.Host, Path = "/thread/", PathMatch = PathMatchMode.Prefix)]
+[TabItemRoute(Host = CodexModuleConstants.Host, Path = CodexModuleConstants.ThreadPathPrefix,
+    PathMatch = PathMatchMode.Prefix)]
 internal class CodexThreadTabItemFactory : TabItemFactoryBase
 {
     public override bool IsSingle => false;
@@ -34,7 +35,7 @@ internal class CodexThreadTabItemFactory : TabItemFactoryBase
 
     private static string? GetThreadId(Uri uri)
     {
-        const string prefix = "/thread/";
+        const string prefix = CodexModuleConstants.ThreadPathPrefix;
         var path = UriTools.NormalizeUriPath(uri.AbsolutePath);
         if (!path.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
         {

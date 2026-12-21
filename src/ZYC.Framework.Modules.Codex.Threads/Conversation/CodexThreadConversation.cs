@@ -1,6 +1,7 @@
 ﻿using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Reactive.Disposables;
+using System.Runtime.CompilerServices;
 using ZYC.Codex.Protocol;
 using ZYC.CoreToolkit.Extensions.Autofac.Attributes;
 using ZYC.Framework.Abstractions;
@@ -19,6 +20,14 @@ namespace ZYC.Framework.Modules.Codex.Threads.Conversation;
 [Register]
 internal class CodexThreadConversation : IDisposable, INotifyPropertyChanged
 {
+    private bool _isTurnRunning;
+
+    private string? _model;
+
+    private string _prompt = "";
+
+    private string? _reasoningEffort;
+
     private string? _title;
 
     public CodexThreadConversation(
@@ -36,16 +45,38 @@ internal class CodexThreadConversation : IDisposable, INotifyPropertyChanged
     public string? Title
     {
         get => _title;
-        private set
-        {
-            if (_title == value)
-            {
-                return;
-            }
+        private set => SetProperty(ref _title, value);
+    }
 
-            _title = value;
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Title)));
-        }
+    /// <summary>The message being composed for the next turn.</summary>
+    public string Prompt
+    {
+        get => _prompt;
+        set => SetProperty(ref _prompt, value);
+    }
+
+    /// <summary>
+    ///     The model sent with the next turn: the thread's model from the read and thread/settings/updated until the
+    ///     user picks another, or null when unknown, which keeps the thread's model.
+    /// </summary>
+    public string? Model
+    {
+        get => _model;
+        set => SetProperty(ref _model, value);
+    }
+
+    /// <summary>The reasoning effort sent with the next turn, kept like <see cref="Model" />.</summary>
+    public string? ReasoningEffort
+    {
+        get => _reasoningEffort;
+        set => SetProperty(ref _reasoningEffort, value);
+    }
+
+    /// <summary>A turn of this thread is in progress on the server.</summary>
+    public bool IsTurnRunning
+    {
+        get => _isTurnRunning;
+        private set => SetProperty(ref _isTurnRunning, value);
     }
 
     private ICodexSession CodexSession { get; }
@@ -62,6 +93,12 @@ internal class CodexThreadConversation : IDisposable, INotifyPropertyChanged
     // The title falls back to the preview when a rename clears the name.
     private string? Preview { get; set; }
 
+    // Set by LoadAsync.
+    private string? ThreadId { get; set; }
+
+    // Whether the thread was resumed on the current connection, which it needs before it accepts turns.
+    private bool IsResumed { get; set; }
+
     public event PropertyChangedEventHandler? PropertyChanged;
 
     public void Dispose()
@@ -75,6 +112,7 @@ internal class CodexThreadConversation : IDisposable, INotifyPropertyChanged
     /// </summary>
     public async Task LoadAsync(string threadId, CancellationToken cancellationToken)
     {
+        ThreadId = threadId;
         var pending = new List<CodexNotification>();
         PendingNotifications = pending;
         Subscriptions.Add(CodexSession.ObserveThread(threadId).ObserveOnUI().Subscribe(OnNotification));
@@ -86,6 +124,12 @@ internal class CodexThreadConversation : IDisposable, INotifyPropertyChanged
             // Set before the pending notifications apply, so a rename received during the read wins.
             Preview = response.Thread.Preview;
             Title = CodexThreadSummary.FromThread(response.Thread).Title;
+            Model = response.Thread.Model.IsSpecified ? response.Thread.Model.Value : null;
+            ReasoningEffort = response.Thread.ReasoningEffort.IsSpecified
+                ? response.Thread.ReasoningEffort.Value
+                : null;
+            // Turns read back can be left in progress by a process that ended; only a loaded thread runs one.
+            IsTurnRunning = response.Thread.Status is ActiveThreadStatus;
             foreach (var turn in response.Thread.Turns)
             {
                 foreach (var item in turn.Items)
@@ -107,6 +151,31 @@ internal class CodexThreadConversation : IDisposable, INotifyPropertyChanged
         }
     }
 
+    /// <summary>
+    ///     Sends <see cref="Prompt" /> as a new turn with <see cref="Model" /> and <see cref="ReasoningEffort" />,
+    ///     resuming the thread first when the current connection has not loaded it, and clears the prompt once the
+    ///     server accepts the turn.
+    /// </summary>
+    public async Task SendAsync()
+    {
+        var threadId = ThreadId ?? throw new InvalidOperationException("The conversation is not loaded.");
+        if (!IsResumed)
+        {
+            await CodexSession.ResumeThreadAsync(threadId);
+            IsResumed = true;
+        }
+
+        await CodexSession.SendAsync(threadId, Prompt.Trim(), Model, ReasoningEffort);
+        Prompt = "";
+    }
+
+    /// <summary>Interrupts the thread's turn in progress; does nothing when this connection runs none.</summary>
+    public Task InterruptAsync()
+    {
+        var threadId = ThreadId ?? throw new InvalidOperationException("The conversation is not loaded.");
+        return CodexSession.InterruptAsync(threadId);
+    }
+
     private void OnNotification(CodexNotification notification)
     {
         if (PendingNotifications != null)
@@ -122,6 +191,8 @@ internal class CodexThreadConversation : IDisposable, INotifyPropertyChanged
     {
         // The turn in progress ends with the connection; its items will not complete.
         EndStreaming();
+        IsTurnRunning = false;
+        IsResumed = false;
     }
 
     private void Apply(CodexNotification notification)
@@ -162,10 +233,27 @@ internal class CodexThreadConversation : IDisposable, INotifyPropertyChanged
 
                 break;
 
+            case TurnStartedNotification2:
+                IsTurnRunning = true;
+                break;
+
             case TurnCompletedNotification2 turnCompleted:
+                IsTurnRunning = false;
                 EndStreaming();
                 ShowTurnResult(turnCompleted.Params.Turn);
                 break;
+
+            case ThreadStatusChangedNotification2 statusChanged:
+                IsTurnRunning = statusChanged.Params.Status is ActiveThreadStatus;
+                break;
+
+            case ThreadSettingsUpdatedNotification2 settingsUpdated:
+            {
+                var settings = settingsUpdated.Params.ThreadSettings;
+                Model = settings.Model;
+                ReasoningEffort = settings.Effort.IsSpecified ? settings.Effort.Value : null;
+                break;
+            }
 
             case ThreadNameUpdatedNotification2 renamed:
             {
@@ -250,5 +338,16 @@ internal class CodexThreadConversation : IDisposable, INotifyPropertyChanged
         ItemsById[id] = item;
         Items.Add(item);
         return item;
+    }
+
+    private void SetProperty<T>(ref T field, T value, [CallerMemberName] string? propertyName = null)
+    {
+        if (EqualityComparer<T>.Default.Equals(field, value))
+        {
+            return;
+        }
+
+        field = value;
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
     }
 }

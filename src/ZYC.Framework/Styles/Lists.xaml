@@ -23,8 +23,11 @@
         </Style.Triggers>
     </Style>
 
+    <!--  Fluent's DataGrid style has no focus visual; MahApps.Styles.DataGrid does not carry that over.
+          The grid is not a tab stop and only catches focus when the focused cell is removed.  -->
     <Style TargetType="{x:Type DataGrid}"
            BasedOn="{StaticResource MahApps.Styles.DataGrid}">
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
         <Setter Property="RowStyle" Value="{StaticResource ZYC.Styles.DataGridRow}" />
     </Style>
 

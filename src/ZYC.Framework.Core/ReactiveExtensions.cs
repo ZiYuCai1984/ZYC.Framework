@@ -43,6 +43,26 @@ public static class ReactiveExtensions
     }
 
     /// <summary>
+    ///     Observes changes to any of the named properties through a single
+    ///     <see cref="INotifyPropertyChanged.PropertyChanged" /> subscription. As with
+    ///     <see cref="ObserveProperty{T}" />, a change raised with a null or empty property name is ignored.
+    /// </summary>
+    public static IObservable<T> ObserveProperties<T>(this T persistedData, params string[] propertyNames)
+    {
+        if (persistedData is not INotifyPropertyChanged t)
+        {
+            throw new InvalidOperationException();
+        }
+
+        return Observable
+            .FromEventPattern<PropertyChangedEventHandler, PropertyChangedEventArgs>(
+                h => t.PropertyChanged += h,
+                h => t.PropertyChanged -= h)
+            .Where(e => e.EventArgs.PropertyName is { } name && propertyNames.Contains(name))
+            .Select(e => (T)e.Sender!);
+    }
+
+    /// <summary>
     ///     Observes every <see cref="INotifyPropertyChanged.PropertyChanged" />, including those raised with a null or
     ///     empty property name to signal that all properties changed.
     /// </summary>

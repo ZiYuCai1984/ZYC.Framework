@@ -6,6 +6,7 @@
     <ProjectReference Include="..\ZYC.Framework.Modules.Codex.Threads.Abstractions\ZYC.Framework.Modules.Codex.Threads.Abstractions.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <PackageReference Include="MahApps.Metro" />
     <PackageReference Include="ZYC.Codex.Protocol" />
     <PackageReference Include="ZYC.CoreToolkit.Extensions.Autofac" />
   </ItemGroup>
