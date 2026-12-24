@@ -1,6 +1,7 @@
 ﻿using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Reactive.Disposables;
+using System.Reactive.Linq;
 using System.Runtime.CompilerServices;
 using ZYC.Codex.Protocol;
 using ZYC.CoreToolkit.Extensions.Autofac.Attributes;
@@ -40,6 +41,9 @@ internal class CodexThreadConversation : IDisposable, INotifyPropertyChanged
 
     /// <summary>The entries in display order; the view binds to it directly.</summary>
     public ObservableCollection<CodexThreadItem> Items { get; } = [];
+
+    /// <summary>The approvals the thread waits for, oldest first; each is removed once it is settled.</summary>
+    public ObservableCollection<CodexApprovalItem> Approvals { get; } = [];
 
     /// <summary>The thread's title from the read and later renames; null until the thread has been read or renamed.</summary>
     public string? Title
@@ -116,6 +120,10 @@ internal class CodexThreadConversation : IDisposable, INotifyPropertyChanged
         var pending = new List<CodexNotification>();
         PendingNotifications = pending;
         Subscriptions.Add(CodexSession.ObserveThread(threadId).ObserveOnUI().Subscribe(OnNotification));
+        Subscriptions.Add(CodexSession.ObserveApprovals()
+            .Where(request => request.ThreadId == threadId)
+            .ObserveOnUI()
+            .Subscribe(OnApprovalRequested));
         Subscriptions.Add(EventAggregator.Subscribe<CodexSessionDisconnectedEvent>(OnSessionDisconnected, true));
 
         try
@@ -185,6 +193,15 @@ internal class CodexThreadConversation : IDisposable, INotifyPropertyChanged
         }
 
         Apply(notification);
+    }
+
+    private async void OnApprovalRequested(CodexApprovalRequest request)
+    {
+        var item = new CodexApprovalItem(request);
+        Approvals.Add(item);
+        // Unlike the decision itself, WhenAny does not throw when the request expires.
+        await Task.WhenAny(request.Decision);
+        Approvals.Remove(item);
     }
 
     private void OnSessionDisconnected(CodexSessionDisconnectedEvent e)

@@ -107,11 +107,10 @@
                                            Text="Send"
                                            Margin="0 0 8 0" />
                                 <TextBlock VerticalAlignment="Center"
-                                           Visibility="{Binding Data, Source={StaticResource SendRequiresCtrl}, Converter={converters:BoolToVisibilityConverter}}"
-                                           Text="Ctrl"
-                                           Margin="0 0 8 0" />
-                                <core:HybridIcon Icon="KeyboardReturn"
-                                                 Style="{StaticResource HybridIcon16Style}" />
+                                           Opacity="0.72"
+                                           FontSize="{DynamicResource MahApps.Font.Size.Content}"
+                                           Text="{Binding Data, Source={StaticResource SendRequiresCtrl},
+                                                                Converter={converters:BoolToObjectConverter TrueValue=Ctrl+Enter, FalseValue=Enter}}" />
                             </StackPanel>
                             <mah:ProgressRing Width="20"
                                               Height="20"
@@ -119,8 +118,9 @@
                                               IsActive="{Binding Command.IsExecuting, ElementName=SendButton, Mode=OneWay}" />
                         </Grid>
                     </Button>
-                    <ContentPresenter x:Name="SendShortcutPresenter"
-                                      Grid.Column="4" />
+
+                    <core:Component Grid.Column="4"
+                                    Type="{x:Type abstractions:ICodexSendShortcutButton}" />
                 </Grid>
             </Grid>
         </core:SplitView.RightContent>

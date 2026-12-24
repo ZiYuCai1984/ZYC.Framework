@@ -80,7 +80,7 @@ public override Task LoadAsync(ILifetimeScope lifetimeScope)
 
 ## 視窗標題列
 
-緊湊的 command-style title-bar buttons 使用 `IWindowTitleManager`；較豐富的標題列內容使用 `IWindowTitleExtendManager`。擴充項實作 `IWindowTitleExtendItem`，並回傳要顯示在標題列中的 view object。
+緊湊的 command-style title-bar buttons 使用 `IWindowTitleManager`；較豐富的標題列內容使用 `IWindowTitleExtendManager`。擴充項實作 `IWindowTitleExtendItem`，並回傳要顯示在標題列中的 view object。覆寫 `Order` 可以指定位置：值越小越靠左，值相同的項目保持註冊順序。
 
 ```csharp
 public override Task LoadAsync(ILifetimeScope lifetimeScope)

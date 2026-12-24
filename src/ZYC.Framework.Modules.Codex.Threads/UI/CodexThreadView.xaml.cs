@@ -29,7 +29,6 @@ internal partial class CodexThreadView : IDisposable
         CodexThreadPageState codexThreadPageState,
         CodexThreadConversation codexThreadConversation,
         ICodexSession codexSession,
-        ICodexSendShortcutButton codexSendShortcutButton,
         IToastManager toastManager,
         ILogger<CodexThreadView> logger)
     {
@@ -57,7 +56,7 @@ internal partial class CodexThreadView : IDisposable
         InitializeComponent();
 
         ThreadSplitView.LeftContent = CodexThreadListView;
-        SendShortcutPresenter.Content = codexSendShortcutButton;
+
         this.OnFirstLoaded(OnCodexThreadViewFirstLoaded).DisposeWith(CompositeDisposable);
 
         CodexSendTurnCommand.ObserveProperty(nameof(CodexSendTurnCommand.IsExecuting))
@@ -162,7 +161,7 @@ internal partial class CodexThreadView : IDisposable
         CodexThreadConversation.Model = model.Model2;
 
         // Keep the effort when the new model supports it.
-        var efforts = model.SupportedReasoningEfforts ?? [];
+        var efforts = model.SupportedReasoningEfforts;
         if (efforts.All(option => option.ReasoningEffort != CodexThreadConversation.ReasoningEffort))
         {
             CodexThreadConversation.ReasoningEffort = model.DefaultReasoningEffort;
@@ -231,10 +230,10 @@ internal partial class CodexThreadView : IDisposable
     }
 
     /// <summary>
-    ///     A Markdown viewer scrolls its own document and would swallow the wheel even when it has nothing to scroll,
-    ///     so the wheel is passed on to the conversation list.
+    ///     Markdown viewers and user message boxes scroll their own content and would swallow the wheel even when they
+    ///     have nothing to scroll, so the wheel is passed on to the conversation list.
     /// </summary>
-    private void OnMarkdownPreviewMouseWheel(object sender, MouseWheelEventArgs e)
+    private void OnEntryPreviewMouseWheel(object sender, MouseWheelEventArgs e)
     {
         if (e.Handled || VisualTreeHelper.GetParent((DependencyObject)sender) is not UIElement parent)
         {

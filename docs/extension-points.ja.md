@@ -80,7 +80,7 @@ public override Task LoadAsync(ILifetimeScope lifetimeScope)
 
 ## ウィンドウ タイトル
 
-コンパクトな command-style title-bar buttons には `IWindowTitleManager`、よりリッチな title-bar content には `IWindowTitleExtendManager` を使います。Extension item は `IWindowTitleExtendItem` を実装し、タイトルバーに表示する view object を返します。
+コンパクトな command-style title-bar buttons には `IWindowTitleManager`、よりリッチな title-bar content には `IWindowTitleExtendManager` を使います。Extension item は `IWindowTitleExtendItem` を実装し、タイトルバーに表示する view object を返します。`Order` を override すると位置を指定できます。値が小さいほど左に表示され、同じ値の item は登録順を保ちます。
 
 ```csharp
 public override Task LoadAsync(ILifetimeScope lifetimeScope)

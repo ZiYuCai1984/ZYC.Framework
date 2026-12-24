@@ -2,8 +2,19 @@
 
 namespace ZYC.Framework.Modules.Codex.Threads.Abstractions;
 
+/// <summary>
+///     The thread data shown in lists and titles.
+/// </summary>
+/// <param name="Id">The thread id.</param>
+/// <param name="Title">The title from <see cref="GetTitle" />.</param>
+/// <param name="WorkingDirectory">The working directory from <see cref="NormalizeDirectory" />.</param>
+/// <param name="UpdatedAt">The local time of the last update.</param>
 public record CodexThreadSummary(string Id, string Title, string WorkingDirectory, DateTime UpdatedAt)
 {
+    /// <summary>
+    ///     Gets <see cref="UpdatedAt" /> as short text: the time for today, the month and day for this year, otherwise the
+    ///     full date.
+    /// </summary>
     public string Updated
     {
         get
@@ -14,6 +25,11 @@ public record CodexThreadSummary(string Id, string Title, string WorkingDirector
         }
     }
 
+    /// <summary>
+    ///     Creates a summary from a protocol thread.
+    /// </summary>
+    /// <param name="thread">The thread reported by the server.</param>
+    /// <returns>The summary.</returns>
     public static CodexThreadSummary FromThread(ZYC.Codex.Protocol.Thread thread)
     {
         var name = thread.Name.IsSpecified ? thread.Name.Value : null;
@@ -34,6 +50,12 @@ public record CodexThreadSummary(string Id, string Title, string WorkingDirector
         return string.IsNullOrWhiteSpace(title) ? id : title.Trim().Split(['\r', '\n'], 2)[0];
     }
 
+    /// <summary>
+    ///     Removes the extended-length prefix (<c>\\?\</c> or <c>\\?\UNC\</c>) and the trailing separator, so equal
+    ///     directories compare equal.
+    /// </summary>
+    /// <param name="directory">The directory path.</param>
+    /// <returns>The normalized path.</returns>
     public static string NormalizeDirectory(string directory)
     {
         if (directory.StartsWith(@"\\?\UNC\", StringComparison.OrdinalIgnoreCase))

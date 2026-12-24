@@ -19,7 +19,7 @@ namespace ZYC.Framework.Modules.Codex;
 ///     first deltas can arrive before <see cref="SendAsync" /> returns.
 ///     codex persists threads, but only threads started or resumed on the current connection accept turns; after
 ///     <see cref="CodexSessionDisconnectedEvent" /> they must be resumed again.
-///     <see cref="Notifications" /> and <see cref="ApprovalRequests" /> span reconnects, so subscribe once.
+///     <see cref="Notifications" /> and <see cref="ObserveApprovals" /> span reconnects, so subscribe once.
 /// </summary>
 [RegisterSingleInstanceAs(typeof(CodexSession), typeof(ICodexSession))]
 internal class CodexSession : ICodexSession
@@ -37,9 +37,6 @@ internal class CodexSession : ICodexSession
         CodexRpcLog = codexRpcLog;
         Logger = logger;
     }
-
-    //TODO-zyc Approvals are accepted automatically until the thread view handles them; remove this to prompt again.
-    private static bool AcceptAllApprovals => true;
 
     private IEventAggregator EventAggregator { get; }
 
@@ -59,23 +56,38 @@ internal class CodexSession : ICodexSession
     // Thread id -> id of the turn in progress, kept from turn/started and turn/completed.
     private ConcurrentDictionary<string, string> ActiveTurns { get; } = new();
 
+    // Item id -> file change in progress. Approval requests only name the item, so its changes are kept from item/started.
+    private ConcurrentDictionary<string, ItemStartedNotification> ActiveFileChanges { get; } = new();
+
     private Subject<CodexNotification> NotificationSubject { get; } = new();
 
+    // Also locks PendingApprovals, so a new subscriber gets every pending approval exactly once.
     private Subject<CodexApprovalRequest> ApprovalSubject { get; } = new();
+
+    private List<CodexApprovalRequest> PendingApprovals { get; } = [];
 
     /// <summary>All server notifications, pushed on the read loop. UI subscribers must observe on the UI thread.</summary>
     public IObservable<CodexNotification> Notifications => NotificationSubject;
 
-    //TODO-zyc Never raised while AcceptAllApprovals is on.
-    /// <summary>
-    ///     Pending approvals, pushed off the UI thread. Declined automatically when nothing subscribes, so the turn does
-    ///     not hang.
-    /// </summary>
-    public IObservable<CodexApprovalRequest> ApprovalRequests => ApprovalSubject;
-
     public IObservable<CodexNotification> ObserveThread(string threadId)
     {
         return Notifications.Where(notification => notification.ThreadId == threadId);
+    }
+
+    public IObservable<CodexApprovalRequest> ObserveApprovals()
+    {
+        return Observable.Create<CodexApprovalRequest>(observer =>
+        {
+            lock (ApprovalSubject)
+            {
+                foreach (var approval in PendingApprovals)
+                {
+                    observer.OnNext(approval);
+                }
+
+                return ApprovalSubject.Subscribe(observer);
+            }
+        });
     }
 
     public CodexThreadSummary? FindThread(string threadId)
@@ -298,6 +310,7 @@ internal class CodexSession : ICodexSession
         try
         {
             ActiveTurns.Clear();
+            ActiveFileChanges.Clear();
             if (_rpcClient is { } rpcClient)
             {
                 _rpcClient = null;
@@ -344,6 +357,7 @@ internal class CodexSession : ICodexSession
             rpcClient.Notifications.Subscribe(notification => OnNotification(rpcClient, notification));
             rpcClient.Disconnected += exception => OnDisconnected(rpcClient, exception);
             ActiveTurns.Clear();
+            ActiveFileChanges.Clear();
             _rpcClient = rpcClient;
 
             try
@@ -387,6 +401,21 @@ internal class CodexSession : ICodexSession
                 break;
             case TurnCompletedNotification2 completed:
                 ActiveTurns.TryRemove(completed.Params.ThreadId, out _);
+                // Items of an interrupted turn do not have to complete.
+                foreach (var (itemId, started) in ActiveFileChanges)
+                {
+                    if (started.ThreadId == completed.Params.ThreadId)
+                    {
+                        ActiveFileChanges.TryRemove(itemId, out _);
+                    }
+                }
+
+                break;
+            case ItemStartedNotification2 { Params: { Item: FileChangeThreadItem fileChange } itemStarted }:
+                ActiveFileChanges[fileChange.Id] = itemStarted;
+                break;
+            case ItemCompletedNotification2 { Params.Item: FileChangeThreadItem fileChange }:
+                ActiveFileChanges.TryRemove(fileChange.Id, out _);
                 break;
             case AccountUpdatedNotification2:
                 EventAggregator.Publish(new CodexAccountChangedEvent(null));
@@ -410,6 +439,7 @@ internal class CodexSession : ICodexSession
         }
 
         ActiveTurns.Clear();
+        ActiveFileChanges.Clear();
         EventAggregator.Publish(new CodexSessionDisconnectedEvent(exception));
     }
 
@@ -426,6 +456,8 @@ internal class CodexSession : ICodexSession
                     p.TurnId,
                     p.ItemId,
                     p.Command.GetValueOrDefault(),
+                    p.NetworkApprovalContext.GetValueOrDefault(),
+                    [],
                     p.Cwd.GetValueOrDefault(),
                     p.Reason.GetValueOrDefault()), resolved).ConfigureAwait(false);
 
@@ -444,12 +476,17 @@ internal class CodexSession : ICodexSession
             case ItemFileChangeRequestApprovalRequest fileChangeApproval:
             {
                 var p = fileChangeApproval.Params;
+                var changes = ActiveFileChanges.TryGetValue(p.ItemId, out var started)
+                    ? ((FileChangeThreadItem)started.Item).Changes.ToArray()
+                    : [];
                 var decision = await RequestApprovalAsync(new CodexApprovalRequest(
                     CodexApprovalKind.FileChange,
                     p.ThreadId,
                     p.TurnId,
                     p.ItemId,
                     null,
+                    null,
+                    changes,
                     p.GrantRoot.GetValueOrDefault(),
                     p.Reason.GetValueOrDefault()), resolved).ConfigureAwait(false);
 
@@ -475,29 +512,32 @@ internal class CodexSession : ICodexSession
         CodexApprovalRequest approval,
         CancellationToken resolved)
     {
-        //TODO-zyc Temporary: every approval is accepted without asking; see AcceptAllApprovals.
-        if (AcceptAllApprovals)
-        {
-            Logger.LogInformation("Accepted {Kind} in thread {ThreadId} automatically: {Target}", approval.Kind,
-                approval.ThreadId, approval.Command ?? approval.Directory);
-            return CodexApprovalDecision.Accept;
-        }
-
-        //TODO-zyc Subscribers filter by thread id, so an observer does not mean this thread has one.
-        if (!ApprovalSubject.HasObservers)
-        {
-            Logger.LogWarning("No approval handler; declined {Kind} in thread {ThreadId}.", approval.Kind,
-                approval.ThreadId);
-            return CodexApprovalDecision.Decline;
-        }
-
         // Expire the request in the view when the server withdraws it or the connection closes.
         await using var registration = resolved.Register(approval.Expire);
-        lock (ApprovalSubject)
+        try
         {
-            ApprovalSubject.OnNext(approval);
-        }
+            lock (ApprovalSubject)
+            {
+                // Nothing could answer it, so the turn would hang.
+                if (!ApprovalSubject.HasObservers)
+                {
+                    Logger.LogWarning("No approval handler; declined {Kind} in thread {ThreadId}.", approval.Kind,
+                        approval.ThreadId);
+                    return CodexApprovalDecision.Decline;
+                }
 
-        return await approval.Decision.WaitAsync(resolved).ConfigureAwait(false);
+                PendingApprovals.Add(approval);
+                ApprovalSubject.OnNext(approval);
+            }
+
+            return await approval.Decision.ConfigureAwait(false);
+        }
+        finally
+        {
+            lock (ApprovalSubject)
+            {
+                PendingApprovals.Remove(approval);
+            }
+        }
     }
 }
