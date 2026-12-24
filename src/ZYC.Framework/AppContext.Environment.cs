@@ -89,8 +89,15 @@ internal partial class AppContext
 
     public static string GetArgumentString()
     {
-        var arguments = Environment.GetCommandLineArgs();
-        var argumentString = string.Join(" ", arguments.Skip(1));
-        return argumentString;
+        //!WARNING Do not join Environment.GetCommandLineArgs(): its items are unquoted, so an argument with spaces
+        //!WARNING would be split in the new process. Environment.CommandLine quotes them; drop its program token.
+        var commandLine = Environment.CommandLine;
+        var programEnd = commandLine.StartsWith('"')
+            ? commandLine.IndexOf('"', 1)
+            : commandLine.IndexOf(' ');
+
+        return programEnd < 0
+            ? string.Empty
+            : commandLine[(programEnd + 1)..].TrimStart();
     }
 }

@@ -28,6 +28,9 @@ public abstract class TabItemFactoryBase : ITabItemFactory
     /// </summary>
     public virtual int Priority => 0;
 
+    /// <inheritdoc />
+    public virtual bool CanReuse(ITabItemInstance instance, Uri uri) => IsSingle;
+
     /// <summary>
     ///     Asynchronously creates a new instance of a tab item.
     /// </summary>

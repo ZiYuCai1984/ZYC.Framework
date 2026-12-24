@@ -1,0 +1,122 @@
+﻿<UserControl x:Class="ZYC.Framework.Modules.Codex.Accounts.UI.CodexAccountWindowTitleItemView"
+             x:ClassModifier="internal"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:core="clr-namespace:ZYC.Framework.Core;assembly=ZYC.Framework.Core"
+             xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls"
+             xmlns:converters="clr-namespace:ZYC.Framework.Core.Converters;assembly=ZYC.Framework.Core"
+             xmlns:shaders="clr-namespace:ZYC.Framework.Core.Shaders;assembly=ZYC.Framework.Core"
+             xmlns:markupEx="clr-namespace:ZYC.Framework.Core.MarkupEx;assembly=ZYC.Framework.Core"
+             xmlns:abstractions="clr-namespace:ZYC.Framework.Abstractions;assembly=ZYC.Framework.Abstractions"
+             xmlns:buttons="clr-namespace:ZYC.Framework.Core.Buttons;assembly=ZYC.Framework.Core"
+             mc:Ignorable="d"
+             d:DesignHeight="32"
+             d:DesignWidth="180"
+             DataContext="{Binding RelativeSource={RelativeSource Self}}">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="pack://application:,,,/ZYC.Framework;component/Styles/TopRightDropDownButton.xaml" />
+                <ResourceDictionary>
+                    <markupEx:LifetimeScopeResolve Type="{x:Type shaders:GrayScaleEffect}"
+                                                   x:Key="GrayScaleEffect" />
+                </ResourceDictionary>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+    <Grid>
+        <mah:DropDownButton x:Name="AccountDropDownButton"
+                            Background="Transparent"
+                            BorderBrush="Transparent"
+                            IsEnabled="{Binding IsMenuEnabled}"
+                            ItemsSource="{Binding MainMenuItems}">
+            <mah:DropDownButton.Content>
+                <StackPanel Orientation="Horizontal">
+                    <core:HybridIcon HorizontalAlignment="Center"
+                                     VerticalAlignment="Center"
+                                     Width="16"
+                                     Height="16"
+                                     Icon="{x:Static abstractions:Base64IconResources.ChatGPT}"
+                                     Effect="{Binding IsIconGray,Converter={converters:BoolToObjectConverter TrueValue={StaticResource GrayScaleEffect},FalseValue={x:Null}}}" />
+                    <TextBlock Text="{Binding AccountLabel}"
+                               FontSize="12"
+                               Margin="8 0 4 0"
+                               FontWeight="SemiBold" />
+                </StackPanel>
+            </mah:DropDownButton.Content>
+
+            <mah:DropDownButton.ItemContainerStyle>
+                <Style TargetType="{x:Type MenuItem}"
+                       BasedOn="{StaticResource {x:Type MenuItem}}">
+                    <Setter Property="Header" Value="{Binding Title}" />
+                    <Setter Property="Command" Value="{Binding Command}" />
+                    <Setter Property="Visibility"
+                            Value="{Binding IsHidden, Converter={converters:BoolToVisibilityConverter Reverse=True}}" />
+                </Style>
+            </mah:DropDownButton.ItemContainerStyle>
+        </mah:DropDownButton>
+
+        <!-- Stays open below the account button while a browser sign-in is pending. -->
+        <Popup x:Name="SignInPopup"
+               PlacementTarget="{Binding ElementName=AccountDropDownButton}"
+               core:PopupPlacementTools.TargetCorner="BottomLeft"
+               core:PopupPlacementTools.PopupCorner="TopLeft"
+               StaysOpen="True">
+            <Popup.Style>
+                <Style TargetType="{x:Type Popup}">
+                    <Setter Property="IsOpen" Value="False" />
+                    <Style.Triggers>
+                        <!-- A popup is a topmost window: hide it while the main window is inactive or minimized. -->
+                        <MultiDataTrigger>
+                            <MultiDataTrigger.Conditions>
+                                <Condition Binding="{Binding IsSigningIn}" Value="True" />
+                                <Condition
+                                    Binding="{Binding IsActive, RelativeSource={RelativeSource AncestorType={x:Type Window}}}"
+                                    Value="True" />
+                                <Condition Binding="{Binding IsVisible, ElementName=AccountDropDownButton}"
+                                           Value="True" />
+                            </MultiDataTrigger.Conditions>
+                            <Setter Property="IsOpen" Value="True" />
+                        </MultiDataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Popup.Style>
+
+            <Border Background="{DynamicResource MahApps.Brushes.ContextMenu.Background}"
+                    BorderBrush="{DynamicResource MahApps.Brushes.Gray}"
+                    BorderThickness="1"
+                    Padding="12"
+                    MaxWidth="420"
+                    IsEnabled="{Binding IsBusy, Converter={converters:BoolInvertConverter}}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="{Binding LoginUrl}"
+                               TextTrimming="CharacterEllipsis"
+                               TextWrapping="Wrap"
+                               Margin="0 0 0 12" />
+                    <StackPanel Grid.Row="1"
+                                Orientation="Horizontal"
+                                HorizontalAlignment="Right">
+                        <buttons:IconButton Kind="OpenInNew"
+                                            Text="Open Browser"
+                                            Command="{Binding CodexOpenBrowserCommand}" />
+                        <buttons:IconButton Kind="ContentCopy"
+                                            Text="Copy Link"
+                                            Margin="8 0 0 0"
+                                            Command="{Binding CopyAndNotifyCommand}"
+                                            CommandParameter="{Binding LoginUrl}" />
+                        <buttons:IconButton Kind="Close"
+                                            Text="Cancel"
+                                            Margin="8 0 0 0"
+                                            Command="{Binding CodexCancelLoginCommand}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Popup>
+    </Grid>
+</UserControl>

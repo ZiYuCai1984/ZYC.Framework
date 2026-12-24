@@ -1,6 +1,7 @@
 ﻿using System.ComponentModel;
 using System.Diagnostics;
 using System.Reactive.Linq;
+using System.Windows.Input;
 using ZYC.CoreToolkit;
 using ZYC.CoreToolkit.Abstractions.Settings;
 
@@ -39,6 +40,52 @@ public static class ReactiveExtensions
                 h => t.PropertyChanged -= h)
             .Where(e => string.Equals(e.EventArgs.PropertyName, propertyName, StringComparison.Ordinal))
             .Select(e => (T)e.Sender!);
+    }
+
+    /// <summary>
+    ///     Observes changes to any of the named properties through a single
+    ///     <see cref="INotifyPropertyChanged.PropertyChanged" /> subscription. As with
+    ///     <see cref="ObserveProperty{T}" />, a change raised with a null or empty property name is ignored.
+    /// </summary>
+    public static IObservable<T> ObserveProperties<T>(this T persistedData, params string[] propertyNames)
+    {
+        if (persistedData is not INotifyPropertyChanged t)
+        {
+            throw new InvalidOperationException();
+        }
+
+        return Observable
+            .FromEventPattern<PropertyChangedEventHandler, PropertyChangedEventArgs>(
+                h => t.PropertyChanged += h,
+                h => t.PropertyChanged -= h)
+            .Where(e => e.EventArgs.PropertyName is { } name && propertyNames.Contains(name))
+            .Select(e => (T)e.Sender!);
+    }
+
+    /// <summary>
+    ///     Observes every <see cref="INotifyPropertyChanged.PropertyChanged" />, including those raised with a null or
+    ///     empty property name to signal that all properties changed.
+    /// </summary>
+    public static IObservable<PropertyChangedEventArgs> ObservePropertyChanged(this INotifyPropertyChanged source)
+    {
+        return Observable
+            .FromEventPattern<PropertyChangedEventHandler, PropertyChangedEventArgs>(
+                h => source.PropertyChanged += h,
+                h => source.PropertyChanged -= h)
+            .Select(e => e.EventArgs);
+    }
+
+    /// <summary>
+    ///     Observes <see cref="ICommand.CanExecuteChanged" />. The sender is not used, because commands that forward
+    ///     <see cref="CommandManager.RequerySuggested" /> may raise it without one.
+    /// </summary>
+    public static IObservable<EventArgs> ObserveCanExecuteChanged(this ICommand command)
+    {
+        return Observable
+            .FromEventPattern<EventHandler, EventArgs>(
+                h => command.CanExecuteChanged += h,
+                h => command.CanExecuteChanged -= h)
+            .Select(e => e.EventArgs);
     }
 
     /// <summary>

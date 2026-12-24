@@ -1,7 +1,9 @@
 # CLAUDE.md
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
-`AGENTS.md` is the repository-level rule source. If this file and `AGENTS.md` differ, follow `AGENTS.md`.
+`AGENTS.md` is the repository-level rule source and is imported below. Do not duplicate its rules here. If this file and `AGENTS.md` differ, follow `AGENTS.md`.
+
+@AGENTS.md
 
 ## Project Overview
 
@@ -38,7 +40,7 @@ ZYC.Framework (WinExe host)
 └── ZYC.Framework.Build.*/          ← build automation tools
 ```
 
-Modules are discovered at runtime via `settings/ModuleConfig.json` (`AdditionalAssemblyNames`). Each module implements `ModuleBase` and calls `LoadAsync` to register tabs, menu items, and services.
+At startup the host loads every `ZYC.Framework.Modules*.dll` in its output folder, plus the assemblies listed in `settings/ModuleConfig.json` (`AdditionalAssemblyNames`). A renamed or removed module project leaves its old DLL in `src/_bin/{Version}/`, which keeps loading until it is deleted. Each module implements `ModuleBase` and calls `LoadAsync` to register tabs, menu items, and services.
 
 ### DI Container
 
@@ -48,7 +50,7 @@ Autofac is the DI container. Types are registered automatically by applying `[Re
 
 - **Tabs** — register via `ISimpleTabItemFactoryManager` or `ITabItemFactory`
 - **Menus** — register via `IMenuManager` and menu factory interfaces
-- **Notifications** — Toast and Banner through the notification service
+- **Notifications** — Toast via `IToastManager`; Banner through the notification service
 - **Tasks** — background work via the TaskManager infrastructure
 
 ### Target Frameworks
@@ -59,30 +61,6 @@ Autofac is the DI container. Types are registered automatically by applying `[Re
 
 `System.Windows.Input.ICommand` may be referenced from Abstractions; it does not require the Windows TFM.
 
-## Conventions Summary
-
-This section summarizes `AGENTS.md`; keep `AGENTS.md` authoritative for exact repository rules.
-
-**Naming**
-- Interfaces: `I` prefix, PascalCase (e.g., `IUpdateManager`)
-- Async methods must end with `Async` when returning `Task`/`ValueTask`
-- TaskManager event DTOs follow `ManagedTask*Event` (e.g., `ManagedTaskCompletedEvent`)
-- Namespaces: file-scoped, matching folder structure
-- Avoid adding `sealed` unless it is required for correctness, API contract, or an explicit user request
-
-**Files**
-- New files must use **CRLF** line endings and **UTF-8 with BOM** encoding
-- XML docs are required for all public APIs in `*.Abstractions` projects; optional elsewhere
-
-**Change Policy**
-- Prefer minimal, surgical changes aligned with existing architecture
-- Prefer additive and backward-compatible changes; confirm before introducing breaking changes
-- When renaming types, update file names and all references across the solution
-- Preserve existing target frameworks, output paths, and packaging structure
-- Do NOT suggest enabling/changing code analyzers, StyleCop/FXCop/Roslyn rules, linting tools, or `RunAnalyzersDuringBuild`
-- Do NOT propose changes to the build pipeline, CI, or solution-wide props/targets unless asked
-- Do NOT introduce large new dependencies without an explicit request
-
 ## Key Configuration Files
 
 - `src/Directory.Build.props` — global TFM, WPF, Nullable, output path settings
@@ -90,7 +68,3 @@ This section summarizes `AGENTS.md`; keep `AGENTS.md` authoritative for exact re
 - `src/version.props` — shared version
 - `src/global.json` — SDK and Aspire version pins
 - `docfx.json` — generates API docs from `*.Abstractions` projects into `_site/`
-
-## Diagrams
-
-When providing module dependency graphs, use Mermaid `graph TD` format.

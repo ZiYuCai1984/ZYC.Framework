@@ -44,12 +44,8 @@
                              ItemsSource="{Binding NuGetModules}"
                              SelectedItem="{Binding SelectedNuGetModule,Mode=TwoWay}"
                              ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                             ScrollViewer.VerticalScrollBarVisibility="Auto">
-                        <ListBox.ItemContainerStyle>
-                            <Style TargetType="ListBoxItem">
-                                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-                            </Style>
-                        </ListBox.ItemContainerStyle>
+                             ScrollViewer.VerticalScrollBarVisibility="Auto"
+                             ItemContainerStyle="{StaticResource ZYC.Styles.ListBoxItem.Navigation}">
                         <ListBox.ItemTemplate>
                             <DataTemplate>
                                 <Grid Margin="8">

@@ -80,7 +80,7 @@ public override Task LoadAsync(ILifetimeScope lifetimeScope)
 
 ## 창 제목 표시줄
 
-컴팩트한 command-style title-bar buttons에는 `IWindowTitleManager`를, 더 풍부한 title-bar content에는 `IWindowTitleExtendManager`를 사용합니다. Extension item은 `IWindowTitleExtendItem`을 구현하고 제목 표시줄에 표시할 view object를 반환합니다.
+컴팩트한 command-style title-bar buttons에는 `IWindowTitleManager`를, 더 풍부한 title-bar content에는 `IWindowTitleExtendManager`를 사용합니다. Extension item은 `IWindowTitleExtendItem`을 구현하고 제목 표시줄에 표시할 view object를 반환합니다. `Order`를 override하면 위치를 지정할 수 있습니다. 값이 작을수록 왼쪽에 표시되며, 값이 같은 item은 등록 순서를 유지합니다.
 
 ```csharp
 public override Task LoadAsync(ILifetimeScope lifetimeScope)

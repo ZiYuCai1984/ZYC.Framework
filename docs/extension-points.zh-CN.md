@@ -80,7 +80,7 @@ public override Task LoadAsync(ILifetimeScope lifetimeScope)
 
 ## 窗口标题栏
 
-紧凑的 command-style title-bar buttons 使用 `IWindowTitleManager`；更丰富的标题栏内容使用 `IWindowTitleExtendManager`。扩展项实现 `IWindowTitleExtendItem`，并返回要显示在标题栏中的 view object。
+紧凑的 command-style title-bar buttons 使用 `IWindowTitleManager`；更丰富的标题栏内容使用 `IWindowTitleExtendManager`。扩展项实现 `IWindowTitleExtendItem`，并返回要显示在标题栏中的 view object。重写 `Order` 可以指定位置：值越小越靠左，值相同的项保持注册顺序。
 
 ```csharp
 public override Task LoadAsync(ILifetimeScope lifetimeScope)

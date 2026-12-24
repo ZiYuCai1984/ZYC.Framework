@@ -254,7 +254,14 @@ internal sealed class WpfHtmlRenderer
     {
         // GitHub: pre usually contains code; we take textual content.
         var codeText = el.TextContent ?? "";
-        codeText = codeText.Replace("\r\n", "\n").Replace("\r", "\n");
+        codeText = codeText.Replace("\r\n", "\n").Replace("\r", "\n").TrimEnd('\n');
+
+        // Same view as a fenced code block: header, copy button and a scrollable editor.
+        var codeBlock = _ctx?.CreateCodeBlock(codeText);
+        if (codeBlock is not null)
+        {
+            return codeBlock;
+        }
 
         var p = new Paragraph
         {
@@ -679,12 +686,13 @@ internal sealed class WpfHtmlRenderer
 
             case "code":
                 {
-                    var sp = new Span
+                    // Tagged like a Markdown code span so the document style renders both the same way.
+                    var sp = new Span();
+                    if (_ctx is null || !_ctx.DisabledTag)
                     {
-                        FontFamily = new FontFamily("Consolas"),
-                        FontSize = 12,
-                        Background = Brushes.Transparent
-                    };
+                        sp.Tag = ZYC.MdXaml.Markdown.TagCode;
+                    }
+
                     foreach (var child in el.ChildNodes)
                         foreach (var i in RenderInlineNode(child))
                         {
@@ -699,19 +707,22 @@ internal sealed class WpfHtmlRenderer
                 {
                     var border = new Border
                     {
-                        Padding = new Thickness(4, 1, 4, 1),
-                        CornerRadius = new CornerRadius(4),
+                        Padding = new Thickness(4, 0, 4, 0),
+                        CornerRadius = new CornerRadius(3),
                         BorderThickness = new Thickness(1),
-                        BorderBrush = Brushes.LightGray,
-                        Background = Brushes.Transparent,
+                        BorderBrush = new SolidColorBrush(Color.FromArgb(0x33, 0, 0, 0)),
+                        Background = new SolidColorBrush(Color.FromArgb(0x08, 0, 0, 0)),
                         Child = new TextBlock
                         {
+                            // An explicit style keeps the host's implicit TextBlock style (margins, weight) out of the key cap.
+                            Style = new Style(typeof(TextBlock)),
                             FontFamily = new FontFamily("Consolas"),
-                            FontSize = 12,
                             Text = NormalizeText(el.TextContent ?? "")
                         }
                     };
-                    yield return new InlineUIContainer(border);
+
+                    // FlowDocument puts a UI element's bottom edge on the baseline, which lifts the cap above the text.
+                    yield return new InlineUIContainer(border) { BaselineAlignment = BaselineAlignment.Center };
                     break;
                 }
 

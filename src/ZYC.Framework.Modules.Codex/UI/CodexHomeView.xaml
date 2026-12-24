@@ -1,0 +1,128 @@
+﻿<UserControl x:Class="ZYC.Framework.Modules.Codex.UI.CodexHomeView"
+             x:ClassModifier="internal"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:input="clr-namespace:System.Windows.Input;assembly=WindowsBase"
+             xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls"
+             xmlns:bindings="clr-namespace:ZYC.Framework.Core.Bindings;assembly=ZYC.Framework.Core"
+             xmlns:buttons="clr-namespace:ZYC.Framework.Core.Buttons;assembly=ZYC.Framework.Core"
+             xmlns:converters="clr-namespace:ZYC.Framework.Core.Converters;assembly=ZYC.Framework.Core"
+             xmlns:core="clr-namespace:ZYC.Framework.Core;assembly=ZYC.Framework.Core"
+             xmlns:markupEx="clr-namespace:ZYC.Framework.Core.MarkupEx;assembly=ZYC.Framework.Core"
+             xmlns:abstractions="clr-namespace:ZYC.Framework.Modules.Codex.Abstractions;assembly=ZYC.Framework.Modules.Codex.Abstractions"
+             xmlns:commands="clr-namespace:ZYC.Framework.Modules.Codex.Commands"
+             DataContext="{Binding RelativeSource={RelativeSource Self}}">
+    <UserControl.Resources>
+        <bindings:BindingProxy x:Key="SendRequiresCtrl"
+                               Data="{Binding SendShortcut,
+                                              Source={markupEx:LifetimeScopeResolve abstractions:CodexHomePageState},
+                                              Converter={converters:EqualsConverter},
+                                              ConverterParameter={x:Static abstractions:CodexSendShortcut.CtrlEnter}}" />
+    </UserControl.Resources>
+    <core:SplitView x:Name="HomeSplitView"
+                    Ratio="{Binding Source={markupEx:LifetimeScopeResolve abstractions:CodexHomePageState},Path=Ratio}"
+                    MinLeftWidth="240"
+                    MinRightWidth="360">
+        <core:SplitView.RightContent>
+            <Grid MaxWidth="760"
+                  Margin="24,0"
+                  VerticalAlignment="Center"
+                  IsEnabled="{Binding Source={markupEx:LifetimeScopeResolve commands:CodexStartThreadCommand},Path=IsExecuting,Converter={converters:BoolInvertConverter}}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <StackPanel>
+                    <TextBlock Text="New Thread"
+                               FontWeight="Bold"
+                               FontSize="24"
+                               Margin="0 0  0 8" />
+
+                    <StackPanel Orientation="Horizontal"
+                                VerticalAlignment="Center"
+                                Margin="0 0 0 8">
+                        <buttons:IconButton Margin="0 0 0 0"
+                                            Kind="FolderOpenOutline"
+                                            Text="Open folder…"
+                                            Click="OnOpenFolderClick" />
+                        <TextBlock Margin="8,0,8,0"
+                                   VerticalAlignment="Center"
+                                   Opacity="0.72"
+                                   TextTrimming="CharacterEllipsis"
+                                   Text="{Binding CodexHomePageState.WorkingDirectory}" />
+                    </StackPanel>
+
+
+                </StackPanel>
+
+                <TextBox Grid.Row="1"
+                         x:Name="PromptBox"
+                         MinHeight="120"
+                         MaxHeight="320"
+                         AcceptsReturn="True"
+                         TextWrapping="Wrap"
+                         VerticalContentAlignment="Top"
+                         VerticalScrollBarVisibility="Auto"
+                         Text="{Binding CodexHomePageState.Prompt, UpdateSourceTrigger=PropertyChanged}">
+                    <TextBox.InputBindings>
+                        <KeyBinding Key="Enter"
+                                    Modifiers="{Binding Data, Source={StaticResource SendRequiresCtrl},
+                                                        Converter={converters:BoolToObjectConverter TrueValue={x:Static input:ModifierKeys.Control},
+                                                                                                  FalseValue={x:Static input:ModifierKeys.None}}}"
+                                    Command="{markupEx:LifetimeScopeResolve commands:CodexStartThreadCommand}" />
+                    </TextBox.InputBindings>
+                </TextBox>
+
+                <Grid Grid.Row="2"
+                      Margin="0,8,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="3*" MaxWidth="160" />
+                        <ColumnDefinition Width="2*" MaxWidth="108" />
+                        <ColumnDefinition Width="0.25*" MinWidth="8" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <ComboBox x:Name="ModelComboBox"
+                              DisplayMemberPath="DisplayName"
+                              SelectionChanged="OnModelSelectionChanged" />
+                    <ComboBox x:Name="EffortComboBox"
+                              Grid.Column="1"
+                              Margin="8,0,0,0"
+                              DisplayMemberPath="ReasoningEffort"
+                              SelectionChanged="OnEffortSelectionChanged" />
+
+                    <Button x:Name="SendButton"
+                            Grid.Column="3"
+                            Padding="10,4"
+                            mah:ControlsHelper.CornerRadius="2,0,0,2"
+                            Style="{StaticResource MahApps.Styles.Button.Accent.Win10}"
+                            Command="{markupEx:LifetimeScopeResolve commands:CodexStartThreadCommand}">
+                        <Grid>
+                            <StackPanel Orientation="Horizontal"
+                                        Visibility="{Binding Command.IsExecuting, ElementName=SendButton, Converter={converters:BoolToVisibilityConverter TrueValue=Hidden, FalseValue=Visible}}">
+                                <TextBlock VerticalAlignment="Center"
+                                           Text="Send"
+                                           Margin="0 0 8 0" />
+                                <TextBlock VerticalAlignment="Center"
+                                           Opacity="0.72"
+                                           FontSize="{DynamicResource MahApps.Font.Size.Content}"
+                                           Text="{Binding Data, Source={StaticResource SendRequiresCtrl},
+                                                                Converter={converters:BoolToObjectConverter TrueValue=Ctrl+Enter, FalseValue=Enter}}" />
+                            </StackPanel>
+                            <mah:ProgressRing Width="20"
+                                              Height="20"
+                                              IsLarge="False"
+                                              IsActive="{Binding Command.IsExecuting, ElementName=SendButton, Mode=OneWay}" />
+                        </Grid>
+                    </Button>
+
+                    <core:Component Grid.Column="4"
+                                    Type="{x:Type abstractions:ICodexSendShortcutButton}" />
+                </Grid>
+            </Grid>
+        </core:SplitView.RightContent>
+    </core:SplitView>
+</UserControl>

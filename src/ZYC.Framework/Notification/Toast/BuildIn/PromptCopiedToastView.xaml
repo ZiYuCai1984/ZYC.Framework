@@ -26,7 +26,6 @@
                                     Opacity="0.9" 
                                     VerticalAlignment="Top"
                                     Margin="0 2 0 0"/>
-
         <StackPanel Grid.Column="2">
             <TextBlock Text="{localizations:L Copied to clipboard.}"
                        TextWrapping="Wrap"
@@ -38,43 +37,5 @@
                        FontSize="13"
                        Opacity="0.95" />
         </StackPanel>
-
-        <!--<Button Grid.Column="3"
-                Width="28"
-                Height="28"
-                Padding="0"
-                Background="Transparent"
-                BorderThickness="0"
-                Command="{Binding CloseNotificationCommand}"
-                HorizontalAlignment="Right"
-                VerticalAlignment="Center">
-            <Button.Template>
-                <ControlTemplate TargetType="Button">
-                    <Border x:Name="Bd"
-                            CornerRadius="999"
-                            Background="Transparent">
-                        <ContentPresenter HorizontalAlignment="Center"
-                                          VerticalAlignment="Center" />
-                    </Border>
-                    <ControlTemplate.Triggers>
-                        <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Bd" Property="Background"
-                                    Value="{DynamicResource MahApps.Brushes.Gray10}" />
-                        </Trigger>
-                        <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="Bd" Property="Background"
-                                    Value="{DynamicResource MahApps.Brushes.Gray20}" />
-                        </Trigger>
-                        <Trigger Property="IsEnabled" Value="False">
-                            <Setter TargetName="Bd" Property="Opacity" Value="0.45" />
-                        </Trigger>
-                    </ControlTemplate.Triggers>
-                </ControlTemplate>
-            </Button.Template>
-            <iconPacks:PackIconMaterial Kind="Close"
-                                        Width="14"
-                                        Height="14"
-                                        Opacity="0.85" />
-        </Button>-->
     </Grid>
 </toast:ToastBase>
