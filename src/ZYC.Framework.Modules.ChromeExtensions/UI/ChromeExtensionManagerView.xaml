@@ -39,12 +39,8 @@
                              ItemsSource="{Binding InstalledExtensions}"
                              SelectedItem="{Binding SelectedInstalledExtension,Mode=TwoWay}"
                              ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                             ScrollViewer.VerticalScrollBarVisibility="Auto">
-                        <ListBox.ItemContainerStyle>
-                            <Style TargetType="ListBoxItem">
-                                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-                            </Style>
-                        </ListBox.ItemContainerStyle>
+                             ScrollViewer.VerticalScrollBarVisibility="Auto"
+                             ItemContainerStyle="{StaticResource ZYC.Styles.ListBoxItem.Navigation}">
                         <ListBox.ItemTemplate>
                             <DataTemplate>
                                 <Grid Margin="8">
@@ -106,13 +102,13 @@
                                                 <buttons:IconButton 
                                                     Text="Open Folder"
                                                     Kind="FolderOutline"
-                                                    Margin="16 0 0 0"
+                                                    Margin="8 0 0 0"
                                                     Command="{markupEx:LifetimeScopeResolve commands:OpenFolderInExplorerCommand}"
                                                     CommandParameter="{Binding UnpackedPath}"/>
                                                 <buttons:IconButton 
                                                     Text="Uninstall"
                                                     Kind="DeleteOutline"
-                                                    Margin="16 0 0 0"
+                                                    Margin="8 0 0 0"
                                                     IsEnabled="{Binding CanUninstallSelectedExtension,RelativeSource={RelativeSource AncestorType=page:PageBase}}"
                                                     Click="OnUninstallButtonClick" />
                                             </StackPanel>

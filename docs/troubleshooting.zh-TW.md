@@ -34,8 +34,8 @@
 推薦的建立流程使用全域 dotnet tool：
 
 ```bash
-dotnet tool install --global ZYC.Framework.CLI --version 1.6.7
-dotnet tool update --global ZYC.Framework.CLI --version 1.6.7
+dotnet tool install --global ZYC.Framework.CLI --version 1.6.8
+dotnet tool update --global ZYC.Framework.CLI --version 1.6.8
 zyc new MyCompany.Tools --template minimal
 ```
 

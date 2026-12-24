@@ -1,0 +1,263 @@
+﻿<UserControl x:Class="ZYC.Framework.Modules.Mock.UI.TestListStyleView"
+             x:ClassModifier="internal"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:buttons="clr-namespace:ZYC.Framework.Core.Buttons;assembly=ZYC.Framework.Core"
+             xmlns:core="clr-namespace:ZYC.Framework.Core;assembly=ZYC.Framework.Core"
+             mc:Ignorable="d"
+             d:DesignHeight="720" d:DesignWidth="1280"
+             DataContext="{Binding RelativeSource={RelativeSource Self}}">
+    <UserControl.Resources>
+        <DataTemplate x:Key="NavigationItemTemplate">
+            <Grid Margin="4">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <core:HybridIcon Icon="FolderOutline"
+                                 Style="{StaticResource HybridIcon16Style}" />
+                <TextBlock Grid.Column="1"
+                           Margin="8,0,0,0"
+                           VerticalAlignment="Center"
+                           Text="{Binding Name}"
+                           TextTrimming="CharacterEllipsis" />
+            </Grid>
+        </DataTemplate>
+
+        <!--  Same shape as the ModuleManager / WebView2Scripts card lists.  -->
+        <DataTemplate x:Key="CardItemTemplate">
+            <Grid Margin="8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="40" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <core:HybridIcon Width="24"
+                                 Height="24"
+                                 FontSize="16"
+                                 HorizontalAlignment="Center"
+                                 VerticalAlignment="Top"
+                                 Icon="PuzzleOutline" />
+                <StackPanel Grid.Column="1"
+                            Margin="8,0,0,0">
+                    <TextBlock Text="{Binding Name}"
+                               TextTrimming="CharacterEllipsis" />
+                    <TextBlock Margin="0,4,0,0"
+                               Opacity="0.72"
+                               Text="{Binding Path}"
+                               TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+                <buttons:IconButton Grid.Column="2"
+                                    Margin="8,0,0,0"
+                                    VerticalAlignment="Top"
+                                    Kind="OpenInNew"
+                                    Text="Open" />
+            </Grid>
+        </DataTemplate>
+
+        <DataTemplate x:Key="ThreadItemTemplate">
+            <Grid Margin="4">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <core:HybridIcon Icon="MessageOutline"
+                                 Style="{StaticResource HybridIcon16Style}" />
+                <TextBlock Grid.Column="1"
+                           Margin="8,0,0,0"
+                           VerticalAlignment="Center"
+                           Text="{Binding Name}"
+                           TextTrimming="CharacterEllipsis" />
+                <TextBlock Grid.Column="2"
+                           Margin="16,0,0,0"
+                           VerticalAlignment="Center"
+                           Text="{Binding Updated}" />
+            </Grid>
+        </DataTemplate>
+
+        <DataTemplate x:Key="NameCellTemplate">
+            <StackPanel Margin="4"
+                        Orientation="Horizontal">
+                <core:HybridIcon Icon="PuzzleOutline"
+                                 Style="{StaticResource HybridIcon16Style}" />
+                <TextBlock Margin="8,0,0,0"
+                           VerticalAlignment="Center"
+                           Text="{Binding Name}" />
+            </StackPanel>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Margin="0,0,16,8"
+                       Text="ListBox (Navigation)" />
+            <TextBlock Grid.Column="1"
+                       Margin="0,0,16,8"
+                       Text="ListBox" />
+            <TextBlock Grid.Column="2"
+                       Margin="0,0,16,8"
+                       Text="ListBox (click to open)" />
+            <TextBlock Grid.Column="3"
+                       Margin="0,0,16,8"
+                       Text="DataGrid" />
+            <TextBlock Grid.Column="4"
+                       Margin="0,0,0,8"
+                       Text="ListView" />
+        </Grid>
+
+        <TextBlock Grid.Row="1"
+                   Margin="0,8,0,8"
+                   Text="Enabled" />
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <ListBox Margin="0,0,16,0"
+                     ItemsSource="{Binding Items}"
+                     SelectedIndex="1"
+                     ItemTemplate="{StaticResource NavigationItemTemplate}"
+                     ItemContainerStyle="{StaticResource ZYC.Styles.ListBoxItem.Navigation}"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled" />
+
+            <ListBox Grid.Column="1"
+                     Margin="0,0,16,0"
+                     ItemsSource="{Binding Items}"
+                     SelectedIndex="1"
+                     ItemTemplate="{StaticResource CardItemTemplate}"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled" />
+
+            <ListBox Grid.Column="2"
+                     Margin="0,0,16,0"
+                     ItemsSource="{Binding Items}"
+                     SelectedIndex="1"
+                     ItemTemplate="{StaticResource ThreadItemTemplate}"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled" />
+
+            <DataGrid Grid.Column="3"
+                      Margin="0,0,16,0"
+                      ItemsSource="{Binding Items}"
+                      SelectedIndex="1"
+                      AutoGenerateColumns="False"
+                      HeadersVisibility="Column"
+                      IsReadOnly="True"
+                      SelectionMode="Single"
+                      CanUserReorderColumns="False">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Name"
+                                        Width="*"
+                                        Binding="{Binding Name}" />
+                    <DataGridTextColumn Header="Version"
+                                        Width="Auto"
+                                        Binding="{Binding Version}" />
+                </DataGrid.Columns>
+            </DataGrid>
+
+            <ListView Grid.Column="4"
+                      ItemsSource="{Binding Items}"
+                      SelectedIndex="1">
+                <ListView.View>
+                    <GridView>
+                        <GridViewColumn Width="160"
+                                        Header="Name"
+                                        CellTemplate="{StaticResource NameCellTemplate}" />
+                        <GridViewColumn Width="72"
+                                        Header="Version"
+                                        DisplayMemberBinding="{Binding Version}" />
+                    </GridView>
+                </ListView.View>
+            </ListView>
+        </Grid>
+
+        <TextBlock Grid.Row="3"
+                   Margin="0,16,0,8"
+                   Text="Disabled" />
+        <Grid Grid.Row="4"
+              IsEnabled="False">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <ListBox Margin="0,0,16,0"
+                     ItemsSource="{Binding Items}"
+                     SelectedIndex="1"
+                     ItemTemplate="{StaticResource NavigationItemTemplate}"
+                     ItemContainerStyle="{StaticResource ZYC.Styles.ListBoxItem.Navigation}"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled" />
+
+            <ListBox Grid.Column="1"
+                     Margin="0,0,16,0"
+                     ItemsSource="{Binding Items}"
+                     SelectedIndex="1"
+                     ItemTemplate="{StaticResource CardItemTemplate}"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled" />
+
+            <ListBox Grid.Column="2"
+                     Margin="0,0,16,0"
+                     ItemsSource="{Binding Items}"
+                     SelectedIndex="1"
+                     ItemTemplate="{StaticResource ThreadItemTemplate}"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled" />
+
+            <DataGrid Grid.Column="3"
+                      Margin="0,0,16,0"
+                      ItemsSource="{Binding Items}"
+                      SelectedIndex="1"
+                      AutoGenerateColumns="False"
+                      HeadersVisibility="Column"
+                      IsReadOnly="True"
+                      SelectionMode="Single"
+                      CanUserReorderColumns="False">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Name"
+                                        Width="*"
+                                        Binding="{Binding Name}" />
+                    <DataGridTextColumn Header="Version"
+                                        Width="Auto"
+                                        Binding="{Binding Version}" />
+                </DataGrid.Columns>
+            </DataGrid>
+
+            <ListView Grid.Column="4"
+                      ItemsSource="{Binding Items}"
+                      SelectedIndex="1">
+                <ListView.View>
+                    <GridView>
+                        <GridViewColumn Width="160"
+                                        Header="Name"
+                                        CellTemplate="{StaticResource NameCellTemplate}" />
+                        <GridViewColumn Width="72"
+                                        Header="Version"
+                                        DisplayMemberBinding="{Binding Version}" />
+                    </GridView>
+                </ListView.View>
+            </ListView>
+        </Grid>
+    </Grid>
+</UserControl>

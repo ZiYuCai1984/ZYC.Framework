@@ -10,6 +10,8 @@ using ZYC.Framework.Modules.NuGet.Abstractions;
 
 namespace ZYC.Framework.Modules.ModuleManager.UI;
 
+//TODO-zyc Design flaw: Cannot uninstall when disconnected from the internet
+
 [Register]
 internal sealed partial class NuGetModuleManagerView
 {

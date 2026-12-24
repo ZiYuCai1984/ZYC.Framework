@@ -302,34 +302,55 @@
     <SolidColorBrush x:Key="MahApps.Brushes.WindowButtonCommands.Background.MouseOver" Color="#66DCDCDC"
                      options:Freeze="True" />
 
+    <!--  List tokens: shared by ListBoxItem, ListViewItem and DataGrid (see Styles/Lists.xaml)  -->
+
+    <Color x:Key="ZYC.Colors.List.Hover">#0D000000</Color>
+    <Color x:Key="ZYC.Colors.List.Selected">#338E7CC3</Color>
+    <Color x:Key="ZYC.Colors.List.Selected.Hover">#4D8E7CC3</Color>
+    <Color x:Key="ZYC.Colors.List.Selected.Inactive">#14000000</Color>
+
+    <SolidColorBrush x:Key="ZYC.Brushes.List.Hover" Color="{StaticResource ZYC.Colors.List.Hover}"
+                     options:Freeze="True" />
+    <SolidColorBrush x:Key="ZYC.Brushes.List.Selected" Color="{StaticResource ZYC.Colors.List.Selected}"
+                     options:Freeze="True" />
+    <SolidColorBrush x:Key="ZYC.Brushes.List.Selected.Hover" Color="{StaticResource ZYC.Colors.List.Selected.Hover}"
+                     options:Freeze="True" />
+    <SolidColorBrush x:Key="ZYC.Brushes.List.Selected.Inactive"
+                     Color="{StaticResource ZYC.Colors.List.Selected.Inactive}" 
+                     options:Freeze="True" />
+    <SolidColorBrush x:Key="ZYC.Brushes.List.Indicator" Color="{StaticResource MahApps.Colors.AccentBase}"
+                     options:Freeze="True" />
+    <SolidColorBrush x:Key="ZYC.Brushes.List.Indicator.Inactive" Color="{StaticResource MahApps.Colors.Gray}"
+                     options:Freeze="True" />
+
     <!--  DataGrid brushes  -->
 
     <SolidColorBrush x:Key="MahApps.Brushes.DataGrid.Selection.Background"
-                     Color="{StaticResource MahApps.Colors.Accent}" options:Freeze="True" />
+                     Color="{StaticResource ZYC.Colors.List.Selected}" options:Freeze="True" />
     <SolidColorBrush x:Key="MahApps.Brushes.DataGrid.Selection.Background.Disabled"
                      Color="{StaticResource MahApps.Colors.Gray7}" options:Freeze="True" />
     <SolidColorBrush x:Key="MahApps.Brushes.DataGrid.Selection.Background.Inactive"
-                     Color="{StaticResource MahApps.Colors.Accent3}" options:Freeze="True" />
+                     Color="{StaticResource ZYC.Colors.List.Selected.Inactive}" options:Freeze="True" />
     <SolidColorBrush x:Key="MahApps.Brushes.DataGrid.Selection.Background.MouseOver"
-                     Color="{StaticResource MahApps.Colors.Accent2}" options:Freeze="True" />
+                     Color="{StaticResource ZYC.Colors.List.Hover}" options:Freeze="True" />
     <SolidColorBrush x:Key="MahApps.Brushes.DataGrid.Selection.BorderBrush"
-                     Color="{StaticResource MahApps.Colors.Accent}" options:Freeze="True" />
+                     Color="Transparent" options:Freeze="True" />
     <SolidColorBrush x:Key="MahApps.Brushes.DataGrid.Selection.BorderBrush.Disabled"
                      Color="{StaticResource MahApps.Colors.Gray7}" options:Freeze="True" />
     <SolidColorBrush x:Key="MahApps.Brushes.DataGrid.Selection.BorderBrush.Focus"
-                     Color="{StaticResource MahApps.Colors.Accent}" options:Freeze="True" />
+                     Color="Transparent" options:Freeze="True" />
     <SolidColorBrush x:Key="MahApps.Brushes.DataGrid.Selection.BorderBrush.Inactive"
-                     Color="{StaticResource MahApps.Colors.Accent3}" options:Freeze="True" />
+                     Color="Transparent" options:Freeze="True" />
     <SolidColorBrush x:Key="MahApps.Brushes.DataGrid.Selection.BorderBrush.MouseOver"
-                     Color="{StaticResource MahApps.Colors.Accent2}" options:Freeze="True" />
+                     Color="Transparent" options:Freeze="True" />
     <SolidColorBrush x:Key="MahApps.Brushes.DataGrid.Selection.Text"
-                     Color="{StaticResource MahApps.Colors.IdealForeground}" options:Freeze="True" />
+                     Color="{StaticResource MahApps.Colors.ThemeForeground}" options:Freeze="True" />
     <SolidColorBrush x:Key="MahApps.Brushes.DataGrid.Selection.Text.Disabled"
                      Color="{StaticResource MahApps.Colors.Gray1}" options:Freeze="True" />
     <SolidColorBrush x:Key="MahApps.Brushes.DataGrid.Selection.Text.Inactive"
                      Color="{StaticResource MahApps.Colors.ThemeForeground}" options:Freeze="True" />
     <SolidColorBrush x:Key="MahApps.Brushes.DataGrid.Selection.Text.MouseOver"
-                     Color="{StaticResource MahApps.Colors.IdealForeground}" options:Freeze="True" />
+                     Color="{StaticResource MahApps.Colors.ThemeForeground}" options:Freeze="True" />
 
     <SolidColorBrush x:Key="MahApps.Brushes.DataGridColumnHeader.Background"
                      Color="{StaticResource MahApps.Colors.ThemeBackground}" options:Freeze="True" />

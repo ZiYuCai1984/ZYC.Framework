@@ -1,0 +1,155 @@
+﻿<page:PageBase x:Class="ZYC.Framework.Modules.Codex.UI.CodexRpcLogView"
+               x:ClassModifier="internal"
+               xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+               xmlns:page="clr-namespace:ZYC.Framework.Core.Page;assembly=ZYC.Framework.Core"
+               xmlns:core="clr-namespace:ZYC.Framework.Core;assembly=ZYC.Framework.Core"
+               xmlns:buttons="clr-namespace:ZYC.Framework.Core.Buttons;assembly=ZYC.Framework.Core"
+               xmlns:converters="clr-namespace:ZYC.Framework.Core.Converters;assembly=ZYC.Framework.Core"
+               xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls"
+               xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
+               xmlns:ui="clr-namespace:ZYC.Framework.Modules.Codex.UI"
+               Title="RPC Log"
+               DataContext="{Binding RelativeSource={RelativeSource Self}}">
+    <page:PageBase.HeaderAdditionContent>
+        <StackPanel HorizontalAlignment="Right"
+                    VerticalAlignment="Center"
+                    Orientation="Horizontal">
+            <ComboBox Width="200"
+                      Height="24"
+                      DisplayMemberPath="Title"
+                      ItemsSource="{Binding ThreadOptions}"
+                      SelectedItem="{Binding SelectedThreadOption,Mode=TwoWay}" />
+            <TextBox Width="200"
+                     Height="24"
+                     Margin="16 0 0 0"
+                     mah:TextBoxHelper.Watermark="Method"
+                     Style="{DynamicResource MahApps.Styles.TextBox.Search}"
+                     Text="{Binding MethodFilter,UpdateSourceTrigger=PropertyChanged}" />
+            <CheckBox Margin="16 0 0 0"
+                      VerticalAlignment="Center"
+                      Content="Deltas"
+                      IsChecked="{Binding ShowDeltas}" />
+            <CheckBox Margin="16 0 0 0"
+                      VerticalAlignment="Center"
+                      Content="Pause"
+                      IsChecked="{Binding IsPaused}" />
+            <buttons:IconButton Margin="16 0 0 0"
+                                Kind="TrashCanOutline"
+                                Text="Clear"
+                                Click="OnClearClick" />
+        </StackPanel>
+    </page:PageBase.HeaderAdditionContent>
+
+    <core:SplitView Margin="0 8 0 0"
+                    Ratio="0.55"
+                    MinLeftWidth="360"
+                    MinRightWidth="320">
+        <core:SplitView.LeftContent>
+            <ListBox x:Name="ExchangesList"
+                     ItemsSource="{Binding ExchangesView}"
+                     SelectedItem="{Binding SelectedExchange,Mode=TwoWay}"
+                     ItemContainerStyle="{StaticResource ZYC.Styles.ListBoxItem.Navigation}"
+                     VirtualizingPanel.IsVirtualizing="True"
+                     VirtualizingPanel.VirtualizationMode="Recycling"
+                     VirtualizingPanel.ScrollUnit="Pixel"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                     ScrollViewer.ScrollChanged="OnExchangesScrollChanged">
+                <ListBox.ItemTemplate>
+                    <DataTemplate DataType="{x:Type ui:CodexRpcExchange}">
+                        <Grid Margin="4 2">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <iconPacks:PackIconMaterial x:Name="DirectionIcon"
+                                                        Width="12"
+                                                        Height="12"
+                                                        VerticalAlignment="Center"
+                                                        Kind="ArrowTopRight" />
+                            <TextBlock Grid.Column="1"
+                                       Margin="8 0 0 0"
+                                       FontFamily="Consolas"
+                                       Opacity="0.72"
+                                       Text="{Binding Message.Timestamp,StringFormat='{}{0:HH:mm:ss.fff}'}" />
+                            <TextBlock Grid.Column="2"
+                                       Margin="8 0 0 0"
+                                       FontFamily="Consolas"
+                                       TextTrimming="CharacterEllipsis"
+                                       Text="{Binding Method}" />
+                            <TextBlock Grid.Column="3"
+                                       Margin="8 0 0 0"
+                                       FontFamily="Consolas"
+                                       Opacity="0.72"
+                                       Text="{Binding Message.Id}" />
+                            <TextBlock x:Name="ResultText"
+                                       Grid.Column="4"
+                                       MinWidth="64"
+                                       Margin="8 0 0 0"
+                                       Opacity="0.72"
+                                       TextAlignment="Right"
+                                       Text="{Binding DurationMilliseconds,StringFormat='{}{0} ms'}" />
+                        </Grid>
+                        <DataTemplate.Triggers>
+                            <DataTrigger Binding="{Binding Message.Direction}" Value="Received">
+                                <Setter TargetName="DirectionIcon" Property="Kind" Value="ArrowBottomLeft" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding IsError}" Value="True">
+                                <Setter TargetName="ResultText" Property="Text" Value="Error" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding Message.Kind}" Value="Invalid">
+                                <Setter TargetName="ResultText" Property="Text" Value="Invalid" />
+                            </DataTrigger>
+                        </DataTemplate.Triggers>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </core:SplitView.LeftContent>
+
+        <core:SplitView.RightContent>
+            <Grid Margin="16 0 0 8"
+                  Visibility="{Binding SelectedExchange,Converter={converters:NullToVisibilityConverter}}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock VerticalAlignment="Center"
+                               Opacity="0.72"
+                               Text="{Binding SelectedExchange.Message.Connection,StringFormat='Connection {0}'}" />
+                    <TextBlock Grid.Column="1"
+                               Margin="16 0 0 0"
+                               VerticalAlignment="Center"
+                               FontFamily="Consolas"
+                               Opacity="0.72"
+                               TextTrimming="CharacterEllipsis"
+                               Text="{Binding SelectedExchange.ThreadId}" />
+                    <buttons:IconButton Grid.Column="2"
+                                        Margin="8 0 0 0"
+                                        Kind="ContentCopy"
+                                        Text="Copy"
+                                        Click="OnCopyClick" />
+                </Grid>
+
+                <TextBox Grid.Row="1"
+                         Margin="0 8 0 0"
+                         FontFamily="Consolas"
+                         IsReadOnly="True"
+                         TextWrapping="NoWrap"
+                         VerticalContentAlignment="Top"
+                         HorizontalScrollBarVisibility="Auto"
+                         VerticalScrollBarVisibility="Auto"
+                         Text="{Binding SelectedExchange.DetailText,Mode=OneWay}" />
+            </Grid>
+        </core:SplitView.RightContent>
+    </core:SplitView>
+</page:PageBase>

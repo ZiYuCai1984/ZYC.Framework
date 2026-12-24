@@ -18,7 +18,6 @@ public partial class SplitView : IDisposable
         Disposing = true;
 
         Loaded -= OnLoaded;
-        Unloaded -= OnUnloaded;
 
         LeftContent?.TryDispose();
         RightContent?.TryDispose();

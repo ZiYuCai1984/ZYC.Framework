@@ -1,0 +1,121 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:core="clr-namespace:ZYC.Framework.Core"
+                    xmlns:page="clr-namespace:ZYC.Framework.Core.Page"
+                    xmlns:wpf="clr-namespace:Emoji.Wpf;assembly=Emoji.Wpf">
+
+    <Style TargetType="{x:Type core:SplitView}">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type core:SplitView}">
+                    <Border Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            Padding="{TemplateBinding Padding}"
+                            SnapsToDevicePixels="True">
+                        <!-- Rows/columns and part placement are built in code (SplitView.BuildLayout). -->
+                        <Grid x:Name="PART_Root">
+                            <ContentPresenter x:Name="PART_LeftPresenter"
+                                              Content="{TemplateBinding LeftContent}"
+                                              SnapsToDevicePixels="True" />
+
+                            <GridSplitter x:Name="PART_Splitter"
+                                          Background="Transparent"
+                                          FocusVisualStyle="{x:Null}"
+                                          ContextMenuService.IsEnabled="{TemplateBinding IsSplitterLockContextMenuEnabled}"
+                                          Tag="{Binding RelativeSource={RelativeSource TemplatedParent}}"
+                                          ShowsPreview="False">
+                                <GridSplitter.ContextMenu>
+                                    <!-- ContextMenu is a separate tree: reach the SplitView through PlacementTarget.Tag. -->
+                                    <ContextMenu>
+                                        <MenuItem Header="Lock Splitter Drag"
+                                                  IsCheckable="True"
+                                                  IsChecked="{Binding PlacementTarget.Tag.IsSplitterLocked, RelativeSource={RelativeSource AncestorType=ContextMenu}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                    </ContextMenu>
+                                </GridSplitter.ContextMenu>
+                            </GridSplitter>
+
+                            <Border x:Name="PART_SplitterVisual"
+                                    IsHitTestVisible="False"
+                                    CornerRadius="1"
+                                    Background="{DynamicResource MahApps.Brushes.Control.Border}"
+                                    Opacity="0.35"
+                                    SnapsToDevicePixels="True" />
+
+                            <ContentPresenter x:Name="PART_RightPresenter"
+                                              Content="{TemplateBinding RightContent}"
+                                              SnapsToDevicePixels="True" />
+                        </Grid>
+                    </Border>
+
+                    <!-- Later triggers take precedence over earlier ones. -->
+                    <ControlTemplate.Triggers>
+                        <Trigger SourceName="PART_Splitter" Property="IsMouseOver" Value="True">
+                            <Setter TargetName="PART_SplitterVisual" Property="Background" Value="{DynamicResource MahApps.Brushes.Validation4}" />
+                            <Setter TargetName="PART_SplitterVisual" Property="Opacity" Value="0.85" />
+                        </Trigger>
+                        <Trigger SourceName="PART_Splitter" Property="IsDragging" Value="True">
+                            <Setter TargetName="PART_SplitterVisual" Property="Background" Value="{DynamicResource MahApps.Brushes.Validation4}" />
+                            <Setter TargetName="PART_SplitterVisual" Property="Opacity" Value="1" />
+                        </Trigger>
+                        <Trigger Property="IsSplitterLocked" Value="True">
+                            <Setter TargetName="PART_SplitterVisual" Property="Background" Value="{DynamicResource MahApps.Brushes.Validation3}" />
+                            <Setter TargetName="PART_SplitterVisual" Property="Opacity" Value="0.8" />
+                        </Trigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="IsSplitterLocked" Value="True" />
+                                <Condition SourceName="PART_Splitter" Property="IsMouseOver" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="PART_SplitterVisual" Property="Background" Value="{DynamicResource MahApps.Brushes.Validation2}" />
+                            <Setter TargetName="PART_SplitterVisual" Property="Opacity" Value="1" />
+                        </MultiTrigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="{x:Type page:PageBase}">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type page:PageBase}">
+                    <Border Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            Padding="{TemplateBinding Padding}"
+                            SnapsToDevicePixels="True">
+                        <Grid Margin="16,0,16,0">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+
+                            <Grid Height="48">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+
+                                <wpf:TextBlock VerticalAlignment="Center"
+                                               FontSize="16"
+                                               FontWeight="Bold"
+                                               Text="{TemplateBinding Title}" />
+
+                                <ContentPresenter Grid.Column="1"
+                                                  Content="{TemplateBinding HeaderAdditionContent}" />
+                            </Grid>
+
+                            <Separator Grid.Row="1" />
+
+                            <ContentPresenter Grid.Row="2"
+                                              Content="{TemplateBinding BodyContent}" />
+                        </Grid>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+</ResourceDictionary>

@@ -80,7 +80,7 @@ Create a module-owned `IMainMenuItemsProvider` only when the module needs a pare
 
 ## Window Title
 
-Use `IWindowTitleManager` for compact command-style title-bar buttons and `IWindowTitleExtendManager` for richer title-bar content. Extension items implement `IWindowTitleExtendItem` and return the view object that should be displayed in the title bar.
+Use `IWindowTitleManager` for compact command-style title-bar buttons and `IWindowTitleExtendManager` for richer title-bar content. Extension items implement `IWindowTitleExtendItem` and return the view object that should be displayed in the title bar. Override `Order` to position an item: lower values appear further left, and items with equal values keep their registration order.
 
 ```csharp
 public override Task LoadAsync(ILifetimeScope lifetimeScope)
@@ -353,7 +353,7 @@ public override Task LoadAsync(ILifetimeScope lifetimeScope)
 
 ## ウィンドウ タイトル
 
-コンパクトな command-style title-bar buttons には `IWindowTitleManager`、よりリッチな title-bar content には `IWindowTitleExtendManager` を使います。Extension item は `IWindowTitleExtendItem` を実装し、タイトルバーに表示する view object を返します。
+コンパクトな command-style title-bar buttons には `IWindowTitleManager`、よりリッチな title-bar content には `IWindowTitleExtendManager` を使います。Extension item は `IWindowTitleExtendItem` を実装し、タイトルバーに表示する view object を返します。`Order` を override すると位置を指定できます。値が小さいほど左に表示され、同じ値の item は登録順を保ちます。
 
 ```csharp
 public override Task LoadAsync(ILifetimeScope lifetimeScope)
@@ -626,7 +626,7 @@ public override Task LoadAsync(ILifetimeScope lifetimeScope)
 
 ## 窗口标题栏
 
-紧凑的 command-style title-bar buttons 使用 `IWindowTitleManager`；更丰富的标题栏内容使用 `IWindowTitleExtendManager`。扩展项实现 `IWindowTitleExtendItem`，并返回要显示在标题栏中的 view object。
+紧凑的 command-style title-bar buttons 使用 `IWindowTitleManager`；更丰富的标题栏内容使用 `IWindowTitleExtendManager`。扩展项实现 `IWindowTitleExtendItem`，并返回要显示在标题栏中的 view object。重写 `Order` 可以指定位置：值越小越靠左，值相同的项保持注册顺序。
 
 ```csharp
 public override Task LoadAsync(ILifetimeScope lifetimeScope)
@@ -899,7 +899,7 @@ public override Task LoadAsync(ILifetimeScope lifetimeScope)
 
 ## 視窗標題列
 
-緊湊的 command-style title-bar buttons 使用 `IWindowTitleManager`；較豐富的標題列內容使用 `IWindowTitleExtendManager`。擴充項實作 `IWindowTitleExtendItem`，並回傳要顯示在標題列中的 view object。
+緊湊的 command-style title-bar buttons 使用 `IWindowTitleManager`；較豐富的標題列內容使用 `IWindowTitleExtendManager`。擴充項實作 `IWindowTitleExtendItem`，並回傳要顯示在標題列中的 view object。覆寫 `Order` 可以指定位置：值越小越靠左，值相同的項目保持註冊順序。
 
 ```csharp
 public override Task LoadAsync(ILifetimeScope lifetimeScope)
@@ -1172,7 +1172,7 @@ public override Task LoadAsync(ILifetimeScope lifetimeScope)
 
 ## 창 제목 표시줄
 
-컴팩트한 command-style title-bar buttons에는 `IWindowTitleManager`를, 더 풍부한 title-bar content에는 `IWindowTitleExtendManager`를 사용합니다. Extension item은 `IWindowTitleExtendItem`을 구현하고 제목 표시줄에 표시할 view object를 반환합니다.
+컴팩트한 command-style title-bar buttons에는 `IWindowTitleManager`를, 더 풍부한 title-bar content에는 `IWindowTitleExtendManager`를 사용합니다. Extension item은 `IWindowTitleExtendItem`을 구현하고 제목 표시줄에 표시할 view object를 반환합니다. `Order`를 override하면 위치를 지정할 수 있습니다. 값이 작을수록 왼쪽에 표시되며, 값이 같은 item은 등록 순서를 유지합니다.
 
 ```csharp
 public override Task LoadAsync(ILifetimeScope lifetimeScope)

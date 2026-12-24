@@ -9,4 +9,10 @@ public interface IWindowTitleExtendItem
     ///     Gets the visual element or view object to be displayed in the title bar area.
     /// </summary>
     object View { get; }
+
+    /// <summary>
+    ///     Gets the sorting weight for this item within the title bar extension area.
+    ///     Lower values position the item further to the left; items with equal values keep their registration order.
+    /// </summary>
+    int Order => 0;
 }

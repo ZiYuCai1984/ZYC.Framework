@@ -613,9 +613,8 @@ internal partial class TabManager : ITabManager
                 }
 
                 factory = item;
-                var existing = item.IsSingle
-                    ? TabItemOwners.FirstOrDefault(t => ReferenceEquals(t.Value, item)).Key
-                    : null;
+                var existing = TabItemOwners.FirstOrDefault(t =>
+                    ReferenceEquals(t.Value, item) && item.CanReuse(t.Key, uri)).Key;
                 if (existing != null)
                 {
                     instance = existing;

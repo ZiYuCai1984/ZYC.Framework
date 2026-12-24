@@ -6,10 +6,9 @@
 public interface ITabItemFactory
 {
     /// <summary>
-    ///     Gets whether this registered factory may have only one open tab across all workspaces.
-    ///     If true, external navigation focuses its existing tab regardless of URI or query parameters,
-    ///     preserving that tab's current URI. If false, external navigation creates a new tab.
-    ///     This value does not control navigation within an existing tab.
+    ///     Gets the default reuse policy for external navigation across all workspaces.
+    ///     A single-instance factory reuses its open tab regardless of the requested URI.
+    ///     A multi-instance factory creates a new tab unless <see cref="CanReuse" /> selects an existing one.
     /// </summary>
     bool IsSingle { get; }
 
@@ -18,6 +17,18 @@ public interface ITabItemFactory
     ///     When multiple factories match the same URI, the one with the highest priority is selected.
     /// </summary>
     int Priority { get; }
+
+    /// <summary>
+    ///     Determines whether an open tab owned by this factory can handle the requested navigation.
+    ///     The default implementation returns <see cref="IsSingle" />.
+    /// </summary>
+    /// <param name="instance">An open tab owned by this factory, with its current URI.</param>
+    /// <param name="uri">The requested URI.</param>
+    /// <returns>True to reuse the tab, or false to continue looking for a match.</returns>
+    bool CanReuse(ITabItemInstance instance, Uri uri)
+    {
+        return IsSingle;
+    }
 
     /// <summary>
     ///     Asynchronously creates a new <see cref="ITabItemInstance" /> using the provided creation context.

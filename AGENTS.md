@@ -29,14 +29,53 @@ It applies to the entire repository unless the user explicitly overrides it.
 - Do not add test projects to this repository unless the user explicitly asks.
 - When reporting verification, distinguish between external tests not being run for the current task and automated tests not existing.
 
-## Naming & Conventions
+## C# Conventions
 - Interfaces: `I` prefix, PascalCase (e.g., `IUpdateManager`).
+- Name constructor-injected dependencies after their declared type. Drop only the conventional `I` prefix of an interface and keep module prefixes and role suffixes. Use camelCase for the parameter and PascalCase for the corresponding property (e.g., `ITabManager tabManager` → `TabManager`, `CodexAccountManager codexAccountManager` → `CodexAccountManager`).
 - Methods: PascalCase; async methods must end with `Async` when returning `Task`/`ValueTask`.
 - Events and DTOs: PascalCase; avoid typos. For TaskManager events, use the pattern `ManagedTask*Event` (e.g., `ManagedTaskCompletedEvent`, `ManagedTaskFaultedEvent`, `ManagedTaskCreationFaultedEvent`).
 - Namespaces: file-scoped; match folder structure where practical.
 - Avoid adding `sealed` unless it is required for correctness, API contract, or an explicit user request.
 - Do NOT write calls to `ArgumentNullException.ThrowIfNull`.
+- Collections: use arrays (`T[]`) for collection-typed return values, properties, fields, and parameters, including public APIs in `*.Abstractions`; do not use `IReadOnlyCollection<T>` or `IReadOnlyList<T>`. Call `ToArray()` where the collection is produced, so callers get a snapshot rather than a live view such as `Dictionary.Values`.
+- Commands: register with `[RegisterSingleInstance]` unless the command must hold per-instance state. Bind them in XAML with `{markupEx:LifetimeScopeResolve commands:XxxCommand}` rather than injecting them into views; put CanExecute triggers in the command, keyboard shortcuts in `KeyBinding`s, and cross-view refreshes in `IEventAggregator` events.
+- Disposal: when a class owns more than one disposable (owned dependencies, subscriptions, `OnFirstLoaded` handles), collect them in a `private CompositeDisposable CompositeDisposable { get; } = new();` with `.DisposeWith(CompositeDisposable)` where each is assigned or created, and call `CompositeDisposable.Dispose()` in `Dispose`. A `CancellationTokenSource` stays outside it: call `Cancel()` and `Dispose()` on it first, since disposing does not cancel.
 - XML docs: required for public APIs in `*.Abstractions` projects; optional elsewhere.
+
+## XAML & UI
+- Prefer `Grid` or `StackPanel` for WPF layouts. Use `DockPanel` only when its docking behavior is necessary.
+- Keep module XAML focused on layout, data binding, and interaction. Prefer existing framework controls (e.g., `buttons:IconButton`), converters, default styles, and theme resources. Avoid hard-coded colors, font settings, and other visual overrides.
+- Define a local `Style` or replace a `ControlTemplate` only when required behavior cannot be expressed with the framework defaults and bindings. When extending a control style, use `BasedOn` to preserve the default style where available.
+- Lists and grids: rely on the framework list styles (`src/ZYC.Framework/Styles/Lists.xaml`) and the `ZYC.Brushes.List.*` theme tokens. Do not set item selection or hover colors locally.
+  - Master/detail lists whose selection drives another view: `ItemContainerStyle="{StaticResource ZYC.Styles.ListBoxItem.Navigation}"`.
+  - A local `ItemContainerStyle` or `RowStyle` must use `BasedOn` the default style (e.g., `BasedOn="{StaticResource {x:Type ListBoxItem}}"`); without it the item falls back to the system theme.
+  - Use `ListBox` for lists whose items open something on click; reserve `DataGrid` for tabular or editable data.
+- Do not split a view into additional `UserControl`s unless the part is reused elsewhere or the user asks for it.
+- Do NOT add tooltips (`ToolTip`, `ToolTipService.*`) or `AutomationProperties.*` (e.g., `AutomationProperties.Name`, `AutomationProperties.AutomationId`) in XAML or code unless the user explicitly asks for or approves them. Leave existing usages unchanged unless asked.
+
+## UI Text, State & Error Reporting
+Users of this framework are professional developers. Optimize for signal, not hand-holding.
+- UI text: minimal and terse. Do not narrate progress steps (e.g., "Connecting to local Codex…", "Please complete sign-in in the browser"), reassure (e.g., "Credentials are kept"), or restate what a control already shows. Disabling the relevant controls while busy is usually enough; no text beats redundant text.
+- State: expose typed state (`enum`/`bool`) from runtime classes. Do NOT add `string Status`/`StatusText`/`Message` properties that methods assign imperatively. If a label is needed, map state to text in one place (XAML `DataTrigger` or converter), not at each call site.
+- Data the user must act on (e.g., a device code or an auth URL) is state, not status text; keep showing it.
+- Errors: do NOT store exceptions or messages in `Error`/`LastError`/`*Error` properties for binding, and do NOT add error `TextBlock`s or banners. Report failures through `IToastManager`:
+  - Unexpected failures: `ToastManager.PromptException(ex, Logger)` (logs and toasts).
+  - Expected failures and validation: `ToastManager.PromptMessage(ToastMessage.Warn("..."))`.
+  - Show the original exception; do not rewrite it into a friendly message.
+- Where to catch: runtime/service classes let exceptions propagate; do not catch and convert them to strings. Catch once at the user-action boundary (command, event handler) and toast there. For work without a caller (event subscriptions, reconnects), catch and toast at that entry point.
+- User-initiated cancellation is not an error: ignore `OperationCanceledException` silently.
+- Do NOT fire-and-forget (`_ = FooAsync()`) unless the called method handles its own exceptions.
+
+## Language & Localization
+- Write all new UI text, toast and exception messages, log messages, and code comments in English unless the user explicitly asks for another language.
+- Do NOT add localization unless the user explicitly asks for it: no `{localizations:L ...}` markup, `ILocalizationer` calls, or entries in language resource files. Use plain English literals. Leave existing localization usages unchanged unless asked.
+- This does not apply to documentation templates, which follow the Documentation Templates section.
+
+## Reuse Framework Facilities
+- Before adding a dialog, command base, notification surface, converter, control, or helper, search `ZYC.Framework.Abstractions` and `ZYC.Framework.Core` for an existing one and use it.
+- Common entry points: `IToastManager` (notifications), `IDialogManager` (dialogs), `AsyncCommandBase` (async commands), `ZYC.Framework.Core.Converters`, and `buttons:IconButton`.
+
+## Files
 - New files must use `CRLF` line endings and `UTF-8 with BOM` encoding.
 
 ## Documentation Templates

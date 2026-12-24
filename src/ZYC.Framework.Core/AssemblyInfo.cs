@@ -33,6 +33,11 @@ using System.Windows.Markup;
 [assembly: InternalsVisibleTo("ZYC.Framework")]
 [assembly: InternalsVisibleTo("ZYC.Framework.CLI")]
 
+// Default control templates live in Themes/Generic.xaml of this assembly.
+[assembly: System.Windows.ThemeInfo(
+    System.Windows.ResourceDictionaryLocation.None,
+    System.Windows.ResourceDictionaryLocation.SourceAssembly)]
+
 
 namespace ZYC.Framework.Core;
 

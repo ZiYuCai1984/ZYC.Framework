@@ -1,0 +1,17 @@
+﻿<UserControl x:Class="ZYC.Framework.Modules.Codex.Accounts.UI.CodexUsageStatusBarItemView"
+             x:ClassModifier="internal"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:converters="clr-namespace:ZYC.Framework.Core.Converters;assembly=ZYC.Framework.Core"
+             Visibility="{Binding HasUsage, Converter={converters:BoolToVisibilityConverter}}"
+             IsEnabled="{Binding IsStale, Converter={converters:BoolInvertConverter}}">
+    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="8 0">
+        <TextBlock Text="Codex remaining" />
+        <TextBlock Margin="12 0 0 0"
+                   Text="{Binding FiveHourRemainingPercent, StringFormat='5h {0}%'}"
+                   Visibility="{Binding FiveHourRemainingPercent, Converter={converters:NullToVisibilityConverter}}" />
+        <TextBlock Margin="12 0 0 0"
+                   Text="{Binding WeeklyRemainingPercent, StringFormat='Weekly {0}%'}"
+                   Visibility="{Binding WeeklyRemainingPercent, Converter={converters:NullToVisibilityConverter}}" />
+    </StackPanel>
+</UserControl>

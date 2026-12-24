@@ -34,7 +34,8 @@
                 <ListBox x:Name="LayoutsListBox"
                          BorderThickness="0"
                          ItemsSource="{Binding LayoutItems}"
-                         SelectedItem="{Binding SelectedLayout, Mode=TwoWay}">
+                         SelectedItem="{Binding SelectedLayout, Mode=TwoWay}"
+                         ItemContainerStyle="{StaticResource ZYC.Styles.ListBoxItem.Navigation}">
                     <ListBox.ItemTemplate>
                         <DataTemplate>
                             <Grid Margin="4">

@@ -1,0 +1,112 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls">
+    <!-- ReSharper disable InconsistentNaming -->
+
+    <!--
+        Framework-wide list and grid styles. Colors come from the ZYC.Brushes.List.* tokens in the theme.
+        DataGrid needs no item style: the theme remaps MahApps.Brushes.DataGrid.Selection.* to the same tokens.
+    -->
+
+    <!--  MahApps uses one MouseOver brush for every hovered row; keep the selection visible under the pointer.  -->
+    <Style x:Key="ZYC.Styles.DataGridRow"
+           TargetType="{x:Type DataGridRow}"
+           BasedOn="{StaticResource MahApps.Styles.DataGridRow}">
+        <Style.Triggers>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="IsSelected" Value="True" />
+                    <Condition Property="IsMouseOver" Value="True" />
+                </MultiTrigger.Conditions>
+                <Setter Property="Background" Value="{DynamicResource ZYC.Brushes.List.Selected.Hover}" />
+            </MultiTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <!--  Fluent's DataGrid style has no focus visual; MahApps.Styles.DataGrid does not carry that over.
+          The grid is not a tab stop and only catches focus when the focused cell is removed.  -->
+    <Style TargetType="{x:Type DataGrid}"
+           BasedOn="{StaticResource MahApps.Styles.DataGrid}">
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="RowStyle" Value="{StaticResource ZYC.Styles.DataGridRow}" />
+    </Style>
+
+    <!--
+        Fluent defines an implicit DataGridColumnHeader style, which wins over the ColumnHeaderStyle
+        set by MahApps.Styles.DataGrid. Restore the MahApps header so it matches GridViewColumnHeader,
+        which has no bottom border.
+    -->
+    <Style TargetType="{x:Type DataGridColumnHeader}"
+           BasedOn="{StaticResource MahApps.Styles.DataGridColumnHeader}">
+        <Setter Property="BorderThickness" Value="0" />
+    </Style>
+
+    <!--  MahApps upper-cases column headers by default.  -->
+    <CharacterCasing x:Key="MahApps.CharacterCasing.DataGridColumnHeader">Normal</CharacterCasing>
+    <CharacterCasing x:Key="MahApps.CharacterCasing.GridViewColumnHeader">Normal</CharacterCasing>
+
+    <!--  Default for every ListBox. Extend with BasedOn="{StaticResource {x:Type ListBoxItem}}".  -->
+    <Style TargetType="{x:Type ListBoxItem}"
+           BasedOn="{StaticResource MahApps.Styles.ListBoxItem}">
+        <Setter Property="mah:ItemHelper.HoverBackgroundBrush" Value="{DynamicResource ZYC.Brushes.List.Hover}" />
+        <Setter Property="mah:ItemHelper.SelectedBackgroundBrush"
+                Value="{DynamicResource ZYC.Brushes.List.Selected.Inactive}" />
+        <Setter Property="mah:ItemHelper.SelectedForegroundBrush" Value="{DynamicResource MahApps.Brushes.Text}" />
+        <Setter Property="mah:ItemHelper.ActiveSelectionBackgroundBrush"
+                Value="{DynamicResource ZYC.Brushes.List.Selected}" />
+        <Setter Property="mah:ItemHelper.ActiveSelectionForegroundBrush"
+                Value="{DynamicResource MahApps.Brushes.Text}" />
+        <Setter Property="mah:ItemHelper.HoverSelectedBackgroundBrush"
+                Value="{DynamicResource ZYC.Brushes.List.Selected.Hover}" />
+        <Setter Property="mah:ItemHelper.HoverSelectedForegroundBrush"
+                Value="{DynamicResource MahApps.Brushes.Text}" />
+        <Setter Property="mah:ItemHelper.DisabledSelectedBackgroundBrush"
+                Value="{DynamicResource ZYC.Brushes.List.Selected.Inactive}" />
+        <Setter Property="mah:ItemHelper.DisabledSelectedForegroundBrush"
+                Value="{DynamicResource MahApps.Brushes.Gray}" />
+    </Style>
+
+    <!--  Master/detail lists whose selection drives another view: adds a left selection indicator.  -->
+    <Style x:Key="ZYC.Styles.ListBoxItem.Navigation"
+           TargetType="{x:Type ListBoxItem}"
+           BasedOn="{StaticResource {x:Type ListBoxItem}}">
+        <Setter Property="BorderThickness" Value="3,0,0,0" />
+        <Setter Property="BorderBrush" Value="{DynamicResource MahApps.Brushes.Transparent}" />
+        <Setter Property="mah:ItemHelper.SelectedBorderBrush"
+                Value="{DynamicResource ZYC.Brushes.List.Indicator.Inactive}" />
+        <Setter Property="mah:ItemHelper.ActiveSelectionBorderBrush"
+                Value="{DynamicResource ZYC.Brushes.List.Indicator}" />
+        <Setter Property="mah:ItemHelper.HoverSelectedBorderBrush"
+                Value="{DynamicResource ZYC.Brushes.List.Indicator}" />
+    </Style>
+
+    <!--  Default for every ListView (including GridView).  -->
+    <Style TargetType="{x:Type ListViewItem}"
+           BasedOn="{StaticResource MahApps.Styles.ListViewItem}">
+        <Setter Property="mah:ItemHelper.HoverBackgroundBrush" Value="{DynamicResource ZYC.Brushes.List.Hover}" />
+        <Setter Property="mah:ItemHelper.HoverBorderBrush" Value="{DynamicResource MahApps.Brushes.Transparent}" />
+        <Setter Property="mah:ItemHelper.SelectedBackgroundBrush"
+                Value="{DynamicResource ZYC.Brushes.List.Selected.Inactive}" />
+        <Setter Property="mah:ItemHelper.SelectedBorderBrush" Value="{DynamicResource MahApps.Brushes.Transparent}" />
+        <Setter Property="mah:ItemHelper.SelectedForegroundBrush" Value="{DynamicResource MahApps.Brushes.Text}" />
+        <Setter Property="mah:ItemHelper.ActiveSelectionBackgroundBrush"
+                Value="{DynamicResource ZYC.Brushes.List.Selected}" />
+        <Setter Property="mah:ItemHelper.ActiveSelectionBorderBrush"
+                Value="{DynamicResource MahApps.Brushes.Transparent}" />
+        <Setter Property="mah:ItemHelper.ActiveSelectionForegroundBrush"
+                Value="{DynamicResource MahApps.Brushes.Text}" />
+        <Setter Property="mah:ItemHelper.HoverSelectedBackgroundBrush"
+                Value="{DynamicResource ZYC.Brushes.List.Selected.Hover}" />
+        <Setter Property="mah:ItemHelper.HoverSelectedBorderBrush"
+                Value="{DynamicResource MahApps.Brushes.Transparent}" />
+        <Setter Property="mah:ItemHelper.HoverSelectedForegroundBrush"
+                Value="{DynamicResource MahApps.Brushes.Text}" />
+        <Setter Property="mah:ItemHelper.DisabledSelectedBackgroundBrush"
+                Value="{DynamicResource ZYC.Brushes.List.Selected.Inactive}" />
+        <Setter Property="mah:ItemHelper.DisabledSelectedBorderBrush"
+                Value="{DynamicResource MahApps.Brushes.Transparent}" />
+        <Setter Property="mah:ItemHelper.DisabledSelectedForegroundBrush"
+                Value="{DynamicResource MahApps.Brushes.Gray}" />
+    </Style>
+
+</ResourceDictionary>

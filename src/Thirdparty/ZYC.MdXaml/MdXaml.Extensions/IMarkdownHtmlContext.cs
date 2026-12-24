@@ -1,4 +1,5 @@
-﻿using System.Windows.Input;
+﻿using System.Windows.Documents;
+using System.Windows.Input;
 
 namespace ZYC.MdXaml.MdXaml.Extensions;
 
@@ -12,4 +13,8 @@ internal interface IMarkdownHtmlContext
     ICommand? HyperlinkCommand { get; }
     HyperLinkClickCallback? OnHyperLinkClicked { get; }
     bool DisabledContextMenu { get; }
+    bool DisabledTag { get; }
+
+    // Builds a block like a fenced code block; null when the engine cannot.
+    Block? CreateCodeBlock(string code);
 }

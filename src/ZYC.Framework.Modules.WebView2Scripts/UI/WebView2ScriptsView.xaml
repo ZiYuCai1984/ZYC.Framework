@@ -43,12 +43,8 @@
                              SelectedItem="{Binding SelectedScript,Mode=TwoWay}"
                              ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                              ScrollViewer.VerticalScrollBarVisibility="Auto"
-                             Loaded="OnScriptsListBoxLoaded">
-                        <ListBox.ItemContainerStyle>
-                            <Style TargetType="ListBoxItem">
-                                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-                            </Style>
-                        </ListBox.ItemContainerStyle>
+                             Loaded="OnScriptsListBoxLoaded"
+                             ItemContainerStyle="{StaticResource ZYC.Styles.ListBoxItem.Navigation}">
                         <ListBox.ItemTemplate>
                             <DataTemplate>
                                 <Grid Margin="8">

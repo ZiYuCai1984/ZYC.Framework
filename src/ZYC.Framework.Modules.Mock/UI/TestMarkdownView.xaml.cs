@@ -17,6 +17,10 @@ public partial class TestMarkdownView
 
         **bold** *italic* ~~strikethrough~~ `inline code` 😀 Flags: 🇨🇳 🇺🇸 🇯🇵 ZWJ sequence: 👨‍👩‍👧‍👦 ☀️
 
+        Nested, no stray asterisks or tildes: **edit `Foo.cs`** / **[bold link](https://example.com)** / *see `x` here* / ~~drop `y`~~ / **✅ done** / **<kbd>Ctrl</kbd>+C** / ***`both`***
+
+        Text, not emoji: ✓ ✗ ★ ❯ © ™ ✔ ▶ ⚠ / Emoji: ⚠️ ❤️ ✅ :+1:
+
         - List item one
         - List item two
 
@@ -32,6 +36,12 @@ public partial class TestMarkdownView
         <p align="center">Centered paragraph, <b>HTML bold</b>, <a href="https://example.com" title="tooltip">HTML link (should be clickable)</a></p>
 
         Entity decoding: <span>&amp;lt;</span> (should display the four characters &lt; rather than <)
+
+        HTML code and keys, same look as Markdown: <code>Foo.cs</code> vs `Foo.cs` / press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>
+
+        <pre><code>// HTML pre block, same view as a fenced code block
+        Console.WriteLine("Hello");
+        </code></pre>
 
         <details>
         <summary>Click to expand details</summary>

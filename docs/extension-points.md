@@ -80,7 +80,7 @@ Create a module-owned `IMainMenuItemsProvider` only when the module needs a pare
 
 ## Window Title
 
-Use `IWindowTitleManager` for compact command-style title-bar buttons and `IWindowTitleExtendManager` for richer title-bar content. Extension items implement `IWindowTitleExtendItem` and return the view object that should be displayed in the title bar.
+Use `IWindowTitleManager` for compact command-style title-bar buttons and `IWindowTitleExtendManager` for richer title-bar content. Extension items implement `IWindowTitleExtendItem` and return the view object that should be displayed in the title bar. Override `Order` to position an item: lower values appear further left, and items with equal values keep their registration order.
 
 ```csharp
 public override Task LoadAsync(ILifetimeScope lifetimeScope)

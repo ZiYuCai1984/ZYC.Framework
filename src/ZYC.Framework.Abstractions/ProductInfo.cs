@@ -45,7 +45,7 @@ public static class ProductInfo
     /// <summary>
     ///     Gets the product version string.
     /// </summary>
-    public static string Version => "1.6.7";
+    public static string Version => "1.6.8";
 
     /// <summary>
     ///     Gets the product description.

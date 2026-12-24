@@ -1,18 +1,22 @@
-﻿using System.ComponentModel;
+﻿using System.Collections;
+using System.ComponentModel;
 using System.Reactive.Disposables;
 using System.Reactive.Disposables.Fluent;
 using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
+using System.Windows.Input;
 using System.Windows.Markup;
 using ZYC.Framework.Abstractions;
-using TextBlock = Emoji.Wpf.TextBlock;
 
 namespace ZYC.Framework.Core.Page;
 
+/// <summary>
+///     Base class for tab pages: a title header with optional additional header content above the body.
+///     The default template lives in Themes/Generic.xaml.
+/// </summary>
 [ContentProperty(nameof(BodyContent))]
-public abstract class PageBase : UserControl, IDisposable, INotifyPropertyChanged
+public abstract class PageBase : Control, IDisposable, INotifyPropertyChanged
 {
     public static readonly DependencyProperty TitleProperty = DependencyProperty.Register(
         nameof(Title), typeof(string),
@@ -21,13 +25,29 @@ public abstract class PageBase : UserControl, IDisposable, INotifyPropertyChange
 
     public static readonly DependencyProperty BodyContentProperty = DependencyProperty.Register(
         nameof(BodyContent), typeof(object),
-        typeof(PageBase)
+        typeof(PageBase),
+        new PropertyMetadata(null, OnLogicalContentChanged)
     );
 
     public static readonly DependencyProperty HeaderAdditionContentProperty = DependencyProperty.Register(
         nameof(HeaderAdditionContent), typeof(object),
-        typeof(PageBase)
+        typeof(PageBase),
+        new PropertyMetadata(null, OnLogicalContentChanged)
     );
+
+    private bool _isLogicalContentLinked;
+
+    static PageBase()
+    {
+        DefaultStyleKeyProperty.OverrideMetadata(typeof(PageBase),
+            new FrameworkPropertyMetadata(typeof(PageBase)));
+
+        // Keep the former UserControl focus defaults so keyboard navigation does not stop on the page itself.
+        FocusableProperty.OverrideMetadata(typeof(PageBase),
+            new FrameworkPropertyMetadata(false));
+        KeyboardNavigation.IsTabStopProperty.OverrideMetadata(typeof(PageBase),
+            new FrameworkPropertyMetadata(false));
+    }
 
     protected PageBase()
     {
@@ -40,31 +60,6 @@ public abstract class PageBase : UserControl, IDisposable, INotifyPropertyChange
         // ReSharper disable once VirtualMemberCallInConstructor
         this.OnFirstLoaded(InternalOnLoaded)
             .DisposeWith(CompositeDisposable);
-
-        var grid = new Grid();
-        grid.Margin = new Thickness(16, 0, 16, 0);
-
-        grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
-
-        grid.Children.Add(GetHeader());
-        var separator = new Separator();
-        separator.SetValue(Grid.RowProperty, 1);
-        grid.Children.Add(separator);
-
-        var contentPresenter = new ContentPresenter();
-        contentPresenter.SetValue(Grid.RowProperty, 2);
-        contentPresenter.SetBinding(
-            ContentPresenter.ContentProperty,
-            new Binding(nameof(BodyContent))
-            {
-                Source = this
-            });
-
-        grid.Children.Add(contentPresenter);
-
-        Content = grid;
     }
 
     public virtual bool SuppressInitializeComponent => false;
@@ -90,6 +85,29 @@ public abstract class PageBase : UserControl, IDisposable, INotifyPropertyChange
 
     protected CompositeDisposable CompositeDisposable { get; } = new();
 
+    protected override IEnumerator LogicalChildren
+    {
+        get
+        {
+            if (!_isLogicalContentLinked)
+            {
+                yield break;
+            }
+
+            // ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract
+            if (HeaderAdditionContent != null)
+            {
+                yield return HeaderAdditionContent;
+            }
+
+            // ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract
+            if (BodyContent != null)
+            {
+                yield return BodyContent;
+            }
+        }
+    }
+
     public virtual void Dispose()
     {
         CompositeDisposable.Dispose();
@@ -97,41 +115,34 @@ public abstract class PageBase : UserControl, IDisposable, INotifyPropertyChange
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
-    private UIElement GetHeader()
+    public override void OnApplyTemplate()
     {
-        var grid = new Grid();
-        grid.Height = 48;
+        base.OnApplyTemplate();
 
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-
-        var textBlock = new TextBlock
+        if (_isLogicalContentLinked)
         {
-            FontWeight = FontWeights.Bold,
-            FontSize = 16,
-            VerticalAlignment = VerticalAlignment.Center
-        };
+            return;
+        }
 
-        textBlock.SetBinding(TextBlock.TextProperty, new Binding(nameof(Title))
+        // Linking is deferred until the template is applied: InitializeComponent runs in the PageBase constructor,
+        // so linking earlier would let bindings inside the contents inherit the page DataContext and evaluate
+        // before the derived constructor has initialized the members they bind to.
+        _isLogicalContentLinked = true;
+        AddLogicalChild(HeaderAdditionContent);
+        AddLogicalChild(BodyContent);
+    }
+
+    private static void OnLogicalContentChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        // Header and body contents are logical children so that ElementName/FindName inside them resolve in the page scope.
+        var page = (PageBase)d;
+        if (!page._isLogicalContentLinked)
         {
-            Source = this
-        });
+            return;
+        }
 
-        grid.Children.Add(textBlock);
-
-
-        var contentPresenter = new ContentPresenter();
-        contentPresenter.SetValue(Grid.ColumnProperty, 1);
-        contentPresenter.SetBinding(
-            ContentPresenter.ContentProperty,
-            new Binding(nameof(HeaderAdditionContent))
-            {
-                Source = this
-            });
-
-        grid.Children.Add(contentPresenter);
-
-        return grid;
+        page.RemoveLogicalChild(e.OldValue);
+        page.AddLogicalChild(e.NewValue);
     }
 
     protected virtual void InternalOnLoaded()
