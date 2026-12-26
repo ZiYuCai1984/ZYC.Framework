@@ -82,6 +82,7 @@ internal class ReportsTabItemFactory : TabItemFactoryBase
 - `TabItemFactoryBase.IsSingle` 기본값은 `true`입니다.
 - `IsSingle = true`이면 등록된 팩터리마다 모든 워크스페이스에 걸쳐 탭이 하나만 존재합니다. 다시 열면 해당 워크스페이스의 기존 탭에 포커스를 주고 현재 URI를 유지합니다. 쿼리 매개변수는 싱글턴 판단에 영향을 주지 않습니다. `zyc://settings?foo=aa`가 열린 상태에서 `zyc://settings`를 열어도 탭은 하나입니다.
 - `IsSingle = false`이면 같은 URI라도 외부에서 열 때마다 새 탭을 만듭니다. 브라우저, 파일 탐색기, 터미널, 텍스트/16진수 편집기 및 텍스트 미리 보기는 여러 인스턴스를 허용합니다. 이 속성은 탭 내부 탐색을 제어하지 않습니다.
+- [Codex](codex.ko.md) 스레드는 예외입니다. `CodexThreadTabItemFactory`는 `IsSingle`을 `false`로 설정하고 `CanReuse`를 재정의해 스레드 ID를 비교합니다. 같은 폴더의 서로 다른 스레드는 별도 탭에 열립니다. **Codex → Recent Threads**에서 이미 열린 스레드를 선택하면 기존 탭으로 이동합니다.
 - 매칭되는 팩터리가 없으면 Host는 내장 Not Found 탭을 엽니다.
 - 생성 또는 로딩 중 예외가 발생하면 Host는 내장 Error 탭을 엽니다.
 

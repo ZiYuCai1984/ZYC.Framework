@@ -37,6 +37,9 @@
 | `BlazorDemo` | Tools 메뉴와 라우팅 탭 | 데스크톱 Host 안의 Blazor 통합을 시연합니다. |
 | `ChromeExtensions` | Extensions 메뉴와 라우팅 탭 | WebBrowser가 사용할 로컬 Chrome Web Store extension packages를 관리합니다. |
 | `CLI` | Tools 메뉴와 터미널 탭 | 내장 터미널을 호스트하고 terminal native dependencies를 로드합니다. |
+| [`Codex`](codex.ko.md) | Codex 메뉴, Home 및 RPC Log 탭 | 로컬에서 `codex app-server`를 시작하고 `ICodexSession`을 통해 연결을 공유합니다. |
+| `Codex.Accounts` | Account 메뉴, 제목 표시줄 및 상태 표시줄 | ChatGPT 로그인을 처리하고 현재 계정과 남은 사용량을 표시합니다. |
+| `Codex.Threads` | Working Directories, Recent Threads, 스레드 탭 및 상태 표시줄 | 폴더별로 스레드를 정리하고, 답변을 실시간으로 표시하며, 파일 변경 내용과 승인 요청을 보여 줍니다. |
 | `FileExplorer` | File 메뉴와 라우팅 탭 | 파일 시스템 탐색 표면을 엽니다. |
 | `FileExplorer.Features` | File menu sub-provider | FileExplorer contracts 위에 recent-path 계열 File 메뉴 기능을 추가합니다. |
 | `HexEditor` | File/Open 메뉴와 라우팅 탭 | 바이너리 파일의 hex/ASCII 보기, 편집, 검색, 저장, 다시 로드 및 외부 변경 감지를 제공합니다. |

@@ -45,6 +45,8 @@ internal class CodexThreadConversation : IDisposable, INotifyPropertyChanged
     /// <summary>The approvals the thread waits for, oldest first; each is removed once it is settled.</summary>
     public ObservableCollection<CodexApprovalItem> Approvals { get; } = [];
 
+    public string? WorkingDirectory { get; private set; }
+
     /// <summary>The thread's title from the read and later renames; null until the thread has been read or renamed.</summary>
     public string? Title
     {
@@ -89,7 +91,10 @@ internal class CodexThreadConversation : IDisposable, INotifyPropertyChanged
 
     private CompositeDisposable Subscriptions { get; } = new();
 
-    private Dictionary<string, CodexThreadItem> ItemsById { get; } = new();
+    private Dictionary<(string TurnId, string ItemId), CodexThreadItem> ItemsById { get; } = new();
+
+    // A thread runs one turn at a time. Its completion may omit both the start time and the items.
+    private (string Id, long? StartedAt)? ActiveTurn { get; set; }
 
     // Notifications received while the history is being read; null once they apply directly.
     private List<CodexNotification>? PendingNotifications { get; set; }
@@ -131,7 +136,9 @@ internal class CodexThreadConversation : IDisposable, INotifyPropertyChanged
             var response = await CodexSession.ReadThreadAsync(threadId, cancellationToken);
             // Set before the pending notifications apply, so a rename received during the read wins.
             Preview = response.Thread.Preview;
-            Title = CodexThreadSummary.FromThread(response.Thread).Title;
+            var summary = CodexThreadSummary.FromThread(response.Thread);
+            WorkingDirectory = summary.WorkingDirectory;
+            Title = summary.Title;
             Model = response.Thread.Model.IsSpecified ? response.Thread.Model.Value : null;
             ReasoningEffort = response.Thread.ReasoningEffort.IsSpecified
                 ? response.Thread.ReasoningEffort.Value
@@ -140,12 +147,7 @@ internal class CodexThreadConversation : IDisposable, INotifyPropertyChanged
             IsTurnRunning = response.Thread.Status is ActiveThreadStatus;
             foreach (var turn in response.Thread.Turns)
             {
-                foreach (var item in turn.Items)
-                {
-                    Show(item);
-                }
-
-                ShowTurnResult(turn);
+                ShowTurn(turn);
             }
         }
         finally
@@ -208,6 +210,7 @@ internal class CodexThreadConversation : IDisposable, INotifyPropertyChanged
     {
         // The turn in progress ends with the connection; its items will not complete.
         EndStreaming();
+        ActiveTurn = null;
         IsTurnRunning = false;
         IsResumed = false;
     }
@@ -218,7 +221,7 @@ internal class CodexThreadConversation : IDisposable, INotifyPropertyChanged
         {
             case ItemStartedNotification2 started:
                 // An item already shown from history restarts empty here; the deltas that follow rebuild it.
-                if (Show(started.Params.Item) is { } startedItem)
+                if (Show(started.Params.TurnId, started.Params.Item, started.Params.StartedAtMs) is { } startedItem)
                 {
                     startedItem.IsStreaming = true;
                 }
@@ -227,7 +230,7 @@ internal class CodexThreadConversation : IDisposable, INotifyPropertyChanged
 
             case ItemCompletedNotification2 completed:
                 // The completed item carries the full content and replaces whatever the deltas built.
-                if (Show(completed.Params.Item) is { } completedItem)
+                if (Show(completed.Params.TurnId, completed.Params.Item) is { } completedItem)
                 {
                     completedItem.IsStreaming = false;
                 }
@@ -235,7 +238,7 @@ internal class CodexThreadConversation : IDisposable, INotifyPropertyChanged
                 break;
 
             case ItemAgentMessageDeltaNotification delta:
-                if (FindStreaming(delta.Params.ItemId) is CodexAgentMessageItem message)
+                if (FindStreaming(delta.Params.TurnId, delta.Params.ItemId) is CodexAgentMessageItem message)
                 {
                     message.Append(delta.Params.Delta);
                 }
@@ -243,21 +246,23 @@ internal class CodexThreadConversation : IDisposable, INotifyPropertyChanged
                 break;
 
             case ItemCommandExecutionOutputDeltaNotification outputDelta:
-                if (FindStreaming(outputDelta.Params.ItemId) is CodexCommandItem command)
+                if (FindStreaming(outputDelta.Params.TurnId, outputDelta.Params.ItemId) is CodexCommandItem command)
                 {
                     command.AppendOutput(outputDelta.Params.Delta);
                 }
 
                 break;
 
-            case TurnStartedNotification2:
+            case TurnStartedNotification2 turnStarted:
                 IsTurnRunning = true;
+                ShowTurn(turnStarted.Params.Turn);
                 break;
 
             case TurnCompletedNotification2 turnCompleted:
                 IsTurnRunning = false;
                 EndStreaming();
-                ShowTurnResult(turnCompleted.Params.Turn);
+                ShowTurn(turnCompleted.Params.Turn);
+                ActiveTurn = null;
                 break;
 
             case ThreadStatusChangedNotification2 statusChanged:
@@ -284,34 +289,34 @@ internal class CodexThreadConversation : IDisposable, INotifyPropertyChanged
         }
     }
 
-    private CodexThreadItem? Show(ThreadItem item)
+    private CodexThreadItem? Show(string turnId, ThreadItem item, long? startedAtMs = null)
     {
         switch (item)
         {
             case UserMessageThreadItem user:
             {
-                var entry = GetOrAdd(user.Id, id => new CodexUserMessageItem(id));
+                var entry = GetOrAdd(turnId, user.Id, id => new CodexUserMessageItem(id));
                 entry.Update(user);
                 return entry;
             }
 
             case AgentMessageThreadItem agent:
             {
-                var entry = GetOrAdd(agent.Id, id => new CodexAgentMessageItem(id));
-                entry.Update(agent);
+                var entry = GetOrAdd(turnId, agent.Id, id => new CodexAgentMessageItem(id));
+                entry.Update(agent, startedAtMs);
                 return entry;
             }
 
             case CommandExecutionThreadItem command:
             {
-                var entry = GetOrAdd(command.Id, id => new CodexCommandItem(id));
+                var entry = GetOrAdd(turnId, command.Id, id => new CodexCommandItem(id));
                 entry.Update(command);
                 return entry;
             }
 
             case FileChangeThreadItem fileChange:
             {
-                var entry = GetOrAdd(fileChange.Id, id => new CodexFileChangeItem(id));
+                var entry = GetOrAdd(turnId, fileChange.Id, id => new CodexFileChangeItem(id));
                 entry.Update(fileChange);
                 return entry;
             }
@@ -322,17 +327,62 @@ internal class CodexThreadConversation : IDisposable, INotifyPropertyChanged
         }
     }
 
-    private void ShowTurnResult(Turn turn)
+    private void ShowTurn(Turn turn)
     {
+        foreach (var item in turn.Items)
+        {
+            Show(turn.Id, item);
+        }
+
+        var startedAt = turn.StartedAt.IsSpecified ? turn.StartedAt.Value : null;
+        if (turn.Status == TurnStatus.InProgress)
+        {
+            ActiveTurn = (turn.Id, startedAt);
+            return;
+        }
+
+        if (ActiveTurn is { } active && active.Id == turn.Id)
+        {
+            startedAt ??= active.StartedAt;
+        }
+
+        var durationMs = turn.DurationMs.IsSpecified ? turn.DurationMs.Value : null;
+        CollapseActivity(turn.Id, startedAt, durationMs);
         if (turn.Status is TurnStatus.Failed or TurnStatus.Interrupted)
         {
-            GetOrAdd(turn.Id, id => new CodexTurnResultItem(id)).Update(turn);
+            GetOrAdd(turn.Id, turn.Id, id => new CodexTurnResultItem(id)).Update(turn);
         }
     }
 
-    private CodexThreadItem? FindStreaming(string itemId)
+    private void CollapseActivity(string turnId, long? startedAt, long? durationMs)
     {
-        return ItemsById.TryGetValue(itemId, out var item) && item.IsStreaming ? item : null;
+        // Only visit this turn's entries. A queued completion can already be reflected in the history.
+        var first = Items.Count;
+        while (first > 0 && ItemsById.ContainsKey((turnId, Items[first - 1].Id)))
+        {
+            first--;
+        }
+
+        var items = Items.Skip(first).ToArray();
+        var grouped = CodexTurnActivityItem.Group(items, startedAt, durationMs);
+        foreach (var item in grouped)
+        {
+            if (item is CodexTurnActivityItem activity)
+            {
+                Items[first] = activity;
+                for (var i = activity.Items.Length - 1; i > 0; i--)
+                {
+                    Items.RemoveAt(first + i);
+                }
+            }
+
+            first++;
+        }
+    }
+
+    private CodexThreadItem? FindStreaming(string turnId, string itemId)
+    {
+        return ItemsById.TryGetValue((turnId, itemId), out var item) && item.IsStreaming ? item : null;
     }
 
     private void EndStreaming()
@@ -343,16 +393,16 @@ internal class CodexThreadConversation : IDisposable, INotifyPropertyChanged
         }
     }
 
-    private T GetOrAdd<T>(string id, Func<string, T> create)
+    private T GetOrAdd<T>(string turnId, string id, Func<string, T> create)
         where T : CodexThreadItem
     {
-        if (ItemsById.TryGetValue(id, out var existing) && existing is T typed)
+        if (ItemsById.TryGetValue((turnId, id), out var existing) && existing is T typed)
         {
             return typed;
         }
 
         var item = create(id);
-        ItemsById[id] = item;
+        ItemsById[(turnId, id)] = item;
         Items.Add(item);
         return item;
     }

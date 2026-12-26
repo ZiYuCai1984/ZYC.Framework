@@ -27,6 +27,7 @@ This page lists the most common failure points in a ZYC.Framework host or module
 | Business data is missing or not saved | Look in `data/<Module>/` in the app root, not `settings/`, then check for `*.corrupt-*` files and the logs. See Business Data Files below. |
 | Aspire resources do not appear | Check that the module registers `IExtensionResourcesProvider` or `ICommandlineResourcesProvider`, and that Aspire is enabled or started. |
 | The embedded terminal fails | Confirm the terminal native DLLs are copied to the expected `runtimes` folders in the output directory. |
+| Codex cannot connect | Check [Codex](#codex) for executable lookup and the `initialize` exchange. |
 | Documentation changes do not appear | Edit files under `src/ZYC.Framework.Build.Doc/Templates`, then regenerate the published docs if needed. |
 
 ## CLI and Project Creation
@@ -189,6 +190,13 @@ runtimes\win-x64\native\Microsoft.Terminal.Control.dll
 
 If they are missing, inspect the package output and copy-local behavior for the CLI module and terminal dependency.
 
+## Codex
+
+- **Signed out but Sign In is missing.** Select **Codex → Account → Refresh**. The host shows **Sign In** after it has read the account and confirmed that no sign-in is pending.
+- **`codex.exe was not found.`** Run `where.exe codex.exe` to check `PATH`. The host looks for the Windows executable, so finding only a `codex.cmd` wrapper on `PATH` is insufficient. It also checks the default global npm installation of `@openai/codex`. Restart the host after changing `PATH`.
+- **The connection closes or initialization times out.** Choose **Codex → Account → Refresh** to retry. In **Codex → RPC Log**, select **Session**, enter `initialize` in **Method**, and inspect the latest request and its response. **Protocol Version** in the Codex menu identifies the protocol the host uses. Run `codex --version` to check the CLI your shell resolves.
+- **The sandbox or approvals differ from `config.toml`.** Check the `sandbox` and `approvalPolicy` fields in `thread/start` or `thread/resume`. The host sends the values from [CodexConfig](codex.md#codexconfig) on both requests.
+
 ## Documentation Templates
 
 The documentation source used by `ZYC.Framework.Build.Doc` lives under:
@@ -220,6 +228,7 @@ If editing a generated root `docs` file appears to work locally but disappears l
 | 業務データが見つからない、または保存されない | `settings/` ではなくアプリ ルートの `data/<Module>/` を確認し、`*.corrupt-*` ファイルとログを確認します。下の「業務データ ファイル」を参照してください。 |
 | Aspire リソースが表示されない | モジュールが `IExtensionResourcesProvider` または `ICommandlineResourcesProvider` を登録しているか、Aspire が有効または開始済みか確認します。 |
 | 組み込みターミナルが失敗する | ターミナルの native DLL が出力ディレクトリの想定された `runtimes` フォルダーにコピーされているか確認します。 |
+| Codex に接続できない | [Codex](#codex) を参照し、実行ファイルの検索先と `initialize` の応答を確認します。 |
 | ドキュメント変更が反映されない | `src/ZYC.Framework.Build.Doc/Templates` 配下を編集し、必要に応じて公開ドキュメントを再生成します。 |
 
 ## CLI とプロジェクト作成
@@ -382,6 +391,13 @@ runtimes\win-x64\native\Microsoft.Terminal.Control.dll
 
 欠落している場合は、CLI モジュールとターミナル依存の package output および copy-local 動作を確認します。
 
+## Codex
+
+- **サインアウト中に Sign In が見当たらない。** **Codex → Account → Refresh** を選びます。アカウント情報の取得が完了し、サインイン手続き中でなければ **Sign In** が表示されます。
+- **`codex.exe was not found.`** `where.exe codex.exe` で `PATH` を確認します。ホストは Windows の実行ファイルを探すため、`PATH` に `codex.cmd` しかない場合は、そこから起動できません。`@openai/codex` の既定の npm グローバルインストール先も検索します。`PATH` を変更したらホストを再起動してください。
+- **接続が切れる、または初期化がタイムアウトする。** **Codex → Account → Refresh** で再接続します。**Codex → RPC Log** で **Session** を選び、**Method** に `initialize` と入力して、直近の要求と応答を確認します。Codex メニューの **Protocol Version** はホスト側のプロトコルのバージョンです。シェルが呼び出す CLI のバージョンは `codex --version` で確認できます。
+- **サンドボックスや承認の動作が `config.toml` と異なる。** `thread/start` または `thread/resume` の `sandbox` と `approvalPolicy` を確認します。ホストはどちらの要求にも [CodexConfig](codex.ja.md#codexconfig) の値を送信します。
+
 ## ドキュメント テンプレート
 
 `ZYC.Framework.Build.Doc` が使うドキュメント ソースは次の場所です。
@@ -413,6 +429,7 @@ src\ZYC.Framework.Build.Doc\Templates
 | 业务数据丢失或未保存 | 查看应用根目录下的 `data/<Module>/`，而不是 `settings/`，再检查是否有 `*.corrupt-*` 文件以及日志。参见下文“业务数据文件”。 |
 | Aspire 资源不显示 | 检查模块是否注册 `IExtensionResourcesProvider` 或 `ICommandlineResourcesProvider`，以及 Aspire 是否已启用或启动。 |
 | 内嵌终端失败 | 确认终端 native DLL 已复制到输出目录中预期的 `runtimes` 文件夹。 |
+| Codex 无法连接 | 参照 [Codex](#codex) 检查可执行文件的查找路径和 `initialize` 的响应。 |
 | 文档修改不显示 | 修改 `src/ZYC.Framework.Build.Doc/Templates` 下的文件，必要时再重新生成发布文档。 |
 
 ## CLI 与项目创建
@@ -575,6 +592,13 @@ runtimes\win-x64\native\Microsoft.Terminal.Control.dll
 
 如果文件缺失，检查 CLI 模块和终端依赖的 package output 与 copy-local 行为。
 
+## Codex
+
+- **未登录却找不到 Sign In。** 选择 **Codex → Account → Refresh**。宿主成功读取账号、确认未登录且没有正在进行的登录请求后，才会显示 **Sign In**。
+- **提示 `codex.exe was not found.`** 用 `where.exe codex.exe` 检查 `PATH`。如果路径里只有 `codex.cmd`，终端能运行 `codex`，宿主仍可能找不到 Windows 可执行文件。宿主还会检查 `@openai/codex` 的默认 npm 全局安装目录。修改 `PATH` 后请重启宿主。
+- **连接中断或初始化超时。** 选择 **Codex → Account → Refresh** 重试。在 **Codex → RPC Log** 中选择 **Session**，在 **Method** 输入 `initialize`，检查最近一次请求及其响应。Codex 菜单中的 **Protocol Version** 表示宿主使用的协议版本。终端实际调用的 CLI 版本可用 `codex --version` 查看。
+- **沙箱或审批行为与 `config.toml` 不一致。** 查看 `thread/start` 或 `thread/resume` 请求中的 `sandbox` 和 `approvalPolicy`。宿主在这两种请求中都会发送 [CodexConfig](codex.zh-CN.md#codexconfig) 的配置值。
+
 ## 文档模板
 
 `ZYC.Framework.Build.Doc` 使用的文档源在：
@@ -606,6 +630,7 @@ src\ZYC.Framework.Build.Doc\Templates
 | 業務資料遺失或未保存 | 查看應用程式根目錄下的 `data/<Module>/`，而不是 `settings/`，再檢查是否有 `*.corrupt-*` 檔案以及記錄。請參閱下文「業務資料檔案」。 |
 | Aspire 資源不顯示 | 檢查模組是否註冊 `IExtensionResourcesProvider` 或 `ICommandlineResourcesProvider`，以及 Aspire 是否已啟用或啟動。 |
 | 內嵌終端失敗 | 確認終端 native DLL 已複製到輸出目錄中預期的 `runtimes` 資料夾。 |
+| Codex 無法連線 | 參閱 [Codex](#codex)，檢查執行檔的搜尋路徑與 `initialize` 的回應。 |
 | 文件修改不顯示 | 修改 `src/ZYC.Framework.Build.Doc/Templates` 下的檔案，必要時再重新產生發佈文件。 |
 
 ## CLI 與專案建立
@@ -768,6 +793,13 @@ runtimes\win-x64\native\Microsoft.Terminal.Control.dll
 
 如果檔案缺失，檢查 CLI 模組和終端依賴的 package output 與 copy-local 行為。
 
+## Codex
+
+- **尚未登入卻找不到 Sign In。** 選取 **Codex → Account → Refresh**。宿主成功讀取帳號、確認尚未登入且沒有進行中的登入要求後，才會顯示 **Sign In**。
+- **出現 `codex.exe was not found.`** 使用 `where.exe codex.exe` 檢查 `PATH`。如果路徑中只有 `codex.cmd`，即使終端機能執行 `codex`，宿主仍可能找不到 Windows 執行檔。宿主也會檢查 `@openai/codex` 的預設 npm 全域安裝目錄。變更 `PATH` 後請重新啟動宿主。
+- **連線中斷或初始化逾時。** 選取 **Codex → Account → Refresh** 重試。在 **Codex → RPC Log** 中選取 **Session**，在 **Method** 輸入 `initialize`，檢查最近一次要求與回應。Codex 選單中的 **Protocol Version** 表示宿主使用的通訊協定版本。可用 `codex --version` 查看終端機實際呼叫的 CLI 版本。
+- **沙箱或核准行為與 `config.toml` 不一致。** 檢查 `thread/start` 或 `thread/resume` 要求中的 `sandbox` 與 `approvalPolicy`。宿主在這兩種要求中都會傳送 [CodexConfig](codex.zh-TW.md#codexconfig) 的設定值。
+
 ## 文件模板
 
 `ZYC.Framework.Build.Doc` 使用的文件來源在：
@@ -799,6 +831,7 @@ src\ZYC.Framework.Build.Doc\Templates
 | 비즈니스 데이터가 없거나 저장되지 않음 | `settings/`가 아니라 앱 루트의 `data/<Module>/`를 확인한 뒤 `*.corrupt-*` 파일과 로그를 확인합니다. 아래의 비즈니스 데이터 파일을 참고하세요. |
 | Aspire 리소스가 보이지 않음 | 모듈이 `IExtensionResourcesProvider` 또는 `ICommandlineResourcesProvider`를 등록했는지, Aspire가 활성화 또는 시작되었는지 확인합니다. |
 | 내장 터미널 실패 | 터미널 native DLL이 출력 디렉터리의 예상 `runtimes` 폴더에 복사되었는지 확인합니다. |
+| Codex에 연결할 수 없음 | [Codex](#codex)에서 실행 파일 검색 경로와 `initialize` 응답을 확인합니다. |
 | 문서 변경이 보이지 않음 | `src/ZYC.Framework.Build.Doc/Templates` 아래의 파일을 수정하고, 필요하면 게시 문서를 다시 생성합니다. |
 
 ## CLI와 프로젝트 생성
@@ -960,6 +993,13 @@ runtimes\win-x64\native\Microsoft.Terminal.Control.dll
 ```
 
 파일이 없다면 CLI 모듈과 터미널 의존성의 package output 및 copy-local 동작을 확인합니다.
+
+## Codex
+
+- **로그아웃 상태에서 Sign In이 보이지 않으면** **Codex → Account → Refresh**를 선택합니다. 호스트가 계정 정보를 읽고 진행 중인 로그인 요청이 없는 것을 확인하면 **Sign In**이 표시됩니다.
+- **`codex.exe was not found.` 오류**가 표시되면 `where.exe codex.exe`로 `PATH`를 확인합니다. `PATH`에 `codex.cmd`만 있으면 터미널에서 `codex`를 실행할 수 있어도 호스트가 Windows 실행 파일을 찾지 못할 수 있습니다. 호스트는 `@openai/codex`의 기본 npm 전역 설치 경로도 검색합니다. `PATH`를 변경한 뒤에는 호스트를 다시 시작합니다.
+- **연결이 끊기거나 초기화 시간이 초과되면** **Codex → Account → Refresh**로 다시 시도합니다. **Codex → RPC Log**에서 **Session**을 선택하고 **Method**에 `initialize`를 입력해 최근 요청과 응답을 확인합니다. Codex 메뉴의 **Protocol Version**은 호스트가 사용하는 프로토콜 버전입니다. 셸에서 실행되는 CLI 버전은 `codex --version`으로 확인합니다.
+- **샌드박스 또는 승인 동작이 `config.toml` 설정과 다르면** `thread/start` 또는 `thread/resume` 요청의 `sandbox`와 `approvalPolicy`를 확인합니다. 호스트는 두 요청에 모두 [CodexConfig](codex.ko.md#codexconfig) 설정값을 보냅니다.
 
 ## 문서 템플릿
 

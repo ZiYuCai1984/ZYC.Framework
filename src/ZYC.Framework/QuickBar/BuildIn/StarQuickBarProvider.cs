@@ -30,7 +30,6 @@ internal class StarQuickBarProvider : IStarQuickBarItemsProvider
         LifetimeScope = lifetimeScope;
         StarQuickBarConfig = starQuickBarConfig;
 
-
         QuickMenuTitleItems = LoadFromConfig();
     }
 
@@ -61,11 +60,11 @@ internal class StarQuickBarProvider : IStarQuickBarItemsProvider
 
     private StarQuickBarConfig StarQuickBarConfig { get; }
 
-    private IQuickBarItem[] QuickMenuTitleItems { get; set; }
+    private StarQuickBarItem[] QuickMenuTitleItems { get; set; }
 
     public IQuickBarItem[] GetTitleMenuItems()
     {
-        return QuickMenuTitleItems;
+        return [.. QuickMenuTitleItems];
     }
 
     public void AttachItem<T>() where T : IQuickBarItem
@@ -75,68 +74,71 @@ internal class StarQuickBarProvider : IStarQuickBarItemsProvider
 
     public void AttachItem(IQuickBarItem item)
     {
-        var list = new List<IQuickBarItem>(QuickMenuTitleItems) { item };
-        QuickMenuTitleItems = list.ToArray();
-        InvokeQuickMenuItemsChanged();
-
-        SaveToConfig();
+        QuickMenuTitleItems = [.. QuickMenuTitleItems, (StarQuickBarItem)item];
+        OnItemsChanged();
     }
 
     public void DetachItem<T>() where T : IQuickBarItem
     {
-        var array = QuickMenuTitleItems.Where(item => item.GetType() == typeof(T)).ToArray();
-
-        foreach (var item in array)
-        {
-            DetachItem(item);
-        }
+        DetachItems(item => item.GetType() == typeof(T));
     }
 
     public void DetachItem(IQuickBarItem item)
     {
-        var list = new List<IQuickBarItem>(QuickMenuTitleItems);
-        list.Remove(item);
-        QuickMenuTitleItems = list.ToArray();
-        InvokeQuickMenuItemsChanged();
+        var index = Array.IndexOf<IQuickBarItem>(QuickMenuTitleItems, item);
+        if (index < 0)
+        {
+            return;
+        }
 
-        SaveToConfig();
+        var items = QuickMenuTitleItems.ToList();
+        items.RemoveAt(index);
+        QuickMenuTitleItems = items.ToArray();
+        OnItemsChanged();
     }
-
 
     public bool CheckIsStarred(Uri uri)
     {
-        foreach (var item in QuickMenuTitleItems)
-        {
-            if (item is not StarQuickBarItem s)
-            {
-                continue;
-            }
-
-            if (s.Uri == uri)
-            {
-                return true;
-            }
-        }
-
-        return false;
+        return QuickMenuTitleItems.Any(item => item.Uri == uri);
     }
 
     public void DetachMenuItem(Uri uri)
     {
-        var items = QuickMenuTitleItems.Where(t =>
-        {
-            if (t is not StarQuickBarItem item)
-            {
-                return false;
-            }
+        DetachItems(item => item.Uri == uri);
+    }
 
-            return item.Uri == uri;
-        }).ToArray();
-
-        foreach (var item in items)
+    private void DetachItems(Predicate<StarQuickBarItem> match)
+    {
+        var items = QuickMenuTitleItems.ToList();
+        if (items.RemoveAll(match) > 0)
         {
-            DetachItem(item);
+            QuickMenuTitleItems = items.ToArray();
+            OnItemsChanged();
         }
+    }
+
+    public void MoveUp(StarQuickBarItem item)
+    {
+        MoveItem(item, -1);
+    }
+
+    public void MoveDown(StarQuickBarItem item)
+    {
+        MoveItem(item, 1);
+    }
+
+    private void MoveItem(StarQuickBarItem item, int offset)
+    {
+        var items = QuickMenuTitleItems;
+        var index = Array.IndexOf(items, item);
+        var newIndex = index + offset;
+        if (index < 0 || newIndex < 0 || newIndex >= items.Length)
+        {
+            return;
+        }
+
+        (items[index], items[newIndex]) = (items[newIndex], items[index]);
+        OnItemsChanged();
     }
 
     public StarQuickBarItem CreateQuickMenuItem(Uri uri, string icon)
@@ -144,26 +146,20 @@ internal class StarQuickBarProvider : IStarQuickBarItemsProvider
         return new StarQuickBarItem(uri, icon, new RelayCommand(_ => true, _ =>
         {
             TabManager.NavigateAsync(uri);
-        }));
+        }),uri.ToString());
     }
 
-    private void InvokeQuickMenuItemsChanged()
+    private void OnItemsChanged()
     {
         EventAggregator.Publish(new QuickMenuItemsChangedEvent());
+        SaveToConfig();
     }
 
     private void SaveToConfig()
     {
-        var targets = new List<string>();
-        foreach (var item in QuickMenuTitleItems)
-        {
-            if (item is StarQuickBarItem starItem)
-            {
-                targets.Add($"{starItem.Uri}|{starItem.Icon}");
-            }
-        }
-
-        StarQuickBarConfig.Target = targets.ToArray();
+        StarQuickBarConfig.Target = QuickMenuTitleItems
+            .Select(item => $"{item.Uri}|{item.Icon}")
+            .ToArray();
 
         if (SettingsManager == null)
         {
@@ -175,9 +171,9 @@ internal class StarQuickBarProvider : IStarQuickBarItemsProvider
         }
     }
 
-    private IQuickBarItem[] LoadFromConfig()
+    private StarQuickBarItem[] LoadFromConfig()
     {
-        var starQuickMenuItems = new List<IQuickBarItem>();
+        var starQuickMenuItems = new List<StarQuickBarItem>();
 
         foreach (var target in StarQuickBarConfig.Target)
         {

@@ -1,4 +1,5 @@
 ﻿using System.IO;
+using System.Text.RegularExpressions;
 using System.Windows;
 using Microsoft.Extensions.Logging;
 using ZYC.CoreToolkit.Extensions.Autofac.Attributes;
@@ -15,6 +16,7 @@ internal partial class TextPreviewView
     private readonly DebouncedFileWatcher _fileWatcher;
     private DateTime _lastKnownWriteUtc;
     private readonly string _currentFilePath;
+    private (int Start, int End)? _pendingLines;
 
     public TextPreviewView(
         ILogger<TextPreviewView> logger,
@@ -32,6 +34,7 @@ internal partial class TextPreviewView
         SyncStatusText = "Loading...";
 
         _fileWatcher = new DebouncedFileWatcher(Dispatcher, OnWatchedFileChanged);
+        Editor.Loaded += (_, _) => ApplyPendingLines();
     }
 
     private ILogger<TextPreviewView> Logger { get; }
@@ -63,6 +66,41 @@ internal partial class TextPreviewView
         _fileWatcher.Dispose();
     }
 
+    public void NavigateToFragment(string fragment)
+    {
+        _pendingLines = null;
+        var match = Regex.Match(fragment, @"^#L([0-9]+)(?:-L([0-9]+))?$", RegexOptions.IgnoreCase);
+        if (!match.Success || !int.TryParse(match.Groups[1].Value, out var start) || start < 1)
+        {
+            return;
+        }
+
+        var end = start;
+        if (match.Groups[2].Success && (!int.TryParse(match.Groups[2].Value, out end) || end < start))
+        {
+            return;
+        }
+
+        _pendingLines = (start, end);
+        ApplyPendingLines();
+    }
+
+    private void ApplyPendingLines()
+    {
+        // Navigation can precede both the initial read and the reattachment of a background tab.
+        if (_pendingLines is not { } lines || !IsFileAvailable || !Editor.IsLoaded)
+        {
+            return;
+        }
+
+        _pendingLines = null;
+        var document = Editor.Document;
+        var start = document.GetLineByNumber(Math.Min(lines.Start, document.LineCount));
+        var end = document.GetLineByNumber(Math.Min(lines.End, document.LineCount));
+        Editor.Select(start.Offset, end.EndOffset - start.Offset);
+        Editor.ScrollToLine(start.LineNumber);
+    }
+
     private async Task LoadDocumentAsync(bool force)
     {
         try
@@ -86,6 +124,7 @@ internal partial class TextPreviewView
 
             TextDocumentTools.ApplySyntaxHighlighting(Editor, _currentFilePath);
             Editor.Text = document.Text;
+            ApplyPendingLines();
 
             UpdatePageTitle();
             SyncStatusText = $"Watching for changes. Last sync {DateTime.Now:HH:mm:ss} ({document.EncodingName})";

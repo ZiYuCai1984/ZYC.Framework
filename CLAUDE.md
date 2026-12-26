@@ -5,6 +5,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 @AGENTS.md
 
+**XAML Layout**
+- Nest `Grid`s; each `Grid` defines only `RowDefinitions` or only `ColumnDefinitions`, never both
+- No `Grid.RowSpan`/`Grid.ColumnSpan`, except true 2D tables and full-grid overlays (see `AGENTS.md`)
+
 ## Project Overview
 
 ZYC.Framework is a modular desktop automation framework built on **.NET 10 + WPF**. It ships as a NuGet package (`ZYC.Framework.Alpha`) and a dotnet CLI tool (`zyc`). Consumers create a WPF host project, install the package, delete `App.xaml`, and register modules via `ModuleConfig.json`.

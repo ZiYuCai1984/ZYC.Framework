@@ -75,10 +75,22 @@ The project deeply integrates **.NET Aspire** for distributed application orches
   - **WebView2** integration for embedding modern Web applications.
   - **Blazor** integration to reuse Web components seamlessly in desktop scenarios.
 - **Cloud-Native Ready**: Built-in **.NET Aspire** support to simplify service discovery, governance, and deployment.
+- **OpenAI Codex** lets you organize threads by project, approve commands, and review file diffs in native WPF tabs.
 - **Batteries Included (Enterprise-Oriented)**:
   - **Task Management**: Task scheduling and lifecycle management.
   - **Exception Handling**: Robust global error capture and diagnostics.
   - **Localization**: Built-in multi-language support for global-ready apps.
+
+---
+
+
+
+## 🤖 OpenAI Codex
+
+This optional integration uses the local Codex CLI. Choose your project folder in **Codex → Home**, paste a log entry from Aspire, and ask Codex to link to the line that wrote it. Follow the link and place the source code beside the conversation in another workspace.
+
+[Codex integration guide](docs/codex.md)
+
 
 ---
 
@@ -107,7 +119,7 @@ Please refer to the detailed guide:
 👉 **[Quick Start (quick-start.md)](docs/quick-start.md)**
 
 
-👉 **[Download Demo Installer](https://github.com/ZiYuCai1984/ZYC.Framework/releases/download/v1.6.8/ZYC.Framework.Setup.1.6.8.exe)**
+👉 **[Download Demo Installer](https://github.com/ZiYuCai1984/ZYC.Framework/releases/download/v1.6.9/ZYC.Framework.Setup.1.6.9.exe)**
 
 ### Create a Project
 
@@ -115,8 +127,8 @@ Please refer to the detailed guide:
 The recommended way to start is the global dotnet tool. Install or update the CLI, then create a host project with `zyc new`:
 
 ```bash
-dotnet tool install --global ZYC.Framework.CLI --version 1.6.8
-dotnet tool update --global ZYC.Framework.CLI --version 1.6.8
+dotnet tool install --global ZYC.Framework.CLI --version 1.6.9
+dotnet tool update --global ZYC.Framework.CLI --version 1.6.9
 zyc new MyCompany.Tools --template minimal
 ```
 
@@ -124,7 +136,7 @@ zyc new MyCompany.Tools --template minimal
 For manual integration, the core package can still be added directly with NuGet:
 
 ```bash
-dotnet add package ZYC.Framework.Alpha --version 1.6.8
+dotnet add package ZYC.Framework.Alpha --version 1.6.9
 ```
 
 ---
@@ -140,6 +152,7 @@ dotnet add package ZYC.Framework.Alpha --version 1.6.8
 | [Navigation and Workspace](docs/navigation-workspace.md) | Work with URI navigation, tabs, workspaces, and restore timing. |
 | [Extension Points](docs/extension-points.md) | Find the public places where modules can extend the host. |
 | [Built-in Modules](docs/built-in-modules.md) | Review the built-in modules and their main responsibilities. |
+| [OpenAI Codex](docs/codex.md) | Start a thread, review changes, and open Codex from another module. |
 | [Module Development](docs/module-development.md) | Build a runtime module with contracts, `ModuleBase`, menus, and tabs. |
 | [Project Templates](docs/project-templates.md) | Choose and understand the `minimal` and `modular` CLI templates. |
 | [Troubleshooting](docs/troubleshooting.md) | Diagnose CLI, module loading, routing, NuGet module, Aspire, and terminal issues. |
@@ -260,6 +273,7 @@ This project uses (and/or references parts of implementations from) the followin
 * [titanium-web-proxy](https://github.com/justcoding121/titanium-web-proxy): Proxy core.
 * [EasyWindowsTerminalControl](https://github.com/mitchcapper/EasyWindowsTerminalControl): Terminal integration.
 * [WPFHexaEditor](https://github.com/abbaye/WpfHexEditorIDE): Hex editor control.
+* [ZYC.Codex.Protocol](https://github.com/ZiYuCai1984/ZYC.Codex.Protocol): C# types for the Codex app-server protocol.
 
 > Licenses and copyrights belong to their respective authors.
 > This repository uses or references them in compliance with each project's license terms.

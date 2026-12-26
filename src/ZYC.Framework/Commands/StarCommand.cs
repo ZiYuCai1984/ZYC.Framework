@@ -24,6 +24,8 @@ internal class StarCommand : CommandBase, IDisposable
         EventAggregator = eventAggregator;
         StarQuickBarItemsProvider = starQuickBarItemsProvider;
 
+        EventAggregator.Subscribe<QuickMenuItemsChangedEvent>(_ => OnPropertyChanged(nameof(Icon)))
+            .DisposeWith(CompositeDisposable);
         EventAggregator.Subscribe<NavigateCompletedEvent>(OnNavigateCompleted)
             .DisposeWith(CompositeDisposable);
         EventAggregator.Subscribe<TabItemClosedEvent>(OnTabItemClosed)
@@ -49,7 +51,8 @@ internal class StarCommand : CommandBase, IDisposable
         {
             if (IsStared())
             {
-                return "Star";
+                // ReSharper disable StringLiteralTypo
+                return Base64IconResources.Starred;
             }
 
             return "StarOutline";

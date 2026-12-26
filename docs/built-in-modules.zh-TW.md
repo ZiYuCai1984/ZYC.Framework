@@ -37,6 +37,9 @@
 | `BlazorDemo` | Tools 選單與路由 Tab | 示範桌面 Host 內的 Blazor 整合。 |
 | `ChromeExtensions` | Extensions 選單與路由 Tab | 管理 WebBrowser 使用的本地 Chrome Web Store extension packages。 |
 | `CLI` | Tools 選單與終端 Tab | 承載嵌入式終端，並載入終端 native dependencies。 |
+| [`Codex`](codex.zh-TW.md) | Codex 選單、Home 和 RPC Log 分頁 | 啟動本機的 `codex app-server`，透過 `ICodexSession` 共用連線。 |
+| `Codex.Accounts` | Account 選單、標題列與狀態列 | 處理 ChatGPT 登入，顯示目前的帳號與剩餘額度。 |
+| `Codex.Threads` | Working Directories、Recent Threads、對話分頁與狀態列 | 依目錄整理對話，串流顯示回覆，呈現檔案差異並處理核准要求。 |
 | `FileExplorer` | File 選單與路由 Tab | 開啟檔案系統瀏覽表面。 |
 | `FileExplorer.Features` | File menu sub-provider | 在 FileExplorer 契約之上新增 recent-path 類 File 選單能力。 |
 | `HexEditor` | File/Open 選單與路由 Tab | 提供二進位檔案的十六進位/ASCII 檢視與編輯、搜尋、儲存、重新載入及外部變更偵測。 |

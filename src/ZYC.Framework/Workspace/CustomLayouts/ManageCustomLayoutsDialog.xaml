@@ -15,17 +15,15 @@
                        Height="440"
                        MinWidth="620"
                        MinHeight="380"
-                       ResizeMode="CanResizeWithGrip"
-                       ShowInTaskbar="False">
+                       ResizeMode="NoResize"
+                       ShowInTaskbar="False"
+                       DataContext="{Binding RelativeSource={RelativeSource Self}}">
+
+
     <Grid Margin="16">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="*" />
-            <RowDefinition Height="Auto" />
-        </Grid.RowDefinitions>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*" />
-            <ColumnDefinition Width="16" />
-            <ColumnDefinition Width="180" />
+            <ColumnDefinition Width="Auto" />
         </Grid.ColumnDefinitions>
 
         <Border BorderBrush="{DynamicResource MahApps.Brushes.Gray7}"
@@ -71,49 +69,51 @@
             </Grid>
         </Border>
 
-        <StackPanel Grid.Row="0"
-                    Grid.Column="2">
-            <TextBlock Text="Name"
-                       Margin="0,0,0,6" />
-            <TextBox x:Name="EditNameTextBox"
-                     Text="{Binding EditName, UpdateSourceTrigger=PropertyChanged}" />
 
-            <buttons:IconButton Kind="Pencil"
-                                Text="{localizations:L Rename}"
-                                x:Name="RenameButton"
-                                Margin="0,12,0,0"
-                                Click="OnRenameButtonClick" />
+        <Grid Grid.Column="1"
+             
+              Margin="16,0,0,0">
+            <Grid.RowDefinitions>
+                <RowDefinition />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
 
-            <buttons:IconButton x:Name="DeleteButton"
-                                Margin="0,8,0,0"
-                                Click="OnDeleteButtonClick"
-                                Kind="Delete"
-                                Text="{localizations:L Delete}" />
+            <StackPanel  Width="128">
+                <TextBlock Text="Name"
+                           Margin="0,0,0,6" />
+                <TextBox x:Name="EditNameTextBox"
+                         Text="{Binding EditName, UpdateSourceTrigger=PropertyChanged}" />
 
-            <Separator Margin="0,14,0,14" />
+                <buttons:IconButton Kind="Pencil"
+                                    Text="{localizations:L Rename}"
+                                    x:Name="RenameButton"
+                                    Margin="0,12,0,0"
+                                    Click="OnRenameButtonClick"
+                                    HorizontalContentAlignment="Left" />
 
-            <buttons:IconButton x:Name="MoveUpButton"
-                                Click="OnMoveUpButtonClick"
-                                Kind="ArrowUp"
-                                Text="{localizations:L Move Up}" />
+                <buttons:IconButton x:Name="DeleteButton"
+                                    Margin="0,8,0,0"
+                                    Click="OnDeleteButtonClick"
+                                    Kind="TrashCanOutline"
+                                    Text="{localizations:L Delete}"
+                                    HorizontalContentAlignment="Left"/>
 
-            <buttons:IconButton x:Name="MoveDownButton"
-                                Margin="0,8,0,0"
-                                Click="OnMoveDownButtonClick"
-                                Kind="ArrowDown"
-                                Text="{localizations:L Move Down}" />
-        </StackPanel>
+                <Separator Margin="0,14,0,14" />
 
-        <StackPanel Grid.Row="1"
-                    Grid.Column="0"
-                    Grid.ColumnSpan="3"
-                    Orientation="Horizontal"
-                    HorizontalAlignment="Right"
-                    Margin="0,16,0,0">
-            <buttons:IconButton MinWidth="80"
-                                Kind="Close"
-                                Click="OnCloseButtonClick"
-                                Text="{localizations:L Close}" />
-        </StackPanel>
+                <buttons:IconButton x:Name="MoveUpButton"
+                                    Click="OnMoveUpButtonClick"
+                                    Kind="ArrowUp"
+                                    Text="{localizations:L Move Up}"
+                                    HorizontalContentAlignment="Left"/>
+
+                <buttons:IconButton x:Name="MoveDownButton"
+                                    Margin="0,8,0,0"
+                                    Click="OnMoveDownButtonClick"
+                                    Kind="ArrowDown"
+                                    Text="{localizations:L Move Down}"
+                                    HorizontalContentAlignment="Left" />
+            </StackPanel>
+        </Grid>
     </Grid>
+
 </core:DialogWindowBase>

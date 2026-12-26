@@ -21,8 +21,8 @@ ZYC.Framework は、よく使う 2 つのスキャフォールド作業のため
 CLI を .NET tool としてインストールまたは更新します。
 
 ```bash
-dotnet tool install -g ZYC.Framework.CLI --version 1.6.8
-dotnet tool update -g ZYC.Framework.CLI --version 1.6.8
+dotnet tool install -g ZYC.Framework.CLI --version 1.6.9
+dotnet tool update -g ZYC.Framework.CLI --version 1.6.9
 ```
 
 コマンドを確認します。
@@ -275,7 +275,7 @@ MyCompany.Tools/
 よく使うオプションをすべて指定する例:
 
 ```bash
-zyc new Acme.Tools --template modular --output ./Acme.Tools --package-version 1.6.8
+zyc new Acme.Tools --template modular --output ./Acme.Tools --package-version 1.6.9
 ```
 
 ## 既存ソース ツリー向けの `new-module`

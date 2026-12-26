@@ -82,6 +82,7 @@ Important behavior:
 - `TabItemFactoryBase.IsSingle` defaults to `true`.
 - With `IsSingle = true`, a registered factory has one tab across all workspaces. Opening it again focuses that tab in its owning workspace and preserves its current URI, regardless of query parameters: opening `zyc://settings` while `zyc://settings?foo=aa` is open leaves one tab.
 - With `IsSingle = false`, each external open creates a new tab, even for the same URI. Browsers, file explorers, terminals, text/hex editors, and text previews allow multiple instances. This flag does not control internal navigation.
+- An exception is [Codex](codex.md). `CodexThreadTabItemFactory` sets `IsSingle = false` and overrides `CanReuse` to match the thread ID. Two threads in the same folder open in separate tabs. Choosing either one from **Codex → Recent Threads** focuses its existing tab.
 - If no factory matches, the host opens the built-in Not Found tab.
 - If creation or loading throws, the host opens the built-in Error tab.
 

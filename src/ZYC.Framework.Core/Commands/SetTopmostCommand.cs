@@ -27,6 +27,9 @@ public class SetTopmostCommand : CommandBase
     protected override void InternalExecute(object? parameter)
     {
         MainWindow.SetTopmost(!DesktopWindowState.Topmost);
+
+        //TODO-zyc Design flaw, if the service of the interface is called externally through mcp,
+        // this will be bypassed, so the ui will not be updated.
         EventAggregator.Publish(new SetTopmostCommandExecutedEvent());
     }
 }

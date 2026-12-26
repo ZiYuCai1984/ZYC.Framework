@@ -1,7 +1,7 @@
 ﻿<Project>
 
   <PropertyGroup>
-    <V_ZYC_CoreToolkit>4.1.3</V_ZYC_CoreToolkit>
+    <V_ZYC_CoreToolkit>4.1.4</V_ZYC_CoreToolkit>
   </PropertyGroup>
 
   <PropertyGroup>
