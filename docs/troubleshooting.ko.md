@@ -27,6 +27,7 @@
 | 비즈니스 데이터가 없거나 저장되지 않음 | `settings/`가 아니라 앱 루트의 `data/<Module>/`를 확인한 뒤 `*.corrupt-*` 파일과 로그를 확인합니다. 아래의 비즈니스 데이터 파일을 참고하세요. |
 | Aspire 리소스가 보이지 않음 | 모듈이 `IExtensionResourcesProvider` 또는 `ICommandlineResourcesProvider`를 등록했는지, Aspire가 활성화 또는 시작되었는지 확인합니다. |
 | 내장 터미널 실패 | 터미널 native DLL이 출력 디렉터리의 예상 `runtimes` 폴더에 복사되었는지 확인합니다. |
+| Codex에 연결할 수 없음 | [Codex](#codex)에서 실행 파일 검색 경로와 `initialize` 응답을 확인합니다. |
 | 문서 변경이 보이지 않음 | `src/ZYC.Framework.Build.Doc/Templates` 아래의 파일을 수정하고, 필요하면 게시 문서를 다시 생성합니다. |
 
 ## CLI와 프로젝트 생성
@@ -34,8 +35,8 @@
 권장 생성 흐름은 전역 dotnet tool을 사용합니다.
 
 ```bash
-dotnet tool install --global ZYC.Framework.CLI --version 1.6.8
-dotnet tool update --global ZYC.Framework.CLI --version 1.6.8
+dotnet tool install --global ZYC.Framework.CLI --version 1.6.9
+dotnet tool update --global ZYC.Framework.CLI --version 1.6.9
 zyc new MyCompany.Tools --template minimal
 ```
 
@@ -188,6 +189,13 @@ runtimes\win-x64\native\Microsoft.Terminal.Control.dll
 ```
 
 파일이 없다면 CLI 모듈과 터미널 의존성의 package output 및 copy-local 동작을 확인합니다.
+
+## Codex
+
+- **로그아웃 상태에서 Sign In이 보이지 않으면** **Codex → Account → Refresh**를 선택합니다. 호스트가 계정 정보를 읽고 진행 중인 로그인 요청이 없는 것을 확인하면 **Sign In**이 표시됩니다.
+- **`codex.exe was not found.` 오류**가 표시되면 `where.exe codex.exe`로 `PATH`를 확인합니다. `PATH`에 `codex.cmd`만 있으면 터미널에서 `codex`를 실행할 수 있어도 호스트가 Windows 실행 파일을 찾지 못할 수 있습니다. 호스트는 `@openai/codex`의 기본 npm 전역 설치 경로도 검색합니다. `PATH`를 변경한 뒤에는 호스트를 다시 시작합니다.
+- **연결이 끊기거나 초기화 시간이 초과되면** **Codex → Account → Refresh**로 다시 시도합니다. **Codex → RPC Log**에서 **Session**을 선택하고 **Method**에 `initialize`를 입력해 최근 요청과 응답을 확인합니다. Codex 메뉴의 **Protocol Version**은 호스트가 사용하는 프로토콜 버전입니다. 셸에서 실행되는 CLI 버전은 `codex --version`으로 확인합니다.
+- **샌드박스 또는 승인 동작이 `config.toml` 설정과 다르면** `thread/start` 또는 `thread/resume` 요청의 `sandbox`와 `approvalPolicy`를 확인합니다. 호스트는 두 요청에 모두 [CodexConfig](codex.ko.md#codexconfig) 설정값을 보냅니다.
 
 ## 문서 템플릿
 

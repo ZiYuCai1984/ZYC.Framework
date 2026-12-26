@@ -24,6 +24,8 @@ internal class CodexMainMenuItemsProvider : MainMenuItemsProvider
         RegisterSubItem<ICodexRecentThreadsMainMenuItemsProvider>();
         RegisterSubItem<ICodexAccountMainMenuItemsProvider>();
         RegisterSubItem<CodexRpcLogMainMenuItem>();
+        RegisterSubItem<CodexAboutMainMenuItem>();
+
     }
 
     public override MenuItemInfo Info { get; }

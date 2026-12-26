@@ -5,10 +5,29 @@
                     xmlns:wpf="clr-namespace:Emoji.Wpf;assembly=Emoji.Wpf"
                     xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
                     xmlns:core="clr-namespace:ZYC.Framework.Core;assembly=ZYC.Framework.Core">
+    
+    <!-- ReSharper disable InconsistentNaming -->
 
     <Style TargetType="{x:Type buttons:IconButton}"
            BasedOn="{StaticResource {x:Type Button}}" >
     </Style>
+
+    <Style TargetType="{x:Type ToggleButton}"
+           BasedOn="{StaticResource {x:Type ToggleButton}}">
+        <Setter Property="FontWeight" Value="Normal" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="mah:ControlsHelper.FocusBorderBrush" Value="Transparent" />
+        <Setter Property="mah:ControlsHelper.MouseOverBorderBrush" Value="Transparent" />
+        <Style.Triggers>
+            <!-- MahApps overrides BorderBrush in its checked trigger. -->
+            <Trigger Property="IsChecked" Value="True">
+                <Setter Property="BorderBrush" Value="Transparent" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
     <Style TargetType="{x:Type ScrollViewer}"
            BasedOn="{StaticResource {x:Type ScrollViewer}}">
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
@@ -84,6 +103,25 @@
         <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
 
+    <Style x:Key="ZYC.Styles.Chevron.Down"
+           TargetType="{x:Type mah:PathIcon}">
+        <Setter Property="Data" Value="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z" />
+        <Setter Property="Width" Value="9" />
+        <Setter Property="Height" Value="9" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <Style x:Key="ZYC.Styles.Chevron.Right"
+           TargetType="{x:Type mah:PathIcon}"
+           BasedOn="{StaticResource ZYC.Styles.Chevron.Down}">
+        <Setter Property="RenderTransformOrigin" Value="0.5,0.5" />
+        <Setter Property="RenderTransform">
+            <Setter.Value>
+                <RotateTransform Angle="-90" />
+            </Setter.Value>
+        </Setter>
+    </Style>
 
     <!-- Emoji.Wpf.TextBox assigns its emoji template locally; style its internal editor instead. -->
     <Style TargetType="{x:Type wpf:TextBox}"
@@ -165,26 +203,14 @@
                                         BorderBrush="Transparent"
                                         BorderThickness="1"
                                         CornerRadius="2">
-                                            <Path x:Name="Chevron"
-                                          Data="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"
-                                          Width="12"
-                                          Stretch="Uniform"
-                                          HorizontalAlignment="Center"
-                                          VerticalAlignment="Center"
-                                          Fill="{TemplateBinding Foreground}"
-                                          RenderTransformOrigin="0.5,0.5">
-                                                <Path.RenderTransform>
-                                                    <RotateTransform Angle="-90" />
-                                                </Path.RenderTransform>
-                                            </Path>
+                                            <mah:PathIcon x:Name="Chevron"
+                                                          Foreground="{TemplateBinding Foreground}"
+                                                          Style="{StaticResource ZYC.Styles.Chevron.Right}" />
                                         </Border>
                                         <ControlTemplate.Triggers>
                                             <Trigger Property="IsChecked" Value="True">
-                                                <Setter TargetName="Chevron" Property="RenderTransform">
-                                                    <Setter.Value>
-                                                        <RotateTransform Angle="0" />
-                                                    </Setter.Value>
-                                                </Setter>
+                                                <Setter TargetName="Chevron" Property="Style"
+                                                        Value="{StaticResource ZYC.Styles.Chevron.Down}" />
                                             </Trigger>
                                             <Trigger Property="IsMouseOver" Value="True">
                                                 <Setter TargetName="ToggleBorder" Property="Background"

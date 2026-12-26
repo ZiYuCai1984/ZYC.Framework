@@ -99,10 +99,38 @@ The project deeply integrates **.NET Aspire** for distributed application orches
   - <!--doc-l10n:begin feature-webview2-->**WebView2** integration for embedding modern Web applications.<!--doc-l10n:locale ja-->**WebView2** を統合し、モダンな Web アプリをデスクトップに埋め込み可能。<!--doc-l10n:locale zh-CN-->集成 **WebView2**，轻松嵌入现代 Web 应用。<!--doc-l10n:locale zh-TW-->整合 **WebView2**，可嵌入現代 Web 應用程式。<!--doc-l10n:locale ko-->**WebView2**를 통한 최신 Web 애플리케이션 임베딩.<!--doc-l10n:end-->
   - <!--doc-l10n:begin feature-blazor-->**Blazor** integration to reuse Web components seamlessly in desktop scenarios.<!--doc-l10n:locale ja-->**Blazor** を統合し、Web コンポーネントとデスクトップ側ロジックをシームレスに再利用。<!--doc-l10n:locale zh-CN-->集成 **Blazor**，实现 Web 组件与桌面端逻辑的无缝复用。<!--doc-l10n:locale zh-TW-->整合 **Blazor**，在桌面應用中重用 Web 元件。<!--doc-l10n:locale ko-->**Blazor**를 활용한 데스크톱 환경에서의 Web 컴포넌트 재사용.<!--doc-l10n:end-->
 - <!--doc-l10n:begin feature-cloud-->**Cloud-Native Ready**: Built-in **.NET Aspire** support to simplify service discovery, governance, and deployment.<!--doc-l10n:locale ja-->**クラウドネイティブ対応**：**.NET Aspire** を内蔵し、サービス発見・ガバナンス・デプロイを簡素化します。<!--doc-l10n:locale zh-CN-->**云原生就绪**：内置对 **.NET Aspire** 的支持，简化服务发现、治理与部署。<!--doc-l10n:locale zh-TW-->**雲原生就緒**：內建 **.NET Aspire** 支援，簡化服務探索、治理與部署流程。<!--doc-l10n:locale ko-->**클라우드 네이티브 대응**: **.NET Aspire** 내장 지원으로 서비스 탐색, 거버넌스 및 배포를 단순화합니다.<!--doc-l10n:end-->
+- <!--doc-l10n:begin feature-codex-->**OpenAI Codex** lets you organize threads by project, approve commands, and review file diffs in native WPF tabs.<!--doc-l10n:locale ja-->**OpenAI Codex** のスレッドをプロジェクト別に管理し、WPF のネイティブタブでコマンド実行の承認やファイル差分の確認ができます。<!--doc-l10n:locale zh-CN-->**OpenAI Codex** 支持在原生 WPF 标签页中按项目管理会话、审批命令执行和审阅文件差异。<!--doc-l10n:locale zh-TW-->**OpenAI Codex** 支援在原生 WPF 分頁中依專案管理對話、核准命令執行並檢閱檔案差異。<!--doc-l10n:locale ko-->**OpenAI Codex 통합**으로 프로젝트별 대화 관리, 명령 실행 승인, 파일 변경 내용 검토를 WPF 네이티브 탭에서 할 수 있습니다.<!--doc-l10n:end-->
 - <!--doc-l10n:begin feature-batteries-title-->**Batteries Included (Enterprise-Oriented)**:<!--doc-l10n:locale ja-->**エンタープライズ向け内蔵機能**：<!--doc-l10n:locale zh-CN-->**企业级内置支持**：<!--doc-l10n:locale zh-TW-->**內建企業級能力（Batteries Included）**：<!--doc-l10n:locale ko-->**엔터프라이즈 지향 기능 내장 (Batteries Included)**:<!--doc-l10n:end-->
   - <!--doc-l10n:begin feature-task-->**Task Management**: Task scheduling and lifecycle management.<!--doc-l10n:locale ja-->**タスク管理**：タスクのスケジューリングとライフサイクル管理。<!--doc-l10n:locale zh-CN-->**任务管理**：任务调度与生命周期管理。<!--doc-l10n:locale zh-TW-->**任務管理**：任務排程與完整的生命週期管理。<!--doc-l10n:locale ko-->**작업 관리**: 작업 스케줄링 및 전체 라이프사이클 관리.<!--doc-l10n:end-->
   - <!--doc-l10n:begin feature-exception-->**Exception Handling**: Robust global error capture and diagnostics.<!--doc-l10n:locale ja-->**例外処理**：グローバル例外の捕捉と診断のための仕組み。<!--doc-l10n:locale zh-CN-->**异常处理**：全局错误捕获与日志追溯机制。<!--doc-l10n:locale zh-TW-->**例外處理**：健全的全域錯誤捕捉與診斷機制。<!--doc-l10n:locale ko-->**예외 처리**: 강력한 전역 오류 수집 및 진단 메커니즘.<!--doc-l10n:end-->
   - <!--doc-l10n:begin feature-localization-->**Localization**: Built-in multi-language support for global-ready apps.<!--doc-l10n:locale ja-->**ローカライズ**：多言語対応のためのフレームワークを内蔵。<!--doc-l10n:locale zh-CN-->**本地化框架**：内置多语言支持方案，适应全球化场景。<!--doc-l10n:locale zh-TW-->**在地化支援**：內建多語系架構，支援全球化應用需求。<!--doc-l10n:locale ko-->**다국어 지원**: 글로벌 애플리케이션을 위한 내장 로컬라이제이션 기능.<!--doc-l10n:end-->
+
+---
+
+
+<!--doc-meta: section codex -->
+## 🤖 OpenAI Codex
+<!--doc-l10n:begin codex-overview-->
+This optional integration uses the local Codex CLI. Choose your project folder in **Codex → Home**, paste a log entry from Aspire, and ask Codex to link to the line that wrote it. Follow the link and place the source code beside the conversation in another workspace.
+
+[Codex integration guide](docs/codex.md)
+<!--doc-l10n:locale ja-->
+このオプション機能はローカルの Codex CLI を使用します。**Codex → Home** でプロジェクトのフォルダーを選びます。Aspire のログを 1 行貼り付けて、出力元のコードへのリンクを Codex に依頼してみてください。回答のリンクからソースを開き、隣り合うワークスペースで会話と見比べられます。
+
+[Codex 連携ガイド](docs/codex.ja.md)
+<!--doc-l10n:locale zh-CN-->
+Codex 是可选模块，依赖本机的 Codex CLI。比如排查 Aspire 日志时，在 **Codex → Home** 选择项目目录，贴出一条日志，让 Codex 找到写入这条日志的代码。点击回复中的文件链接打开源码，就可以把代码和回答放在相邻的工作区里对照查看。
+
+[查看 Codex 集成指南](docs/codex.zh-CN.md)
+<!--doc-l10n:locale zh-TW-->
+Codex 是選用模組，需要本機的 Codex CLI。從 **Codex → Home** 選取專案目錄。例如，追查 Aspire 記錄的來源時，可以貼上一筆記錄，請 Codex 找出寫入這筆記錄的程式碼並附上連結。點選回覆中的連結即可開啟原始碼，在相鄰的工作區中對照程式碼與回覆。
+
+[查看 Codex 整合指南](docs/codex.zh-TW.md)
+<!--doc-l10n:locale ko-->
+이 선택 기능은 로컬 Codex CLI를 사용합니다. **Codex → Home**에서 프로젝트 폴더를 선택합니다. Aspire 로그 한 줄을 붙여 넣고 해당 로그를 출력하는 코드의 링크를 요청해 보세요. 답변의 링크를 열면 인접한 작업 영역에서 소스 코드와 대화를 나란히 비교할 수 있습니다.
+
+[Codex 통합 가이드](docs/codex.ko.md)
+<!--doc-l10n:end-->
 
 ---
 
@@ -172,6 +200,7 @@ dotnet add package $(PackageId) --version $(Version)
 | [Navigation and Workspace](docs/navigation-workspace.md) | Work with URI navigation, tabs, workspaces, and restore timing. |
 | [Extension Points](docs/extension-points.md) | Find the public places where modules can extend the host. |
 | [Built-in Modules](docs/built-in-modules.md) | Review the built-in modules and their main responsibilities. |
+| [OpenAI Codex](docs/codex.md) | Start a thread, review changes, and open Codex from another module. |
 | [Module Development](docs/module-development.md) | Build a runtime module with contracts, `ModuleBase`, menus, and tabs. |
 | [Project Templates](docs/project-templates.md) | Choose and understand the `minimal` and `modular` CLI templates. |
 | [Troubleshooting](docs/troubleshooting.md) | Diagnose CLI, module loading, routing, NuGet module, Aspire, and terminal issues. |
@@ -186,6 +215,7 @@ dotnet add package $(PackageId) --version $(Version)
 | [ナビゲーションとワークスペース](docs/navigation-workspace.ja.md) | URI ナビゲーション、タブ、ワークスペース、復元タイミングを扱います。 |
 | [拡張ポイント](docs/extension-points.ja.md) | モジュールがホストを拡張できる公開ポイントを確認します。 |
 | [組み込みモジュール](docs/built-in-modules.ja.md) | 組み込みモジュールと主な責務を確認します。 |
+| [OpenAI Codex](docs/codex.ja.md) | スレッドを開始し、変更内容を確認する方法と、他のモジュールから Codex を開く方法を紹介します。 |
 | [モジュール開発](docs/module-development.ja.md) | 契約、`ModuleBase`、メニュー、タブを持つ runtime module を作成します。 |
 | [プロジェクト テンプレート](docs/project-templates.ja.md) | `minimal` と `modular` の CLI テンプレートを選択・理解します。 |
 | [トラブルシューティング](docs/troubleshooting.ja.md) | CLI、モジュール ロード、ルーティング、NuGet モジュール、Aspire、ターミナルの問題を診断します。 |
@@ -200,6 +230,7 @@ dotnet add package $(PackageId) --version $(Version)
 | [导航与 Workspace](docs/navigation-workspace.zh-CN.md) | 处理 URI 导航、Tab、Workspace 和恢复时机。 |
 | [扩展点](docs/extension-points.zh-CN.md) | 查看模块可以扩展 Host 的公开位置。 |
 | [内置模块](docs/built-in-modules.zh-CN.md) | 查看内置模块及其主要职责。 |
+| [OpenAI Codex](docs/codex.zh-CN.md) | 学习如何发起会话、审阅变更，并从其他模块打开 Codex。 |
 | [模块开发](docs/module-development.zh-CN.md) | 构建包含契约、`ModuleBase`、菜单和 Tab 的运行时模块。 |
 | [项目模板](docs/project-templates.zh-CN.md) | 选择并理解 `minimal` 与 `modular` CLI 模板。 |
 | [故障排查](docs/troubleshooting.zh-CN.md) | 诊断 CLI、模块加载、路由、NuGet 模块、Aspire 和终端问题。 |
@@ -214,6 +245,7 @@ dotnet add package $(PackageId) --version $(Version)
 | [導航與 Workspace](docs/navigation-workspace.zh-TW.md) | 處理 URI 導航、Tab、Workspace 和還原時機。 |
 | [擴充點](docs/extension-points.zh-TW.md) | 查看模組可以擴充 Host 的公開位置。 |
 | [內建模組](docs/built-in-modules.zh-TW.md) | 查看內建模組及其主要職責。 |
+| [OpenAI Codex](docs/codex.zh-TW.md) | 了解如何開始對話、檢閱變更，並從其他模組開啟 Codex。 |
 | [模組開發](docs/module-development.zh-TW.md) | 建構包含契約、`ModuleBase`、選單和 Tab 的執行時模組。 |
 | [專案模板](docs/project-templates.zh-TW.md) | 選擇並理解 `minimal` 與 `modular` CLI 模板。 |
 | [故障排查](docs/troubleshooting.zh-TW.md) | 診斷 CLI、模組載入、路由、NuGet 模組、Aspire 和終端問題。 |
@@ -228,6 +260,7 @@ dotnet add package $(PackageId) --version $(Version)
 | [탐색과 워크스페이스](docs/navigation-workspace.ko.md) | URI 탐색, 탭, 워크스페이스, 복원 타이밍을 다룹니다. |
 | [확장 지점](docs/extension-points.ko.md) | 모듈이 호스트를 확장할 수 있는 공개 지점을 확인합니다. |
 | [내장 모듈](docs/built-in-modules.ko.md) | 내장 모듈과 주요 책임을 확인합니다. |
+| [OpenAI Codex](docs/codex.ko.md) | 스레드를 시작하고 변경 내용을 검토하는 방법과 다른 모듈에서 Codex를 여는 방법을 알아봅니다. |
 | [모듈 개발](docs/module-development.ko.md) | 계약, `ModuleBase`, 메뉴, 탭을 포함한 런타임 모듈을 만듭니다. |
 | [프로젝트 템플릿](docs/project-templates.ko.md) | `minimal` 및 `modular` CLI 템플릿을 선택하고 이해합니다. |
 | [문제 해결](docs/troubleshooting.ko.md) | CLI, 모듈 로딩, 라우팅, NuGet 모듈, Aspire, 터미널 문제를 진단합니다. |
@@ -488,6 +521,7 @@ Built-in modules include text preview/editing and binary editing with `HexEditor
 * [titanium-web-proxy](https://github.com/justcoding121/titanium-web-proxy): <!--doc-l10n:begin thanks-proxy-->Proxy core.<!--doc-l10n:locale ja-->プロキシのコア。<!--doc-l10n:locale zh-CN-->网络代理核心。<!--doc-l10n:locale zh-TW-->代理核心。<!--doc-l10n:locale ko-->프록시 코어.<!--doc-l10n:end-->
 * [EasyWindowsTerminalControl](https://github.com/mitchcapper/EasyWindowsTerminalControl): <!--doc-l10n:begin thanks-terminal-->Terminal integration.<!--doc-l10n:locale ja-->ターミナル統合。<!--doc-l10n:locale zh-CN-->终端集成方案。<!--doc-l10n:locale zh-TW-->終端機整合。<!--doc-l10n:locale ko-->터미널 통합.<!--doc-l10n:end-->
 * [WPFHexaEditor](https://github.com/abbaye/WpfHexEditorIDE): <!--doc-l10n:begin thanks-hexeditor-->Hex editor control.<!--doc-l10n:locale ja-->16 進エディター コントロール。<!--doc-l10n:locale zh-CN-->十六进制编辑器控件。<!--doc-l10n:locale zh-TW-->十六進位編輯器控制項。<!--doc-l10n:locale ko-->16진수 편집기 컨트롤.<!--doc-l10n:end-->
+* [ZYC.Codex.Protocol](https://github.com/ZiYuCai1984/ZYC.Codex.Protocol): <!--doc-l10n:begin thanks-codex-protocol-->C# types for the Codex app-server protocol.<!--doc-l10n:locale ja-->Codex app-server プロトコルの C# 型定義。<!--doc-l10n:locale zh-CN-->Codex app-server 协议的 C# 类型定义。<!--doc-l10n:locale zh-TW-->Codex app-server 通訊協定的 C# 型別定義。<!--doc-l10n:locale ko-->Codex app-server 프로토콜의 C# 형식 정의.<!--doc-l10n:end-->
 
 > <!--doc-l10n:begin thanks-note-1-->Licenses and copyrights belong to their respective authors.<!--doc-l10n:locale ja-->ライセンスおよび著作権は各プロジェクトの作者に帰属します。<!--doc-l10n:locale zh-CN-->以上项目的许可证归其原作者所有；<!--doc-l10n:locale zh-TW-->授權與著作權歸各專案原作者所有。<!--doc-l10n:locale ko-->라이선스 및 저작권은 각 프로젝트의 원저작자에게 귀속됩니다.<!--doc-l10n:end-->
 > <!--doc-l10n:begin thanks-note-2-->This repository uses or references them in compliance with each project's license terms.<!--doc-l10n:locale ja-->本リポジトリは各ライセンス条項に従って利用・参照しています。<!--doc-l10n:locale zh-CN-->本仓库在遵循对应许可证条款的前提下使用/参考其实现。<!--doc-l10n:locale zh-TW-->本倉庫對其使用與引用皆遵循各自的授權條款。<!--doc-l10n:locale ko-->본 저장소는 각 프로젝트의 라이선스 조건을 준수하여 사용 및 참조합니다.<!--doc-l10n:end-->

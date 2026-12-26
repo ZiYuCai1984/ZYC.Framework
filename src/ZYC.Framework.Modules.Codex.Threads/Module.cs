@@ -1,4 +1,6 @@
-﻿using Autofac;
+﻿using System.Reactive.Disposables;
+using System.Reactive.Disposables.Fluent;
+using Autofac;
 using ZYC.CoreToolkit.Extensions.Autofac;
 using ZYC.Framework.Core;
 using ZYC.Framework.Modules.Codex.Abstractions;
@@ -9,13 +11,16 @@ internal class Module : ModuleBase
 {
     public override string Icon => CodexModuleConstants.Icon;
 
-    private CodexApprovalManager? CodexApprovalManager { get; set; }
+    private CompositeDisposable CompositeDisposable { get; } = new();
 
     public override Task LoadAsync(ILifetimeScope lifetimeScope)
     {
         lifetimeScope.RegisterTabItemFactory<CodexThreadTabItemFactory>();
 
-        CodexApprovalManager = lifetimeScope.Resolve<CodexApprovalManager>();
+        lifetimeScope.Resolve<CodexRecentThreadsMainMenuItemsProvider>()
+            .DisposeWith(CompositeDisposable);
+        lifetimeScope.Resolve<CodexApprovalManager>()
+            .DisposeWith(CompositeDisposable);
         lifetimeScope.RegisterDefaultStatusBarItem<CodexApprovalStatusBarItem>();
 
         return Task.CompletedTask;
@@ -23,7 +28,7 @@ internal class Module : ModuleBase
 
     public override Task UnloadAsync(ILifetimeScope lifetimeScope)
     {
-        CodexApprovalManager?.Dispose();
+        CompositeDisposable.Dispose();
         return Task.CompletedTask;
     }
 }

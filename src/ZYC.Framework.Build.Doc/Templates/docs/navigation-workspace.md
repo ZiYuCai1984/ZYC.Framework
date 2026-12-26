@@ -82,6 +82,7 @@ Important behavior:
 - `TabItemFactoryBase.IsSingle` defaults to `true`.
 - With `IsSingle = true`, a registered factory has one tab across all workspaces. Opening it again focuses that tab in its owning workspace and preserves its current URI, regardless of query parameters: opening `zyc://settings` while `zyc://settings?foo=aa` is open leaves one tab.
 - With `IsSingle = false`, each external open creates a new tab, even for the same URI. Browsers, file explorers, terminals, text/hex editors, and text previews allow multiple instances. This flag does not control internal navigation.
+- An exception is [Codex](codex.md). `CodexThreadTabItemFactory` sets `IsSingle = false` and overrides `CanReuse` to match the thread ID. Two threads in the same folder open in separate tabs. Choosing either one from **Codex → Recent Threads** focuses its existing tab.
 - If no factory matches, the host opens the built-in Not Found tab.
 - If creation or loading throws, the host opens the built-in Error tab.
 
@@ -249,6 +250,7 @@ internal class ReportsTabItemFactory : TabItemFactoryBase
 - `TabItemFactoryBase.IsSingle` の既定値は `true` です。
 - `IsSingle = true` では、登録されたファクトリごとに全ワークスペースでタブは 1 つです。再度開くと、そのタブのワークスペースでフォーカスし、クエリ パラメーターに関係なく現在の URI を維持します。`zyc://settings?foo=aa` が開いている状態で `zyc://settings` を開いても、タブは 1 つです。
 - `IsSingle = false` では、同じ URI でも外部から開くたびに新しいタブを作成します。ブラウザー、ファイル エクスプローラー、ターミナル、テキスト／16 進エディター、テキスト プレビューは複数インスタンスを許可します。このフラグは内部ナビゲーションを制御しません。
+- [Codex](codex.ja.md) は例外です。`CodexThreadTabItemFactory` は `IsSingle = false` に設定し、`CanReuse` でスレッド ID を照合します。同じフォルダーの別々のスレッドは個別のタブで開きます。**Codex → Recent Threads** で開いているスレッドを選ぶと、そのタブに移動します。
 - 一致するファクトリがない場合、組み込みの Not Found タブを開きます。
 - 作成またはロードで例外が発生した場合、組み込みの Error タブを開きます。
 
@@ -416,6 +418,7 @@ internal class ReportsTabItemFactory : TabItemFactoryBase
 - `TabItemFactoryBase.IsSingle` 默认是 `true`。
 - `IsSingle = true` 表示每个已注册的 Factory 在所有工作区中只能有一个 Tab。再次打开时聚焦它所在的工作区和原 Tab，保留当前 URI，查询参数不影响单例判断。例如已有 `zyc://settings?foo=aa`，再打开 `zyc://settings`，仍然只有一个 Tab。
 - `IsSingle = false` 表示每次外部打开都新建 Tab，即使 URI 相同。浏览器、文件夹、终端、文本／十六进制编辑器及文本预览允许多个实例。此属性不决定 Tab 内部导航。
+- [Codex](codex.zh-CN.md) 会话是一个例外。`CodexThreadTabItemFactory` 将 `IsSingle` 设为 `false`，并重写 `CanReuse`，按会话 ID 判断是否复用。同一目录下的不同会话可以分别打开。从 **Codex → Recent Threads** 选择已打开的会话时，会切换到原标签页。
 - 如果没有工厂匹配，Host 会打开内置 Not Found Tab。
 - 如果创建或加载时抛出异常，Host 会打开内置 Error Tab。
 
@@ -583,6 +586,7 @@ internal class ReportsTabItemFactory : TabItemFactoryBase
 - `TabItemFactoryBase.IsSingle` 預設是 `true`。
 - `IsSingle = true` 表示每個已註冊的 Factory 在所有工作區中只能有一個 Tab。再次開啟時聚焦它所在的工作區和原 Tab，保留目前 URI，查詢參數不影響單例判斷。例如已有 `zyc://settings?foo=aa`，再開啟 `zyc://settings`，仍然只有一個 Tab。
 - `IsSingle = false` 表示每次外部開啟都建立新 Tab，即使 URI 相同。瀏覽器、資料夾、終端機、文字／十六進位編輯器及文字預覽允許多個實例。此屬性不決定 Tab 內部導覽。
+- [Codex](codex.zh-TW.md) 對話是例外。`CodexThreadTabItemFactory` 將 `IsSingle` 設為 `false`，並覆寫 `CanReuse`，依對話 ID 判斷是否重用分頁。同一目錄下的不同對話可以分別開啟。從 **Codex → Recent Threads** 選取已開啟的對話時，會切換到原分頁。
 - 如果沒有 factory 匹配，Host 會開啟內建 Not Found Tab。
 - 如果建立或載入時拋出例外，Host 會開啟內建 Error Tab。
 
@@ -750,6 +754,7 @@ internal class ReportsTabItemFactory : TabItemFactoryBase
 - `TabItemFactoryBase.IsSingle` 기본값은 `true`입니다.
 - `IsSingle = true`이면 등록된 팩터리마다 모든 워크스페이스에 걸쳐 탭이 하나만 존재합니다. 다시 열면 해당 워크스페이스의 기존 탭에 포커스를 주고 현재 URI를 유지합니다. 쿼리 매개변수는 싱글턴 판단에 영향을 주지 않습니다. `zyc://settings?foo=aa`가 열린 상태에서 `zyc://settings`를 열어도 탭은 하나입니다.
 - `IsSingle = false`이면 같은 URI라도 외부에서 열 때마다 새 탭을 만듭니다. 브라우저, 파일 탐색기, 터미널, 텍스트/16진수 편집기 및 텍스트 미리 보기는 여러 인스턴스를 허용합니다. 이 속성은 탭 내부 탐색을 제어하지 않습니다.
+- [Codex](codex.ko.md) 스레드는 예외입니다. `CodexThreadTabItemFactory`는 `IsSingle`을 `false`로 설정하고 `CanReuse`를 재정의해 스레드 ID를 비교합니다. 같은 폴더의 서로 다른 스레드는 별도 탭에 열립니다. **Codex → Recent Threads**에서 이미 열린 스레드를 선택하면 기존 탭으로 이동합니다.
 - 매칭되는 팩터리가 없으면 Host는 내장 Not Found 탭을 엽니다.
 - 생성 또는 로딩 중 예외가 발생하면 Host는 내장 Error 탭을 엽니다.
 

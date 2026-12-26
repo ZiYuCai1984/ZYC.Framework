@@ -27,6 +27,7 @@
 | 業務資料遺失或未保存 | 查看應用程式根目錄下的 `data/<Module>/`，而不是 `settings/`，再檢查是否有 `*.corrupt-*` 檔案以及記錄。請參閱下文「業務資料檔案」。 |
 | Aspire 資源不顯示 | 檢查模組是否註冊 `IExtensionResourcesProvider` 或 `ICommandlineResourcesProvider`，以及 Aspire 是否已啟用或啟動。 |
 | 內嵌終端失敗 | 確認終端 native DLL 已複製到輸出目錄中預期的 `runtimes` 資料夾。 |
+| Codex 無法連線 | 參閱 [Codex](#codex)，檢查執行檔的搜尋路徑與 `initialize` 的回應。 |
 | 文件修改不顯示 | 修改 `src/ZYC.Framework.Build.Doc/Templates` 下的檔案，必要時再重新產生發佈文件。 |
 
 ## CLI 與專案建立
@@ -34,8 +35,8 @@
 推薦的建立流程使用全域 dotnet tool：
 
 ```bash
-dotnet tool install --global ZYC.Framework.CLI --version 1.6.8
-dotnet tool update --global ZYC.Framework.CLI --version 1.6.8
+dotnet tool install --global ZYC.Framework.CLI --version 1.6.9
+dotnet tool update --global ZYC.Framework.CLI --version 1.6.9
 zyc new MyCompany.Tools --template minimal
 ```
 
@@ -188,6 +189,13 @@ runtimes\win-x64\native\Microsoft.Terminal.Control.dll
 ```
 
 如果檔案缺失，檢查 CLI 模組和終端依賴的 package output 與 copy-local 行為。
+
+## Codex
+
+- **尚未登入卻找不到 Sign In。** 選取 **Codex → Account → Refresh**。宿主成功讀取帳號、確認尚未登入且沒有進行中的登入要求後，才會顯示 **Sign In**。
+- **出現 `codex.exe was not found.`** 使用 `where.exe codex.exe` 檢查 `PATH`。如果路徑中只有 `codex.cmd`，即使終端機能執行 `codex`，宿主仍可能找不到 Windows 執行檔。宿主也會檢查 `@openai/codex` 的預設 npm 全域安裝目錄。變更 `PATH` 後請重新啟動宿主。
+- **連線中斷或初始化逾時。** 選取 **Codex → Account → Refresh** 重試。在 **Codex → RPC Log** 中選取 **Session**，在 **Method** 輸入 `initialize`，檢查最近一次要求與回應。Codex 選單中的 **Protocol Version** 表示宿主使用的通訊協定版本。可用 `codex --version` 查看終端機實際呼叫的 CLI 版本。
+- **沙箱或核准行為與 `config.toml` 不一致。** 檢查 `thread/start` 或 `thread/resume` 要求中的 `sandbox` 與 `approvalPolicy`。宿主在這兩種要求中都會傳送 [CodexConfig](codex.zh-TW.md#codexconfig) 的設定值。
 
 ## 文件模板
 

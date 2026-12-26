@@ -27,7 +27,6 @@ internal sealed partial class SaveCustomLayoutDialog : INotifyPropertyChanged
         RootWorkspaceNodeState = rootWorkspaceNodeState;
         ToastManager = toastManager;
         LayoutName = CreateDefaultLayoutName();
-        DataContext = this;
 
         InitializeComponent();
     }

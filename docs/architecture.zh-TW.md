@@ -177,6 +177,8 @@ graph TD
 
 Factory 依 Priority 遞減排序。`IsSingle = true` 表示每個已註冊的 Factory 在所有工作區中只允許一個 Tab，與 URI 參數無關；再次開啟時聚焦原 Tab，保留其 URI。`IsSingle = false` 表示每次外部開啟都建立新 Tab。內部導覽獨立於此屬性，直接面向既有實例。沒有 Factory 符合時，Shell 會建立 not-found 分頁；建立失敗時，Shell 會建立 error 分頁。
 
+`ITabItemFactory.CanReuse` 預設會傳回 `IsSingle`。[Codex](codex.zh-TW.md) 的對話工廠覆寫此方法，允許同時開啟多個對話，同一個對話在所有工作區中共用一個分頁。
+
 ## 設定、狀態與資料
 
 設定與狀態透過標記介面發現：

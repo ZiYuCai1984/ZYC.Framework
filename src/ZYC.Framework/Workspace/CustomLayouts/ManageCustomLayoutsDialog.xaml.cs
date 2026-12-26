@@ -25,7 +25,6 @@ internal partial class ManageCustomLayoutsDialog : INotifyPropertyChanged
         Logger = logger;
         CustomWorkspaceLayoutConfig = customWorkspaceLayoutConfig;
         ToastManager = toastManager;
-        DataContext = this;
 
         InitializeComponent();
         LoadLayouts();
