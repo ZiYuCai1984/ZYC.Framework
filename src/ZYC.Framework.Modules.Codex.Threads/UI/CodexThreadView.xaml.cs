@@ -1,21 +1,26 @@
 ﻿using System.ComponentModel;
+using System.Diagnostics;
 using System.IO;
 using System.Reactive.Disposables;
 using System.Reactive.Disposables.Fluent;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using Autofac;
 using Microsoft.Extensions.Logging;
 using ZYC.Codex.Protocol;
 using ZYC.CoreToolkit.Extensions.Autofac.Attributes;
+using ZYC.Framework.Abstractions;
 using ZYC.Framework.Abstractions.Notification.Toast;
+using ZYC.Framework.Abstractions.Tab;
 using ZYC.Framework.Core;
 using ZYC.Framework.Modules.Codex.Abstractions;
 using ZYC.Framework.Modules.Codex.Threads.Abstractions;
 using ZYC.Framework.Modules.Codex.Threads.Commands;
 using ZYC.Framework.Modules.Codex.Threads.Conversation;
+using ZYC.MdXaml;
 
 namespace ZYC.Framework.Modules.Codex.Threads.UI;
 
@@ -29,6 +34,7 @@ internal partial class CodexThreadView : IDisposable
         CodexThreadPageState codexThreadPageState,
         CodexThreadConversation codexThreadConversation,
         ICodexSession codexSession,
+        ITabManager tabManager,
         IToastManager toastManager,
         ILogger<CodexThreadView> logger)
     {
@@ -50,6 +56,7 @@ internal partial class CodexThreadView : IDisposable
         CodexInterruptTurnCommand.DisposeWith(CompositeDisposable);
 
         CodexSession = codexSession;
+        TabManager = tabManager;
         ToastManager = toastManager;
         Logger = logger;
 
@@ -77,6 +84,8 @@ internal partial class CodexThreadView : IDisposable
     private CodexThreadListView CodexThreadListView { get; }
 
     private ICodexSession CodexSession { get; }
+
+    private ITabManager TabManager { get; }
 
     private IToastManager ToastManager { get; }
 
@@ -203,6 +212,74 @@ internal partial class CodexThreadView : IDisposable
         catch (Exception ex)
         {
             ToastManager.PromptException(ex, Logger);
+        }
+    }
+
+    private async void OnMarkdownLinkExecuted(object sender, ExecutedRoutedEventArgs e)
+    {
+        e.Handled = true;
+        if (e.Parameter is string link && !string.IsNullOrWhiteSpace(link))
+        {
+            await RunAsync(() => OpenMarkdownLinkAsync((MarkdownScrollViewer)sender, link.Trim()));
+        }
+    }
+
+    private async Task OpenMarkdownLinkAsync(MarkdownScrollViewer viewer, string link)
+    {
+        if (link.StartsWith('#'))
+        {
+            // Reset the fragment so the same anchor can be followed again after scrolling away.
+            viewer.Fragment = string.Empty;
+            viewer.Fragment = Uri.UnescapeDataString(link);
+            return;
+        }
+
+        var uri = ResolveMarkdownLink(link);
+        if (uri?.Scheme is "http" or "https")
+        {
+            using var process = Process.Start(new ProcessStartInfo(uri.AbsoluteUri) { UseShellExecute = true });
+        }
+        else if (uri is { IsFile: true })
+        {
+            await TabManager.NavigateAsync(uri);
+        }
+    }
+
+    private Uri? ResolveMarkdownLink(string link)
+    {
+        if (link.StartsWith('/') && UriTools.LooksLikeWindowsPath(link[1..]))
+        {
+            link = link[1..];
+        }
+
+        if (!Path.IsPathFullyQualified(link) && Uri.TryCreate(link, UriKind.Absolute, out var uri))
+        {
+            return uri;
+        }
+
+        // A Uri constructed from a Windows path treats '#' as part of the file name.
+        var hash = link.IndexOf('#');
+        var path = Uri.UnescapeDataString(hash < 0 ? link : link[..hash]);
+        if (!Path.IsPathFullyQualified(path))
+        {
+            if (CodexThreadConversation.WorkingDirectory is not { } directory)
+            {
+                return null;
+            }
+
+            path = Path.GetFullPath(path, directory);
+        }
+
+        var fileUri = new Uri(path);
+        return hash < 0 ? fileUri : new Uri(fileUri.AbsoluteUri + link[hash..]);
+    }
+
+    private void OnActivityClick(object sender, RoutedEventArgs e)
+    {
+        // Keep the header in view when opening a long group at the bottom of the thread.
+        if (sender is ToggleButton { IsChecked: true })
+        {
+            IsFollowingEnd = false;
         }
     }
 

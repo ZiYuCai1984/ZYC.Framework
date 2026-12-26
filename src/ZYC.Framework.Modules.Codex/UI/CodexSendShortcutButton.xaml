@@ -14,8 +14,9 @@
             Style="{StaticResource MahApps.Styles.Button.Win10}"
             mah:ControlsHelper.CornerRadius="0,2,2,0"
             Click="OnClick">
-        <core:HybridIcon Icon="ChevronDown"
-                         Style="{StaticResource HybridIcon16Style}" />
+        <Grid Width="16" Height="16">
+            <mah:PathIcon Style="{StaticResource ZYC.Styles.Chevron.Down}" />
+        </Grid>
         <Button.ContextMenu>
             <ContextMenu x:Name="SendMenu"
                          DataContext="{markupEx:LifetimeScopeResolve abstractions:CodexHomePageState}"

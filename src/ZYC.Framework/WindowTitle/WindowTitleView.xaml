@@ -34,9 +34,10 @@
                           ItemsSource="{Binding QuickMenuTitleItems, RelativeSource={RelativeSource AncestorType=windowTitle:WindowTitleView}}">
                 <ItemsControl.Resources>
                     <DataTemplate DataType="{x:Type quickBar:QuickBarItemBase}">
-                        <Button Command="{Binding Command}"
-                                Background="Transparent"
-                                BorderBrush="Transparent">
+                        <Button Background="Transparent"
+                                BorderBrush="Transparent"
+                                Command="{Binding Command}"
+                                ToolTip="{Binding Tooltip}">
                             <core:HybridIcon HorizontalAlignment="Center"
                                              VerticalAlignment="Center"
                                              HorizontalContentAlignment="Stretch"

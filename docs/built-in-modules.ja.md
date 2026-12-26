@@ -37,6 +37,9 @@
 | `BlazorDemo` | Tools メニューとルーティング タブ | デスクトップ Host 内の Blazor 統合を示す。 |
 | `ChromeExtensions` | Extensions メニューとルーティング タブ | WebBrowser 用のローカル Chrome Web Store extension packages を管理する。 |
 | `CLI` | Tools メニューと terminal タブ | 組み込み terminal をホストし、terminal native dependencies をロードする。 |
+| [`Codex`](codex.ja.md) | Codex メニュー、Home タブ、RPC Log タブ | ローカルで `codex app-server` を起動し、`ICodexSession` を通じて接続を共有する。 |
+| `Codex.Accounts` | Account メニュー、タイトルバー、ステータスバー | ChatGPT へのサインインを処理し、現在のアカウントと利用可能な残量を表示する。 |
+| `Codex.Threads` | Working Directories、Recent Threads、スレッドタブ、ステータスバー | フォルダー別にスレッドを整理し、回答のストリーミング表示、ファイル差分の表示、承認要求の処理を行う。 |
 | `FileExplorer` | File メニューとルーティング タブ | ファイル システム閲覧面を開く。 |
 | `FileExplorer.Features` | File menu sub-provider | FileExplorer contracts の上に recent-path 系機能を追加する。 |
 | `HexEditor` | File/Open メニューとルーティング タブ | バイナリ ファイルの hex/ASCII 表示、編集、検索、保存、再読み込み、外部変更の検出を提供する。 |

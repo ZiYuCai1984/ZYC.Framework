@@ -37,6 +37,9 @@ At startup, the module loader scans the application directory for assemblies nam
 | `BlazorDemo` | Tools menu and routed tab | Demonstrates Blazor integration inside the desktop host. |
 | `ChromeExtensions` | Extensions menu and routed tab | Manages locally installed Chrome Web Store extension packages for WebBrowser. |
 | `CLI` | Tools menu and terminal tab | Hosts the embedded terminal and loads terminal native dependencies. |
+| [`Codex`](codex.md) | Codex menu, Home and RPC Log tabs | Starts `codex app-server` locally and shares the connection through `ICodexSession`. |
+| `Codex.Accounts` | Account menu, title bar and status bar | Handles ChatGPT sign-in and displays the current account and remaining usage. |
+| `Codex.Threads` | Working Directories, Recent Threads, thread tabs and status bar | Groups threads by folder, streams replies, shows file diffs and handles approval requests. |
 | `FileExplorer` | File menu and routed tab | Opens file-system browsing surfaces. |
 | `FileExplorer.Features` | File menu sub-provider | Adds recent-path style File menu features on top of FileExplorer contracts. |
 | `HexEditor` | File/Open menu and routed tabs | Edits binary files with hex/ASCII views, search, save/reload, and external-change detection. |

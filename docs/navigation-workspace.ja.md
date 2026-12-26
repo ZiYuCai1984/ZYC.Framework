@@ -82,6 +82,7 @@ internal class ReportsTabItemFactory : TabItemFactoryBase
 - `TabItemFactoryBase.IsSingle` の既定値は `true` です。
 - `IsSingle = true` では、登録されたファクトリごとに全ワークスペースでタブは 1 つです。再度開くと、そのタブのワークスペースでフォーカスし、クエリ パラメーターに関係なく現在の URI を維持します。`zyc://settings?foo=aa` が開いている状態で `zyc://settings` を開いても、タブは 1 つです。
 - `IsSingle = false` では、同じ URI でも外部から開くたびに新しいタブを作成します。ブラウザー、ファイル エクスプローラー、ターミナル、テキスト／16 進エディター、テキスト プレビューは複数インスタンスを許可します。このフラグは内部ナビゲーションを制御しません。
+- [Codex](codex.ja.md) は例外です。`CodexThreadTabItemFactory` は `IsSingle = false` に設定し、`CanReuse` でスレッド ID を照合します。同じフォルダーの別々のスレッドは個別のタブで開きます。**Codex → Recent Threads** で開いているスレッドを選ぶと、そのタブに移動します。
 - 一致するファクトリがない場合、組み込みの Not Found タブを開きます。
 - 作成またはロードで例外が発生した場合、組み込みの Error タブを開きます。
 

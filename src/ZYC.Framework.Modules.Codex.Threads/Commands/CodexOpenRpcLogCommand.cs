@@ -2,7 +2,6 @@
 using ZYC.CoreToolkit.Extensions.Autofac.Attributes;
 using ZYC.Framework.Abstractions.Notification.Toast;
 using ZYC.Framework.Abstractions.Tab;
-using ZYC.Framework.Core;
 using ZYC.Framework.Core.Commands;
 using ZYC.Framework.Modules.Codex.Abstractions;
 

@@ -27,6 +27,7 @@ This page lists the most common failure points in a ZYC.Framework host or module
 | Business data is missing or not saved | Look in `data/<Module>/` in the app root, not `settings/`, then check for `*.corrupt-*` files and the logs. See Business Data Files below. |
 | Aspire resources do not appear | Check that the module registers `IExtensionResourcesProvider` or `ICommandlineResourcesProvider`, and that Aspire is enabled or started. |
 | The embedded terminal fails | Confirm the terminal native DLLs are copied to the expected `runtimes` folders in the output directory. |
+| Codex cannot connect | Check [Codex](#codex) for executable lookup and the `initialize` exchange. |
 | Documentation changes do not appear | Edit files under `src/ZYC.Framework.Build.Doc/Templates`, then regenerate the published docs if needed. |
 
 ## CLI and Project Creation
@@ -34,8 +35,8 @@ This page lists the most common failure points in a ZYC.Framework host or module
 The recommended creation flow uses the global dotnet tool:
 
 ```bash
-dotnet tool install --global ZYC.Framework.CLI --version 1.6.8
-dotnet tool update --global ZYC.Framework.CLI --version 1.6.8
+dotnet tool install --global ZYC.Framework.CLI --version 1.6.9
+dotnet tool update --global ZYC.Framework.CLI --version 1.6.9
 zyc new MyCompany.Tools --template minimal
 ```
 
@@ -188,6 +189,13 @@ runtimes\win-x64\native\Microsoft.Terminal.Control.dll
 ```
 
 If they are missing, inspect the package output and copy-local behavior for the CLI module and terminal dependency.
+
+## Codex
+
+- **Signed out but Sign In is missing.** Select **Codex → Account → Refresh**. The host shows **Sign In** after it has read the account and confirmed that no sign-in is pending.
+- **`codex.exe was not found.`** Run `where.exe codex.exe` to check `PATH`. The host looks for the Windows executable, so finding only a `codex.cmd` wrapper on `PATH` is insufficient. It also checks the default global npm installation of `@openai/codex`. Restart the host after changing `PATH`.
+- **The connection closes or initialization times out.** Choose **Codex → Account → Refresh** to retry. In **Codex → RPC Log**, select **Session**, enter `initialize` in **Method**, and inspect the latest request and its response. **Protocol Version** in the Codex menu identifies the protocol the host uses. Run `codex --version` to check the CLI your shell resolves.
+- **The sandbox or approvals differ from `config.toml`.** Check the `sandbox` and `approvalPolicy` fields in `thread/start` or `thread/resume`. The host sends the values from [CodexConfig](codex.md#codexconfig) on both requests.
 
 ## Documentation Templates
 

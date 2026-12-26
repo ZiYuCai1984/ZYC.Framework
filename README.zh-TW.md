@@ -75,10 +75,22 @@
   - 整合 **WebView2**，可嵌入現代 Web 應用程式。
   - 整合 **Blazor**，在桌面應用中重用 Web 元件。
 - **雲原生就緒**：內建 **.NET Aspire** 支援，簡化服務探索、治理與部署流程。
+- **OpenAI Codex** 支援在原生 WPF 分頁中依專案管理對話、核准命令執行並檢閱檔案差異。
 - **內建企業級能力（Batteries Included）**：
   - **任務管理**：任務排程與完整的生命週期管理。
   - **例外處理**：健全的全域錯誤捕捉與診斷機制。
   - **在地化支援**：內建多語系架構，支援全球化應用需求。
+
+---
+
+
+
+## 🤖 OpenAI Codex
+
+Codex 是選用模組，需要本機的 Codex CLI。從 **Codex → Home** 選取專案目錄。例如，追查 Aspire 記錄的來源時，可以貼上一筆記錄，請 Codex 找出寫入這筆記錄的程式碼並附上連結。點選回覆中的連結即可開啟原始碼，在相鄰的工作區中對照程式碼與回覆。
+
+[查看 Codex 整合指南](docs/codex.zh-TW.md)
+
 
 ---
 
@@ -107,7 +119,7 @@
 👉 **[快速開始指南 (quick-start.zh-TW.md)](docs/quick-start.zh-TW.md)**
 
 
-👉 **[下載 Demo 安裝程式](https://github.com/ZiYuCai1984/ZYC.Framework/releases/download/v1.6.8/ZYC.Framework.Setup.1.6.8.exe)**
+👉 **[下載 Demo 安裝程式](https://github.com/ZiYuCai1984/ZYC.Framework/releases/download/v1.6.9/ZYC.Framework.Setup.1.6.9.exe)**
 
 ### 建立專案
 
@@ -115,8 +127,8 @@
 推薦的開始方式是全域 dotnet tool。先安裝或更新 CLI，然後透過 `zyc new` 建立 Host 專案：
 
 ```bash
-dotnet tool install --global ZYC.Framework.CLI --version 1.6.8
-dotnet tool update --global ZYC.Framework.CLI --version 1.6.8
+dotnet tool install --global ZYC.Framework.CLI --version 1.6.9
+dotnet tool update --global ZYC.Framework.CLI --version 1.6.9
 zyc new MyCompany.Tools --template minimal
 ```
 
@@ -124,7 +136,7 @@ zyc new MyCompany.Tools --template minimal
 如果需要手動整合，仍然可以透過 NuGet 直接加入核心套件：
 
 ```bash
-dotnet add package ZYC.Framework.Alpha --version 1.6.8
+dotnet add package ZYC.Framework.Alpha --version 1.6.9
 ```
 
 ---
@@ -140,6 +152,7 @@ dotnet add package ZYC.Framework.Alpha --version 1.6.8
 | [導航與 Workspace](docs/navigation-workspace.zh-TW.md) | 處理 URI 導航、Tab、Workspace 和還原時機。 |
 | [擴充點](docs/extension-points.zh-TW.md) | 查看模組可以擴充 Host 的公開位置。 |
 | [內建模組](docs/built-in-modules.zh-TW.md) | 查看內建模組及其主要職責。 |
+| [OpenAI Codex](docs/codex.zh-TW.md) | 了解如何開始對話、檢閱變更，並從其他模組開啟 Codex。 |
 | [模組開發](docs/module-development.zh-TW.md) | 建構包含契約、`ModuleBase`、選單和 Tab 的執行時模組。 |
 | [專案模板](docs/project-templates.zh-TW.md) | 選擇並理解 `minimal` 與 `modular` CLI 模板。 |
 | [故障排查](docs/troubleshooting.zh-TW.md) | 診斷 CLI、模組載入、路由、NuGet 模組、Aspire 和終端問題。 |
@@ -263,6 +276,7 @@ dotnet add package ZYC.Framework.Alpha --version 1.6.8
 * [titanium-web-proxy](https://github.com/justcoding121/titanium-web-proxy): 代理核心。
 * [EasyWindowsTerminalControl](https://github.com/mitchcapper/EasyWindowsTerminalControl): 終端機整合。
 * [WPFHexaEditor](https://github.com/abbaye/WpfHexEditorIDE): 十六進位編輯器控制項。
+* [ZYC.Codex.Protocol](https://github.com/ZiYuCai1984/ZYC.Codex.Protocol): Codex app-server 通訊協定的 C# 型別定義。
 
 > 授權與著作權歸各專案原作者所有。
 > 本倉庫對其使用與引用皆遵循各自的授權條款。

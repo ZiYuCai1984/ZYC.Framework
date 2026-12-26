@@ -51,7 +51,39 @@ It applies to the entire repository unless the user explicitly overrides it.
   - A local `ItemContainerStyle` or `RowStyle` must use `BasedOn` the default style (e.g., `BasedOn="{StaticResource {x:Type ListBoxItem}}"`); without it the item falls back to the system theme.
   - Use `ListBox` for lists whose items open something on click; reserve `DataGrid` for tabular or editable data.
 - Do not split a view into additional `UserControl`s unless the part is reused elsewhere or the user asks for it.
+- Do NOT add keyboard shortcuts in XAML or code unless the user explicitly requests or approves them.
 - Do NOT add tooltips (`ToolTip`, `ToolTipService.*`) or `AutomationProperties.*` (e.g., `AutomationProperties.Name`, `AutomationProperties.AutomationId`) in XAML or code unless the user explicitly asks for or approves them. Leave existing usages unchanged unless asked.
+
+## XAML Layout
+- Build layouts by nesting. Each `Grid` splits space along ONE axis only: define either `RowDefinitions` or `ColumnDefinitions`, never both. Usually 2–3 parts per level.
+- Do NOT merge cells with `Grid.RowSpan` / `Grid.ColumnSpan`. A span means those cells are not one grid: put a nested `Grid` in that cell instead.
+- Exceptions:
+  1. A true 2D table whose columns must align across rows (e.g., label/value forms). Prefer nested rows with `Grid.IsSharedSizeScope` + `SharedSizeGroup` first.
+  2. An overlay or background layer covering the whole grid.
+- Why: each level maps to one visual region, so changing one region never shifts `Grid.Row`/`Grid.Column` indexes elsewhere, and any region can be moved into a UserControl or DataTemplate unchanged.
+- After writing XAML, check: no `Grid` has both definition kinds, and every span is one of the exceptions.
+
+Do:
+
+```xml
+<Grid>
+    <Grid.RowDefinitions>
+        <RowDefinition Height="Auto" />
+        <RowDefinition />
+    </Grid.RowDefinitions>
+    <Grid Grid.Row="0">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition />
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition />
+        </Grid.ColumnDefinitions>
+        <!-- header items -->
+    </Grid>
+    <!-- Grid.Row="1": content -->
+</Grid>
+```
+
+Don't: one `Grid` with both `RowDefinitions` and `ColumnDefinitions`, then `Grid.ColumnSpan="3"` on the content row.
 
 ## UI Text, State & Error Reporting
 Users of this framework are professional developers. Optimize for signal, not hand-holding.

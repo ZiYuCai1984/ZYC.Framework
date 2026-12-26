@@ -82,6 +82,7 @@ internal class ReportsTabItemFactory : TabItemFactoryBase
 - `TabItemFactoryBase.IsSingle` 默认是 `true`。
 - `IsSingle = true` 表示每个已注册的 Factory 在所有工作区中只能有一个 Tab。再次打开时聚焦它所在的工作区和原 Tab，保留当前 URI，查询参数不影响单例判断。例如已有 `zyc://settings?foo=aa`，再打开 `zyc://settings`，仍然只有一个 Tab。
 - `IsSingle = false` 表示每次外部打开都新建 Tab，即使 URI 相同。浏览器、文件夹、终端、文本／十六进制编辑器及文本预览允许多个实例。此属性不决定 Tab 内部导航。
+- [Codex](codex.zh-CN.md) 会话是一个例外。`CodexThreadTabItemFactory` 将 `IsSingle` 设为 `false`，并重写 `CanReuse`，按会话 ID 判断是否复用。同一目录下的不同会话可以分别打开。从 **Codex → Recent Threads** 选择已打开的会话时，会切换到原标签页。
 - 如果没有工厂匹配，Host 会打开内置 Not Found Tab。
 - 如果创建或加载时抛出异常，Host 会打开内置 Error Tab。
 

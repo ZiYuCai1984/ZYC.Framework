@@ -11,6 +11,8 @@
   href: extension-points.md
 - name: Built-in Modules
   href: built-in-modules.md
+- name: OpenAI Codex
+  href: codex.md
 - name: Module Development
   href: module-development.md
 - name: Project Templates

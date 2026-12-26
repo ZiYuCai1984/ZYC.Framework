@@ -12,6 +12,7 @@
              xmlns:abstractions="clr-namespace:ZYC.Framework.Modules.Codex.Abstractions;assembly=ZYC.Framework.Modules.Codex.Abstractions"
              xmlns:commands="clr-namespace:ZYC.Framework.Modules.Codex.Threads.Commands"
              xmlns:conversation="clr-namespace:ZYC.Framework.Modules.Codex.Threads.Conversation"
+             xmlns:threadConverters="clr-namespace:ZYC.Framework.Modules.Codex.Threads.Converters"
              xmlns:mdxaml="clr-namespace:ZYC.MdXaml;assembly=ZYC.MdXaml"
              DataContext="{Binding RelativeSource={RelativeSource Self}}">
     <UserControl.Resources>
@@ -139,12 +140,16 @@
                                         <Setter Property="ContentTemplate">
                                             <Setter.Value>
                                                 <DataTemplate>
-                                                    <mdxaml:MarkdownScrollViewer ClickAction="SafetyOpenBrowser"
+                                                    <mdxaml:MarkdownScrollViewer
                                                             HorizontalScrollBarVisibility="Disabled"
                                                             VerticalScrollBarVisibility="Disabled"
                                                             Markdown="{Binding Text}"
-                                                            PreviewMouseWheel="OnEntryPreviewMouseWheel" />
-                                                    <!--//TODO-zyc MarkdownScrollViewer.ClickAction--> 
+                                                            PreviewMouseWheel="OnEntryPreviewMouseWheel">
+                                                        <mdxaml:MarkdownScrollViewer.CommandBindings>
+                                                            <CommandBinding Command="{x:Static NavigationCommands.GoToPage}"
+                                                                            Executed="OnMarkdownLinkExecuted" />
+                                                        </mdxaml:MarkdownScrollViewer.CommandBindings>
+                                                    </mdxaml:MarkdownScrollViewer>
                                                 </DataTemplate>
                                             </Setter.Value>
                                         </Setter>
@@ -163,6 +168,42 @@
                                     </Style>
                                 </ContentControl.Style>
                             </ContentControl>
+                        </DataTemplate>
+
+                        <DataTemplate DataType="{x:Type conversation:CodexTurnActivityItem}">
+                            <StackPanel>
+                                <ToggleButton HorizontalAlignment="Left"
+                                              Padding="0"
+                                              Background="Transparent"
+                                              Click="OnActivityClick"
+                                              IsChecked="{Binding IsExpanded, Mode=TwoWay}">
+                                    <StackPanel Orientation="Horizontal"
+                                                Opacity="0.72">
+                                        <TextBlock VerticalAlignment="Center"
+                                                   Text="{Binding DurationMs, Converter={threadConverters:CodexActivityDurationConverter}}" />
+                                        <Grid Width="16" Height="16" Margin="4,0,0,0"
+                                              VerticalAlignment="Center">
+                                            <mah:PathIcon x:Name="Chevron"
+                                                          Style="{StaticResource ZYC.Styles.Chevron.Right}" />
+                                        </Grid>
+                                    </StackPanel>
+                                </ToggleButton>
+                                <ItemsControl x:Name="ActivityItems">
+                                    <ItemsControl.ItemContainerStyle>
+                                        <Style TargetType="{x:Type ContentPresenter}">
+                                            <Setter Property="Margin" Value="0,8,0,0" />
+                                        </Style>
+                                    </ItemsControl.ItemContainerStyle>
+                                </ItemsControl>
+                            </StackPanel>
+                            <DataTemplate.Triggers>
+                                <!--  Create the Markdown and tool views only while their group is open.  -->
+                                <DataTrigger Binding="{Binding IsExpanded}" Value="True">
+                                    <Setter TargetName="Chevron" Property="Style"
+                                            Value="{StaticResource ZYC.Styles.Chevron.Down}" />
+                                    <Setter TargetName="ActivityItems" Property="ItemsSource" Value="{Binding Items}" />
+                                </DataTrigger>
+                            </DataTemplate.Triggers>
                         </DataTemplate>
 
                         <DataTemplate DataType="{x:Type conversation:CodexCommandItem}">
@@ -439,7 +480,7 @@
                                             Padding="10,4"
                                             mah:ControlsHelper.CornerRadius="2"
                                             Style="{StaticResource MahApps.Styles.Button.Win10}"
-                                            Kind="Stop"
+                                            Kind="SquareRounded"
                                             Text="Stop"
                                             Command="{Binding CodexInterruptTurnCommand}" />
 

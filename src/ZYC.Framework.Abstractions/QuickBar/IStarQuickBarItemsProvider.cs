@@ -26,4 +26,16 @@ public interface IStarQuickBarItemsProvider : IQuickBarItemsProvider
     /// <param name="icon">The icon to represent the starred item.</param>
     /// <returns>A configured <see cref="StarQuickBarItem" /> instance.</returns>
     StarQuickBarItem CreateQuickMenuItem(Uri uri, string icon);
+
+    /// <summary>
+    ///     Moves the item before the previous starred item, if any.
+    /// </summary>
+    /// <param name="item">The starred item to move.</param>
+    void MoveUp(StarQuickBarItem item);
+
+    /// <summary>
+    ///     Moves the item after the next starred item, if any.
+    /// </summary>
+    /// <param name="item">The starred item to move.</param>
+    void MoveDown(StarQuickBarItem item);
 }

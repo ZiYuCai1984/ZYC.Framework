@@ -8,7 +8,7 @@ using ZYC.Framework.Modules.TextEditor.UI;
 namespace ZYC.Framework.Modules.TextEditor;
 
 [Register]
-internal class TextPreviewTabItem : TabItemInstanceBase, IFileBackedTabItemInstance
+internal class TextPreviewTabItem : TabItemInstanceBase, IFileBackedTabItemInstance, INavigableTabItemInstance
 {
     public TextPreviewTabItem(
         ILifetimeScope lifetimeScope,
@@ -26,4 +26,21 @@ internal class TextPreviewTabItem : TabItemInstanceBase, IFileBackedTabItemInsta
 
     public override object View => _view ??= LifetimeScope.Resolve<TextPreviewView>(
         new TypedParameter(typeof(Uri), TabReference.Uri));
+
+    public bool CanNavigate(Uri uri)
+    {
+        return uri.IsAbsoluteUri && uri.IsFile &&
+               string.Equals(TabReference.Uri.LocalPath, uri.LocalPath, StringComparison.OrdinalIgnoreCase);
+    }
+
+    public Task<bool> TryNavigateAsync(Uri uri)
+    {
+        if (!CanNavigate(uri))
+        {
+            return Task.FromResult(false);
+        }
+
+        ((TextPreviewView)View).NavigateToFragment(uri.Fragment);
+        return Task.FromResult(true);
+    }
 }

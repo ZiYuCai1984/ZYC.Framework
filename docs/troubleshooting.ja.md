@@ -27,6 +27,7 @@
 | 業務データが見つからない、または保存されない | `settings/` ではなくアプリ ルートの `data/<Module>/` を確認し、`*.corrupt-*` ファイルとログを確認します。下の「業務データ ファイル」を参照してください。 |
 | Aspire リソースが表示されない | モジュールが `IExtensionResourcesProvider` または `ICommandlineResourcesProvider` を登録しているか、Aspire が有効または開始済みか確認します。 |
 | 組み込みターミナルが失敗する | ターミナルの native DLL が出力ディレクトリの想定された `runtimes` フォルダーにコピーされているか確認します。 |
+| Codex に接続できない | [Codex](#codex) を参照し、実行ファイルの検索先と `initialize` の応答を確認します。 |
 | ドキュメント変更が反映されない | `src/ZYC.Framework.Build.Doc/Templates` 配下を編集し、必要に応じて公開ドキュメントを再生成します。 |
 
 ## CLI とプロジェクト作成
@@ -34,8 +35,8 @@
 推奨される作成フローは、グローバル dotnet ツールを使います。
 
 ```bash
-dotnet tool install --global ZYC.Framework.CLI --version 1.6.8
-dotnet tool update --global ZYC.Framework.CLI --version 1.6.8
+dotnet tool install --global ZYC.Framework.CLI --version 1.6.9
+dotnet tool update --global ZYC.Framework.CLI --version 1.6.9
 zyc new MyCompany.Tools --template minimal
 ```
 
@@ -188,6 +189,13 @@ runtimes\win-x64\native\Microsoft.Terminal.Control.dll
 ```
 
 欠落している場合は、CLI モジュールとターミナル依存の package output および copy-local 動作を確認します。
+
+## Codex
+
+- **サインアウト中に Sign In が見当たらない。** **Codex → Account → Refresh** を選びます。アカウント情報の取得が完了し、サインイン手続き中でなければ **Sign In** が表示されます。
+- **`codex.exe was not found.`** `where.exe codex.exe` で `PATH` を確認します。ホストは Windows の実行ファイルを探すため、`PATH` に `codex.cmd` しかない場合は、そこから起動できません。`@openai/codex` の既定の npm グローバルインストール先も検索します。`PATH` を変更したらホストを再起動してください。
+- **接続が切れる、または初期化がタイムアウトする。** **Codex → Account → Refresh** で再接続します。**Codex → RPC Log** で **Session** を選び、**Method** に `initialize` と入力して、直近の要求と応答を確認します。Codex メニューの **Protocol Version** はホスト側のプロトコルのバージョンです。シェルが呼び出す CLI のバージョンは `codex --version` で確認できます。
+- **サンドボックスや承認の動作が `config.toml` と異なる。** `thread/start` または `thread/resume` の `sandbox` と `approvalPolicy` を確認します。ホストはどちらの要求にも [CodexConfig](codex.ja.md#codexconfig) の値を送信します。
 
 ## ドキュメント テンプレート
 

@@ -7,7 +7,13 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:menuItems="clr-namespace:ZYC.Framework.Core.MenuItems;assembly=ZYC.Framework.Core"
     xmlns:localizations="clr-namespace:ZYC.Framework.Core.Localizations;assembly=ZYC.Framework.Core"
+    xmlns:core="clr-namespace:ZYC.Framework.Core;assembly=ZYC.Framework.Core"
+    xmlns:abstractions="clr-namespace:ZYC.Framework.Modules.WebBrowser.Abstractions;assembly=ZYC.Framework.Modules.WebBrowser.Abstractions"
     mc:Ignorable="d"
     d:DesignHeight="450" d:DesignWidth="800"
     Header="{localizations:L Open In Default Browser}">
+    <menuItems:TabItemHeaderContextMenuItemBase.Icon>
+        <core:HybridIcon Icon="{x:Static abstractions:WebBrowserModuleConstants.MenuIcon}"
+                         Style="{StaticResource HybridIcon16Style}"/>
+    </menuItems:TabItemHeaderContextMenuItemBase.Icon>
 </menuItems:TabItemHeaderContextMenuItemBase>

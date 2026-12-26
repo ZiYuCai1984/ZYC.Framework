@@ -13,22 +13,41 @@ namespace ZYC.Framework.CLI;
 internal class Program
 {
     private const string WebTypesCommandName = "web-types";
+    private const string ListCommandName = "list";
 
     public static async Task<int> Main(string[] args)
     {
         Thread.CurrentThread.CurrentUICulture = CultureInfo.InvariantCulture;
 
-        //!WARNING web-types only reads assembly metadata. It skips module loading so it can run from a host
-        // output folder, whose WPF modules cannot be loaded by this non-WPF process !!
-        if (args.Length > 0 && string.Equals(args[0], WebTypesCommandName, StringComparison.Ordinal))
+        var rootCommand = new RootCommand($"Command line tool for {ProductInfo.ProductName} {ProductInfo.Version}");
+        RegisterNewProjectCommand(rootCommand);
+        RegisterNewModuleCommand(rootCommand);
+        RegisterClearNuGetHttpCacheCommand(rootCommand);
+        RegisterUpdateCommand(rootCommand);
+        RegisterWebTypesCommand(rootCommand);
+        RegisterListCommand(rootCommand);
+
+        // Keep metadata generation, command discovery and external tools independent of WPF module loading.
+        if (args.Length > 0 && args[0] is WebTypesCommandName or ListCommandName)
         {
-            var webTypesRootCommand =
-                new RootCommand($"Command line tool for {ProductInfo.ProductName} {ProductInfo.Version}");
-            RegisterWebTypesCommand(webTypesRootCommand);
-            return await webTypesRootCommand.Parse(args).InvokeAsync();
+            return await rootCommand.Parse(args).InvokeAsync();
         }
 
-        var rootCommand = new RootCommand($"Command line tool for {ProductInfo.ProductName} {ProductInfo.Version}");
+        if (args is [var commandName, ..]
+            && !IsBuiltInCommand(rootCommand, commandName)
+            && ExternalCommandResolver.Resolve(commandName) is { } commandPath)
+        {
+            try
+            {
+                return await ExternalCommandRunner.RunAsync(commandPath, args[1..]);
+            }
+            catch (Exception exception)
+            {
+                Console.Error.WriteLine(exception.Message);
+                return 1;
+            }
+        }
+
         var optionRegister = new CommandLineOptionRegister(rootCommand);
 
         var builder = new ContainerBuilder();
@@ -64,17 +83,6 @@ internal class Program
         }
 
 
-        //optionRegister.AddOption<bool>(_ =>
-        //    {
-        //        var exeFile = Path.Combine(appContextDirectory, ProductInfoExtended.MainExeName);
-        //        Process.Start(new ProcessStartInfo(exeFile)
-        //        {
-        //            WorkingDirectory = appContextDirectory
-        //        });
-        //    }, "--gui",
-        //    $"Start {ProductInfo.ProductName} with gui");
-
-
         optionRegister.AddOption<bool>(_ =>
             {
                 Console.WriteLine("Hello World");
@@ -82,16 +90,44 @@ internal class Program
             "Hello World (no argument required)");
 
 
-        RegisterNewProjectCommand(rootCommand);
-        RegisterNewModuleCommand(rootCommand);
-        RegisterClearNuGetHttpCacheCommand(rootCommand);
-        RegisterUpdateCommand(rootCommand);
-        RegisterWebTypesCommand(rootCommand);
-
         optionRegister.FinalizeHandlers();
 
         var finalArgs = args.Length == 0 ? ["--help"] : args;
         return await rootCommand.Parse(finalArgs).InvokeAsync();
+    }
+
+    private static bool IsBuiltInCommand(RootCommand rootCommand, string name)
+    {
+        return rootCommand.Subcommands.Any(command =>
+            string.Equals(command.Name, name, StringComparison.OrdinalIgnoreCase)
+            || command.Aliases.Contains(name, StringComparer.OrdinalIgnoreCase));
+    }
+
+    private static void RegisterListCommand(RootCommand rootCommand)
+    {
+        var listCommand = new Command(ListCommandName,
+            "List built-in commands and external zyc-<command> tools on PATH.");
+        listCommand.SetAction(parseResult =>
+        {
+            var output = parseResult.InvocationConfiguration.Output;
+            output.WriteLine("Built-in commands:");
+            foreach (var command in rootCommand.Subcommands)
+            {
+                output.WriteLine($"  {command.Name}");
+            }
+
+            output.WriteLine();
+            output.WriteLine("External commands:");
+            foreach (var (name, path) in ExternalCommandResolver.GetCommands())
+            {
+                if (!IsBuiltInCommand(rootCommand, name))
+                {
+                    output.WriteLine($"  {name,-16} {path}");
+                }
+            }
+        });
+
+        rootCommand.Subcommands.Add(listCommand);
     }
 
     private static void RegisterClearNuGetHttpCacheCommand(RootCommand rootCommand)

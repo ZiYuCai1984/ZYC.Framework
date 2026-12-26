@@ -177,6 +177,8 @@ graph TD
 
 Factories are sorted by descending priority. `IsSingle = true` allows one tab per registered factory across all workspaces, regardless of URI parameters; opening it again focuses the existing tab and preserves its URI. `IsSingle = false` creates a new tab for each external open. Internal navigation targets an existing instance independently of this flag. When no factory matches, the shell creates a not-found tab; when creation fails, it creates an error tab.
 
+By default, `ITabItemFactory.CanReuse` returns `IsSingle`. The [Codex](codex.md) thread factory overrides this method so that multiple conversations can stay open while each thread has a single tab across all workspaces.
+
 ## Configuration, State, and Data
 
 Configuration and state are discovered through marker interfaces:

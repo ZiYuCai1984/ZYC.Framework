@@ -10,6 +10,7 @@
              xmlns:bindings="clr-namespace:ZYC.Framework.Core.Bindings;assembly=ZYC.Framework.Core"
              xmlns:core="clr-namespace:ZYC.Framework.Core;assembly=ZYC.Framework.Core"
              xmlns:commands="clr-namespace:ZYC.Framework.Core.Commands;assembly=ZYC.Framework.Core"
+             xmlns:frameworkCommands="clr-namespace:ZYC.Framework.Commands"
              xmlns:markupEx="clr-namespace:ZYC.Framework.Core.MarkupEx;assembly=ZYC.Framework.Core"
              xmlns:wpf="clr-namespace:Emoji.Wpf;assembly=Emoji.Wpf"
              xmlns:shaders="clr-namespace:ZYC.Framework.Core.Shaders;assembly=ZYC.Framework.Core"
@@ -62,12 +63,16 @@
             </Grid>
 
             <Button Grid.Column="1"
+                    ContextMenuService.ShowOnDisabled="True"
                     Command="{Binding StarCommand,ElementName=Root}">
-                <iconPacks:PackIconMaterial Kind="{Binding StarCommand.Icon,ElementName=Root}"
-                                            HorizontalAlignment="Center"
-                                            VerticalAlignment="Center"
-                                            Width="16"
-                                            Height="16" />
+                <Button.ContextMenu>
+                    <ContextMenu>
+                        <MenuItem Header="Manage Starred Items"
+                                  Command="{markupEx:LifetimeScopeResolve frameworkCommands:ManageStarredItemsCommand}" />
+                    </ContextMenu>
+                </Button.ContextMenu>
+                <core:HybridIcon Icon="{Binding StarCommand.Icon,ElementName=Root}"
+                                 Style="{StaticResource HybridIcon16Style}" />
             </Button>
             <Button x:Name="UriGoButton"
                     Grid.Column="2">
@@ -262,7 +267,8 @@
                         </ContextMenu.ItemContainerStyle>
                     </ContextMenu>
                 </Border.ContextMenu>
-                <Border Visibility="{Binding IsWorkspaceEmptyIndexVisible,Converter={converters:BoolToVisibilityConverter}}">
+                <Border
+                    Visibility="{Binding IsWorkspaceEmptyIndexVisible,Converter={converters:BoolToVisibilityConverter}}">
                     <!--!WARNING Can only move the focus by clicking here if the TabItemSource.Count is 0-->
                     <Border
                         Visibility="{Binding TabItemSource.Count,ElementName=Root,Converter={converters:IntToVisibilityConverter Reverse=True}}"

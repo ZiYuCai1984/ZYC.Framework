@@ -37,6 +37,9 @@ At startup, the module loader scans the application directory for assemblies nam
 | `BlazorDemo` | Tools menu and routed tab | Demonstrates Blazor integration inside the desktop host. |
 | `ChromeExtensions` | Extensions menu and routed tab | Manages locally installed Chrome Web Store extension packages for WebBrowser. |
 | `CLI` | Tools menu and terminal tab | Hosts the embedded terminal and loads terminal native dependencies. |
+| [`Codex`](codex.md) | Codex menu, Home and RPC Log tabs | Starts `codex app-server` locally and shares the connection through `ICodexSession`. |
+| `Codex.Accounts` | Account menu, title bar and status bar | Handles ChatGPT sign-in and displays the current account and remaining usage. |
+| `Codex.Threads` | Working Directories, Recent Threads, thread tabs and status bar | Groups threads by folder, streams replies, shows file diffs and handles approval requests. |
 | `FileExplorer` | File menu and routed tab | Opens file-system browsing surfaces. |
 | `FileExplorer.Features` | File menu sub-provider | Adds recent-path style File menu features on top of FileExplorer contracts. |
 | `HexEditor` | File/Open menu and routed tabs | Edits binary files with hex/ASCII views, search, save/reload, and external-change detection. |
@@ -143,6 +146,9 @@ When documenting or troubleshooting module loading, start from the compiled outp
 | `BlazorDemo` | Tools メニューとルーティング タブ | デスクトップ Host 内の Blazor 統合を示す。 |
 | `ChromeExtensions` | Extensions メニューとルーティング タブ | WebBrowser 用のローカル Chrome Web Store extension packages を管理する。 |
 | `CLI` | Tools メニューと terminal タブ | 組み込み terminal をホストし、terminal native dependencies をロードする。 |
+| [`Codex`](codex.ja.md) | Codex メニュー、Home タブ、RPC Log タブ | ローカルで `codex app-server` を起動し、`ICodexSession` を通じて接続を共有する。 |
+| `Codex.Accounts` | Account メニュー、タイトルバー、ステータスバー | ChatGPT へのサインインを処理し、現在のアカウントと利用可能な残量を表示する。 |
+| `Codex.Threads` | Working Directories、Recent Threads、スレッドタブ、ステータスバー | フォルダー別にスレッドを整理し、回答のストリーミング表示、ファイル差分の表示、承認要求の処理を行う。 |
 | `FileExplorer` | File メニューとルーティング タブ | ファイル システム閲覧面を開く。 |
 | `FileExplorer.Features` | File menu sub-provider | FileExplorer contracts の上に recent-path 系機能を追加する。 |
 | `HexEditor` | File/Open メニューとルーティング タブ | バイナリ ファイルの hex/ASCII 表示、編集、検索、保存、再読み込み、外部変更の検出を提供する。 |
@@ -249,6 +255,9 @@ await tabManager.NavigateAsync(HexEditorModuleConstants.CreateEditorUri(fileUri)
 | `BlazorDemo` | Tools 菜单和路由 Tab | 演示桌面 Host 内的 Blazor 集成。 |
 | `ChromeExtensions` | Extensions 菜单和路由 Tab | 管理 WebBrowser 使用的本地 Chrome Web Store extension packages。 |
 | `CLI` | Tools 菜单和终端 Tab | 承载嵌入式终端，并加载终端 native dependencies。 |
+| [`Codex`](codex.zh-CN.md) | Codex 菜单、Home 和 RPC Log 标签页 | 启动本机的 `codex app-server`，通过 `ICodexSession` 共享连接。 |
+| `Codex.Accounts` | Account 菜单、标题栏和状态栏 | 处理 ChatGPT 登录，显示当前账号和剩余额度。 |
+| `Codex.Threads` | Working Directories、Recent Threads、会话标签页和状态栏 | 按目录组织会话，流式显示回答，展示文件差异并处理审批请求。 |
 | `FileExplorer` | File 菜单和路由 Tab | 打开文件系统浏览表面。 |
 | `FileExplorer.Features` | File menu sub-provider | 在 FileExplorer 契约之上添加 recent-path 类 File 菜单能力。 |
 | `HexEditor` | File/Open 菜单和路由 Tab | 提供二进制文件的十六进制/ASCII 查看与编辑、搜索、保存、重新加载和外部变更检测。 |
@@ -355,6 +364,9 @@ await tabManager.NavigateAsync(HexEditorModuleConstants.CreateEditorUri(fileUri)
 | `BlazorDemo` | Tools 選單與路由 Tab | 示範桌面 Host 內的 Blazor 整合。 |
 | `ChromeExtensions` | Extensions 選單與路由 Tab | 管理 WebBrowser 使用的本地 Chrome Web Store extension packages。 |
 | `CLI` | Tools 選單與終端 Tab | 承載嵌入式終端，並載入終端 native dependencies。 |
+| [`Codex`](codex.zh-TW.md) | Codex 選單、Home 和 RPC Log 分頁 | 啟動本機的 `codex app-server`，透過 `ICodexSession` 共用連線。 |
+| `Codex.Accounts` | Account 選單、標題列與狀態列 | 處理 ChatGPT 登入，顯示目前的帳號與剩餘額度。 |
+| `Codex.Threads` | Working Directories、Recent Threads、對話分頁與狀態列 | 依目錄整理對話，串流顯示回覆，呈現檔案差異並處理核准要求。 |
 | `FileExplorer` | File 選單與路由 Tab | 開啟檔案系統瀏覽表面。 |
 | `FileExplorer.Features` | File menu sub-provider | 在 FileExplorer 契約之上新增 recent-path 類 File 選單能力。 |
 | `HexEditor` | File/Open 選單與路由 Tab | 提供二進位檔案的十六進位/ASCII 檢視與編輯、搜尋、儲存、重新載入及外部變更偵測。 |
@@ -461,6 +473,9 @@ await tabManager.NavigateAsync(HexEditorModuleConstants.CreateEditorUri(fileUri)
 | `BlazorDemo` | Tools 메뉴와 라우팅 탭 | 데스크톱 Host 안의 Blazor 통합을 시연합니다. |
 | `ChromeExtensions` | Extensions 메뉴와 라우팅 탭 | WebBrowser가 사용할 로컬 Chrome Web Store extension packages를 관리합니다. |
 | `CLI` | Tools 메뉴와 터미널 탭 | 내장 터미널을 호스트하고 terminal native dependencies를 로드합니다. |
+| [`Codex`](codex.ko.md) | Codex 메뉴, Home 및 RPC Log 탭 | 로컬에서 `codex app-server`를 시작하고 `ICodexSession`을 통해 연결을 공유합니다. |
+| `Codex.Accounts` | Account 메뉴, 제목 표시줄 및 상태 표시줄 | ChatGPT 로그인을 처리하고 현재 계정과 남은 사용량을 표시합니다. |
+| `Codex.Threads` | Working Directories, Recent Threads, 스레드 탭 및 상태 표시줄 | 폴더별로 스레드를 정리하고, 답변을 실시간으로 표시하며, 파일 변경 내용과 승인 요청을 보여 줍니다. |
 | `FileExplorer` | File 메뉴와 라우팅 탭 | 파일 시스템 탐색 표면을 엽니다. |
 | `FileExplorer.Features` | File menu sub-provider | FileExplorer contracts 위에 recent-path 계열 File 메뉴 기능을 추가합니다. |
 | `HexEditor` | File/Open 메뉴와 라우팅 탭 | 바이너리 파일의 hex/ASCII 보기, 편집, 검색, 저장, 다시 로드 및 외부 변경 감지를 제공합니다. |

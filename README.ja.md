@@ -75,10 +75,22 @@
   - **WebView2** を統合し、モダンな Web アプリをデスクトップに埋め込み可能。
   - **Blazor** を統合し、Web コンポーネントとデスクトップ側ロジックをシームレスに再利用。
 - **クラウドネイティブ対応**：**.NET Aspire** を内蔵し、サービス発見・ガバナンス・デプロイを簡素化します。
+- **OpenAI Codex** のスレッドをプロジェクト別に管理し、WPF のネイティブタブでコマンド実行の承認やファイル差分の確認ができます。
 - **エンタープライズ向け内蔵機能**：
   - **タスク管理**：タスクのスケジューリングとライフサイクル管理。
   - **例外処理**：グローバル例外の捕捉と診断のための仕組み。
   - **ローカライズ**：多言語対応のためのフレームワークを内蔵。
+
+---
+
+
+
+## 🤖 OpenAI Codex
+
+このオプション機能はローカルの Codex CLI を使用します。**Codex → Home** でプロジェクトのフォルダーを選びます。Aspire のログを 1 行貼り付けて、出力元のコードへのリンクを Codex に依頼してみてください。回答のリンクからソースを開き、隣り合うワークスペースで会話と見比べられます。
+
+[Codex 連携ガイド](docs/codex.ja.md)
+
 
 ---
 
@@ -107,7 +119,7 @@
 👉 **[クイックスタート (quick-start.ja.md)](docs/quick-start.ja.md)**
 
 
-👉 **[デモ インストーラーをダウンロード](https://github.com/ZiYuCai1984/ZYC.Framework/releases/download/v1.6.8/ZYC.Framework.Setup.1.6.8.exe)**
+👉 **[デモ インストーラーをダウンロード](https://github.com/ZiYuCai1984/ZYC.Framework/releases/download/v1.6.9/ZYC.Framework.Setup.1.6.9.exe)**
 
 ### プロジェクト作成
 
@@ -115,8 +127,8 @@
 推奨される開始方法はグローバル dotnet tool です。CLI をインストールまたは更新し、`zyc new` でホスト プロジェクトを作成します：
 
 ```bash
-dotnet tool install --global ZYC.Framework.CLI --version 1.6.8
-dotnet tool update --global ZYC.Framework.CLI --version 1.6.8
+dotnet tool install --global ZYC.Framework.CLI --version 1.6.9
+dotnet tool update --global ZYC.Framework.CLI --version 1.6.9
 zyc new MyCompany.Tools --template minimal
 ```
 
@@ -124,7 +136,7 @@ zyc new MyCompany.Tools --template minimal
 手動で統合する場合は、コア パッケージを NuGet から直接追加することもできます：
 
 ```bash
-dotnet add package ZYC.Framework.Alpha --version 1.6.8
+dotnet add package ZYC.Framework.Alpha --version 1.6.9
 ```
 
 ---
@@ -140,6 +152,7 @@ dotnet add package ZYC.Framework.Alpha --version 1.6.8
 | [ナビゲーションとワークスペース](docs/navigation-workspace.ja.md) | URI ナビゲーション、タブ、ワークスペース、復元タイミングを扱います。 |
 | [拡張ポイント](docs/extension-points.ja.md) | モジュールがホストを拡張できる公開ポイントを確認します。 |
 | [組み込みモジュール](docs/built-in-modules.ja.md) | 組み込みモジュールと主な責務を確認します。 |
+| [OpenAI Codex](docs/codex.ja.md) | スレッドを開始し、変更内容を確認する方法と、他のモジュールから Codex を開く方法を紹介します。 |
 | [モジュール開発](docs/module-development.ja.md) | 契約、`ModuleBase`、メニュー、タブを持つ runtime module を作成します。 |
 | [プロジェクト テンプレート](docs/project-templates.ja.md) | `minimal` と `modular` の CLI テンプレートを選択・理解します。 |
 | [トラブルシューティング](docs/troubleshooting.ja.md) | CLI、モジュール ロード、ルーティング、NuGet モジュール、Aspire、ターミナルの問題を診断します。 |
@@ -261,6 +274,7 @@ dotnet add package ZYC.Framework.Alpha --version 1.6.8
 * [titanium-web-proxy](https://github.com/justcoding121/titanium-web-proxy): プロキシのコア。
 * [EasyWindowsTerminalControl](https://github.com/mitchcapper/EasyWindowsTerminalControl): ターミナル統合。
 * [WPFHexaEditor](https://github.com/abbaye/WpfHexEditorIDE): 16 進エディター コントロール。
+* [ZYC.Codex.Protocol](https://github.com/ZiYuCai1984/ZYC.Codex.Protocol): Codex app-server プロトコルの C# 型定義。
 
 > ライセンスおよび著作権は各プロジェクトの作者に帰属します。
 > 本リポジトリは各ライセンス条項に従って利用・参照しています。
