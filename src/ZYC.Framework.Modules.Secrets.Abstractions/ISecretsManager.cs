@@ -1,4 +1,5 @@
-﻿using ZYC.Framework.Abstractions.MCP;
+﻿using ZYC.CoreToolkit.Abstractions.Settings;
+using ZYC.Framework.Abstractions.MCP;
 
 namespace ZYC.Framework.Modules.Secrets.Abstractions;
 

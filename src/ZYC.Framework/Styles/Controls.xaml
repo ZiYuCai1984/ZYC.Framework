@@ -16,16 +16,7 @@
            BasedOn="{StaticResource {x:Type ToggleButton}}">
         <Setter Property="FontWeight" Value="Normal" />
         <Setter Property="FontSize" Value="12" />
-        <Setter Property="BorderThickness" Value="0" />
-        <Setter Property="BorderBrush" Value="Transparent" />
-        <Setter Property="mah:ControlsHelper.FocusBorderBrush" Value="Transparent" />
-        <Setter Property="mah:ControlsHelper.MouseOverBorderBrush" Value="Transparent" />
-        <Style.Triggers>
-            <!-- MahApps overrides BorderBrush in its checked trigger. -->
-            <Trigger Property="IsChecked" Value="True">
-                <Setter Property="BorderBrush" Value="Transparent" />
-            </Trigger>
-        </Style.Triggers>
+
     </Style>
 
     <Style TargetType="{x:Type ScrollViewer}"

@@ -15,7 +15,7 @@ using ZYC.Framework.Modules.Settings.Abstractions;
 
 namespace ZYC.Framework.Modules.Settings;
 
-internal class SettingItemPreview : INotifyPropertyChanged
+internal class SettingEditorItem : ISettingEditorItem
 {
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
@@ -27,17 +27,17 @@ internal class SettingItemPreview : INotifyPropertyChanged
     private JsonElement? _defaultJson;
     private string? _jsonDraft;
 
-    public SettingItemPreview(
+    public SettingEditorItem(
         IConfig config,
         IConfig? defaultConfig,
         PropertyInfo property,
-        SettingsPreviewManager settingsPreviewManager,
+        SettingsEditor settingsEditor,
         IToastManager toastManager,
-        ILogger<SettingItemPreview> logger)
+        ILogger<SettingEditorItem> logger)
     {
         Config = config;
         Property = property;
-        SettingsPreviewManager = settingsPreviewManager;
+        SettingsEditor = settingsEditor;
         ToastManager = toastManager;
         Logger = logger;
         Description = ReadDescription();
@@ -71,11 +71,11 @@ internal class SettingItemPreview : INotifyPropertyChanged
         }
     }
 
-    private SettingsPreviewManager SettingsPreviewManager { get; }
+    private SettingsEditor SettingsEditor { get; }
 
     private IToastManager ToastManager { get; }
 
-    private ILogger<SettingItemPreview> Logger { get; }
+    private ILogger<SettingEditorItem> Logger { get; }
 
     internal IConfig Config { get; }
 
@@ -86,15 +86,17 @@ internal class SettingItemPreview : INotifyPropertyChanged
     private bool HasDefaultValue { get; }
 
     private JsonElement DefaultJson =>
-        _defaultJson ??= JsonSerializer.SerializeToElement(DefaultValue, Property.PropertyType, JsonOptions);
+        _defaultJson ??= JsonSerializer.SerializeToElement(DefaultValue, ValueType, JsonOptions);
 
     private string ConfigText => IsJson
-        ? JsonSerializer.Serialize(Value, Property.PropertyType, JsonOptions)
+        ? JsonSerializer.Serialize(Value, ValueType, JsonOptions)
         : Value?.ToString() ?? string.Empty;
+
+    public Type ValueType => Property.PropertyType;
 
     public bool IsMultiline { get; }
 
-    public bool IsStringArray => Property.PropertyType == typeof(string[]) && !IsMultiline;
+    public bool IsStringArray => ValueType == typeof(string[]) && !IsMultiline;
 
     public string Name => Property.Name;
 
@@ -114,7 +116,7 @@ internal class SettingItemPreview : INotifyPropertyChanged
             var value = Value;
             if (IsJson)
             {
-                var current = JsonSerializer.SerializeToElement(value, Property.PropertyType, JsonOptions);
+                var current = JsonSerializer.SerializeToElement(value, ValueType, JsonOptions);
                 return !JsonElement.DeepEquals(current, DefaultJson);
             }
 
@@ -145,7 +147,7 @@ internal class SettingItemPreview : INotifyPropertyChanged
 
     public ICommand? AddItemCommand { get; }
 
-    public ArrayItem[] ArrayItems { get; private set; } = [];
+    public ISettingEditorArrayItem[] ArrayItems { get; private set; } = [];
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
@@ -185,21 +187,20 @@ internal class SettingItemPreview : INotifyPropertyChanged
             var value = DefaultValue;
             if (IsJson && value != null)
             {
-                value = DefaultJson.Deserialize(Property.PropertyType, JsonOptions) ?? throw new JsonException();
+                value = DefaultJson.Deserialize(ValueType, JsonOptions) ?? throw new JsonException();
             }
             else if (value is string[] items)
             {
                 value = items.ToArray();
             }
 
-            SettingsPreviewManager.SetValue(this, value);
+            SettingsEditor.SetValue(this, value);
         });
     }
 
     private bool TrySetValue(object? value)
     {
-        var type = Property.PropertyType;
-        if (value == null && type.IsEnum)
+        if (value == null && ValueType.IsEnum)
         {
             return false;
         }
@@ -221,13 +222,13 @@ internal class SettingItemPreview : INotifyPropertyChanged
                 }
 
                 value = ParseText(text);
-                if (IsJson && JsonSerializer.Serialize(value, type, JsonOptions) == current)
+                if (IsJson && JsonSerializer.Serialize(value, ValueType, JsonOptions) == current)
                 {
                     return;
                 }
             }
 
-            SettingsPreviewManager.SetValue(this, value);
+            SettingsEditor.SetValue(this, value);
         });
     }
 
@@ -242,7 +243,7 @@ internal class SettingItemPreview : INotifyPropertyChanged
         catch (Exception ex) when (ex is FormatException or OverflowException or JsonException)
         {
             ToastManager.PromptMessage(
-                ToastMessage.Warn($"Invalid setting value for {Name}. Expected {Property.PropertyType.Name}.", false));
+                ToastMessage.Warn($"Invalid setting value for {Name}. Expected {ValueType.Name}.", false));
         }
         catch (OperationCanceledException)
         {
@@ -261,13 +262,12 @@ internal class SettingItemPreview : INotifyPropertyChanged
 
     private object ParseText(string text)
     {
-        var type = Property.PropertyType;
         if (IsJson)
         {
-            return JsonSerializer.Deserialize(text, type, JsonOptions) ?? throw new JsonException();
+            return JsonSerializer.Deserialize(text, ValueType, JsonOptions) ?? throw new JsonException();
         }
 
-        return Type.GetTypeCode(type) switch
+        return Type.GetTypeCode(ValueType) switch
         {
             TypeCode.Int32 => int.Parse(text),
             TypeCode.Double => double.Parse(text),
@@ -307,22 +307,22 @@ internal class SettingItemPreview : INotifyPropertyChanged
             return;
         }
 
-        ArrayItems = values.Select(text => new ArrayItem(this, text)).ToArray();
+        ArrayItems = values.Select(text => (ISettingEditorArrayItem)new ArrayItem(this, text)).ToArray();
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(ArrayItems)));
     }
 
-    public class ArrayItem
+    private class ArrayItem : ISettingEditorArrayItem
     {
         private string _text;
 
-        public ArrayItem(SettingItemPreview settingItemPreview, string text)
+        public ArrayItem(SettingEditorItem settingEditorItem, string text)
         {
-            SettingItemPreview = settingItemPreview;
+            SettingEditorItem = settingEditorItem;
             _text = text;
             RemoveCommand = new RelayCommand(_ => true, _ => Update(null));
         }
 
-        private SettingItemPreview SettingItemPreview { get; }
+        private SettingEditorItem SettingEditorItem { get; }
 
         public ICommand RemoveCommand { get; }
 
@@ -340,8 +340,8 @@ internal class SettingItemPreview : INotifyPropertyChanged
 
         private void Update(string? text)
         {
-            var index = Array.IndexOf(SettingItemPreview.ArrayItems, this);
-            if (SettingItemPreview.Value is not string[] values || index < 0 || index >= values.Length)
+            var index = Array.IndexOf(SettingEditorItem.ArrayItems, this);
+            if (SettingEditorItem.Value is not string[] values || index < 0 || index >= values.Length)
             {
                 return;
             }
@@ -349,7 +349,7 @@ internal class SettingItemPreview : INotifyPropertyChanged
             if (text == null)
             {
                 // TODO-zyc: Commit pending edits in other rows before deletion rebuilds the array editors.
-                SettingItemPreview.Value = values.Where((_, i) => i != index).ToArray();
+                SettingEditorItem.Value = values.Where((_, i) => i != index).ToArray();
                 return;
             }
 
@@ -357,7 +357,7 @@ internal class SettingItemPreview : INotifyPropertyChanged
             // Keep the current row alive when focus moves to another editor.
             _text = text;
             updated[index] = text;
-            SettingItemPreview.Value = updated;
+            SettingEditorItem.Value = updated;
         }
     }
 }

@@ -119,7 +119,7 @@
 👉 **[クイックスタート (quick-start.ja.md)](docs/quick-start.ja.md)**
 
 
-👉 **[デモ インストーラーをダウンロード](https://github.com/ZiYuCai1984/ZYC.Framework/releases/download/v1.6.9/ZYC.Framework.Setup.1.6.9.exe)**
+👉 **[デモ インストーラーをダウンロード](https://github.com/ZiYuCai1984/ZYC.Framework/releases/download/v1.7.0/ZYC.Framework.Setup.1.7.0.exe)**
 
 ### プロジェクト作成
 
@@ -127,8 +127,8 @@
 推奨される開始方法はグローバル dotnet tool です。CLI をインストールまたは更新し、`zyc new` でホスト プロジェクトを作成します：
 
 ```bash
-dotnet tool install --global ZYC.Framework.CLI --version 1.6.9
-dotnet tool update --global ZYC.Framework.CLI --version 1.6.9
+dotnet tool install --global ZYC.Framework.CLI --version 1.7.0
+dotnet tool update --global ZYC.Framework.CLI --version 1.7.0
 zyc new MyCompany.Tools --template minimal
 ```
 
@@ -136,7 +136,7 @@ zyc new MyCompany.Tools --template minimal
 手動で統合する場合は、コア パッケージを NuGet から直接追加することもできます：
 
 ```bash
-dotnet add package ZYC.Framework.Alpha --version 1.6.9
+dotnet add package ZYC.Framework.Alpha --version 1.7.0
 ```
 
 ---

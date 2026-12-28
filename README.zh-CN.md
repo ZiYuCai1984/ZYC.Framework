@@ -119,7 +119,7 @@ Codex 是可选模块，依赖本机的 Codex CLI。比如排查 Aspire 日志�
 👉 **[快速开始指南 (quick-start.zh-CN.md)](docs/quick-start.zh-CN.md)**
 
 
-👉 **[下载 Demo 安装包](https://github.com/ZiYuCai1984/ZYC.Framework/releases/download/v1.6.9/ZYC.Framework.Setup.1.6.9.exe)**
+👉 **[下载 Demo 安装包](https://github.com/ZiYuCai1984/ZYC.Framework/releases/download/v1.7.0/ZYC.Framework.Setup.1.7.0.exe)**
 
 ### 创建项目
 
@@ -127,8 +127,8 @@ Codex 是可选模块，依赖本机的 Codex CLI。比如排查 Aspire 日志�
 推荐的开始方式是全局 dotnet tool。先安装或更新 CLI，然后通过 `zyc new` 创建 Host 项目：
 
 ```bash
-dotnet tool install --global ZYC.Framework.CLI --version 1.6.9
-dotnet tool update --global ZYC.Framework.CLI --version 1.6.9
+dotnet tool install --global ZYC.Framework.CLI --version 1.7.0
+dotnet tool update --global ZYC.Framework.CLI --version 1.7.0
 zyc new MyCompany.Tools --template minimal
 ```
 
@@ -136,7 +136,7 @@ zyc new MyCompany.Tools --template minimal
 如果需要手动集成，仍然可以通过 NuGet 直接添加核心包：
 
 ```bash
-dotnet add package ZYC.Framework.Alpha --version 1.6.9
+dotnet add package ZYC.Framework.Alpha --version 1.7.0
 ```
 
 ---

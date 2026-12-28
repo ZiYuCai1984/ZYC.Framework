@@ -1,0 +1,186 @@
+﻿<UserControl x:Class="ZYC.Framework.Modules.Settings.UI.SettingsEditorView"
+             x:ClassModifier="internal"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:page="clr-namespace:ZYC.Framework.Core.Page;assembly=ZYC.Framework.Core"
+             xmlns:core="clr-namespace:ZYC.Framework.Core;assembly=ZYC.Framework.Core"
+             xmlns:converters="clr-namespace:ZYC.Framework.Core.Converters;assembly=ZYC.Framework.Core"
+             xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls"
+             xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
+             xmlns:settings="clr-namespace:ZYC.Framework.Modules.Settings.Abstractions;assembly=ZYC.Framework.Modules.Settings.Abstractions"
+             xmlns:ui="clr-namespace:ZYC.Framework.Modules.Settings.UI"
+             DataContext="{Binding RelativeSource={RelativeSource Self}}">
+    <UserControl.Resources>
+        <ui:SettingItemTemplateSelector x:Key="EditorSelector">
+            <ui:SettingItemTemplateSelector.TextTemplate>
+                <DataTemplate>
+                    <TextBox Text="{Binding Text,Mode=TwoWay,UpdateSourceTrigger=LostFocus}" />
+                </DataTemplate>
+            </ui:SettingItemTemplateSelector.TextTemplate>
+            <ui:SettingItemTemplateSelector.BooleanTemplate>
+                <DataTemplate>
+                    <mah:ToggleSwitch HorizontalAlignment="Left"
+                                      IsOn="{Binding Value,Mode=TwoWay}"
+                                      OnContent="{x:Null}"
+                                      OffContent="{x:Null}" />
+                </DataTemplate>
+            </ui:SettingItemTemplateSelector.BooleanTemplate>
+            <ui:SettingItemTemplateSelector.EnumTemplate>
+                <DataTemplate>
+                    <ComboBox MinWidth="192"
+                              HorizontalAlignment="Left"
+                              ItemsSource="{Binding Value,Mode=OneTime,Converter={converters:EnumToItemSourceConverter}}"
+                              SelectedItem="{Binding Value,Mode=TwoWay}" />
+                </DataTemplate>
+            </ui:SettingItemTemplateSelector.EnumTemplate>
+            <ui:SettingItemTemplateSelector.MultilineTextTemplate>
+                <DataTemplate>
+                    <TextBox Height="128"
+                             Text="{Binding Text,Mode=TwoWay,UpdateSourceTrigger=LostFocus}"
+                             AcceptsReturn="True"
+                             TextWrapping="Wrap"
+                             VerticalScrollBarVisibility="Auto" />
+                </DataTemplate>
+            </ui:SettingItemTemplateSelector.MultilineTextTemplate>
+            <ui:SettingItemTemplateSelector.ArrayTemplate>
+                <DataTemplate>
+                    <StackPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition />
+                            </Grid.ColumnDefinitions>
+                            <Button Focusable="False"
+                                    Margin="0 0 8 0"
+                                    Command="{Binding AddItemCommand}">
+                                <iconPacks:PackIconMaterial Kind="Plus"
+                                                            Style="{StaticResource PackIconMaterial16Style}" />
+                            </Button>
+                            <TextBox Grid.Column="1"
+                                     Text="{Binding NewItem,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" />
+                        </Grid>
+                        <ItemsControl ItemsSource="{Binding ArrayItems}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="0,4,0,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition />
+                                        </Grid.ColumnDefinitions>
+                                        <Button
+                                            Focusable="False"
+                                            Margin="0 0 8 0"
+                                            Command="{Binding RemoveCommand}">
+                                            <iconPacks:PackIconMaterial Kind="TrashCanOutline"
+                                                                        Style="{StaticResource PackIconMaterial16Style}" />
+                                        </Button>
+                                        <TextBox Grid.Column="1"
+                                                 Text="{Binding Text,Mode=TwoWay,UpdateSourceTrigger=LostFocus}" />
+
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </DataTemplate>
+            </ui:SettingItemTemplateSelector.ArrayTemplate>
+        </ui:SettingItemTemplateSelector>
+    </UserControl.Resources>
+
+    <Grid>
+        <core:SplitView x:Name="EditorSplitView"
+                        Margin="0,8,0,0"
+                        Visibility="{Binding SettingGroups.Length,Converter={converters:IntToVisibilityConverter}}"
+                        Ratio="0.28"
+                        MinLeftWidth="180"
+                        MinRightWidth="280">
+            <core:SplitView.LeftContent>
+                <ListBox x:Name="GroupList"
+                         ItemsSource="{Binding SettingGroups}"
+                         IsSynchronizedWithCurrentItem="False"
+                         SelectedIndex="0"
+                         ItemContainerStyle="{StaticResource ZYC.Styles.ListBoxItem.Navigation}"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                         SelectionChanged="OnGroupSelectionChanged"
+                         PreviewMouseLeftButtonDown="OnGroupMouseDown">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Margin="8" Text="{Binding Name}" TextWrapping="Wrap" />
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </core:SplitView.LeftContent>
+            <core:SplitView.RightContent>
+                <ScrollViewer x:Name="SettingsScrollViewer"
+                              Margin="24,0,0,0"
+                              CanContentScroll="False"
+                              ScrollChanged="OnSettingsScrollChanged"
+                              HorizontalScrollBarVisibility="Disabled"
+                              VerticalScrollBarVisibility="Auto">
+                    <ItemsControl x:Name="GroupItems" ItemsSource="{Binding SettingGroups}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Margin="0,0,16,12">
+                                    <TextBlock FontSize="{DynamicResource MahApps.Font.Size.Default}"
+                                               TextWrapping="Wrap"
+                                               FontWeight="SemiBold">
+                                        <Run Text="{Binding Name,Mode=OneWay}" />
+                                    </TextBlock>
+                                    <Separator Margin="0,8,0,16" />
+                                    <ItemsControl ItemsSource="{Binding SettingItems}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid Margin="0,0,0,20">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="12" />
+                                                        <ColumnDefinition />
+                                                    </Grid.ColumnDefinitions>
+                                                    <Border Width="3"
+                                                            HorizontalAlignment="Left"
+                                                            Background="{DynamicResource MahApps.Brushes.Accent}"
+                                                            Visibility="{Binding IsModified,Converter={converters:BoolToVisibilityConverter}}" />
+                                                    <StackPanel Grid.Column="1">
+                                                        <Grid HorizontalAlignment="Left">
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition />
+                                                                <ColumnDefinition Width="Auto" />
+                                                            </Grid.ColumnDefinitions>
+                                                            <TextBlock VerticalAlignment="Center"
+                                                                       Text="{Binding Name}"
+                                                                       TextWrapping="Wrap" />
+                                                            <Button Grid.Column="1"
+                                                                    Margin="8,0,0,0"
+                                                                    Focusable="False"
+                                                                    Command="{Binding ResetCommand}"
+                                                                    Visibility="{Binding Command,
+                                                                                         RelativeSource={RelativeSource Self},
+                                                                                         Converter={converters:NullToVisibilityConverter FalseValue=Hidden}}">
+                                                                <iconPacks:PackIconMaterial Kind="Restore"
+                                                                                    Style="{StaticResource PackIconMaterial16Style}" />
+                                                            </Button>
+                                                        </Grid>
+                                                        <TextBlock Margin="0,4,0,0"
+                                                                   Text="{Binding Description}"
+                                                                   TextWrapping="Wrap"
+                                                                   Foreground="{DynamicResource MahApps.Brushes.SystemControlDescriptionTextForeground}"
+                                                                   Visibility="{Binding Description,Converter={converters:NullToVisibilityConverter}}" />
+                                                        <ContentControl Margin="0,8,0,0"
+                                                                        Focusable="False"
+                                                                        Content="{Binding}"
+                                                                        ContentTemplateSelector="{StaticResource EditorSelector}"
+                                                                        Template="{DynamicResource {x:Type settings:ISettingEditorItem}}" />
+                                                    </StackPanel>
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </core:SplitView.RightContent>
+        </core:SplitView>
+        <page:NoItemView Visibility="{Binding SettingGroups.Length,Converter={converters:IntToVisibilityConverter Reverse=True},FallbackValue=Collapsed}" />
+    </Grid>
+</UserControl>

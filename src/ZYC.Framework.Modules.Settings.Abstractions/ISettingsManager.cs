@@ -7,7 +7,7 @@ namespace ZYC.Framework.Modules.Settings.Abstractions;
 ///     Manages application settings, states, and secrets.
 /// </summary>
 [ExposeToMCP]
-public partial interface ISettingsManager
+public interface ISettingsManager
 {
     /// <summary>
     ///     Brings the specified configuration type into view.
@@ -23,18 +23,18 @@ public partial interface ISettingsManager
     [ExposeToMCP(RequiresUIThread = true)]
     void BringIntoView<T>();
 
-
-    /// <summary>
-    ///     Gets setting groups that are not hidden.
-    /// </summary>
-    /// <returns>The visible setting groups.</returns>
-    SettingGroup[] GetSettingGroupsWithoutHidden();
-
     /// <summary>
     ///     Saves the specified configuration.
     /// </summary>
     /// <typeparam name="T">The configuration type.</typeparam>
     void SaveConfig<T>() where T : IConfig;
+
+    /// <summary>
+    ///     Saves the specified configuration instance.
+    /// </summary>
+    /// <param name="config">The configuration instance.</param>
+    [MCPIgnore]
+    void SaveConfig(IConfig config);
 
     /// <summary>
     ///     Gets the URI of the settings page.
@@ -70,30 +70,4 @@ public partial interface ISettingsManager
     /// </summary>
     /// <returns>A task that represents the asynchronous operation.</returns>
     Task ResetSecretsAsync();
-}
-
-public partial interface ISettingsManager
-{
-    /// <summary>
-    ///     Sets the settings view instance.
-    /// </summary>
-    /// <param name="settingsView">The settings view instance.</param>
-    [MCPIgnore]
-    internal void SetSettingsView(ISettingsView? settingsView);
-
-    /// <summary>
-    ///     Creates setting groups for the specified configurations.
-    /// </summary>
-    /// <typeparam name="T">The configuration type.</typeparam>
-    /// <param name="configs">The configuration instances.</param>
-    /// <returns>The created setting groups.</returns>
-    [MCPIgnore]
-    SettingGroup[] CreateSettingGroups<T>(T[] configs) where T : IConfig;
-
-    /// <summary>
-    ///     Saves the specified configuration instance.
-    /// </summary>
-    /// <param name="config">The configuration instance.</param>
-    [MCPIgnore]
-    void SaveConfig(IConfig config);
 }

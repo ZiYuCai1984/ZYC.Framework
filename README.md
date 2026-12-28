@@ -119,7 +119,7 @@ Please refer to the detailed guide:
 👉 **[Quick Start (quick-start.md)](docs/quick-start.md)**
 
 
-👉 **[Download Demo Installer](https://github.com/ZiYuCai1984/ZYC.Framework/releases/download/v1.6.9/ZYC.Framework.Setup.1.6.9.exe)**
+👉 **[Download Demo Installer](https://github.com/ZiYuCai1984/ZYC.Framework/releases/download/v1.7.0/ZYC.Framework.Setup.1.7.0.exe)**
 
 ### Create a Project
 
@@ -127,8 +127,8 @@ Please refer to the detailed guide:
 The recommended way to start is the global dotnet tool. Install or update the CLI, then create a host project with `zyc new`:
 
 ```bash
-dotnet tool install --global ZYC.Framework.CLI --version 1.6.9
-dotnet tool update --global ZYC.Framework.CLI --version 1.6.9
+dotnet tool install --global ZYC.Framework.CLI --version 1.7.0
+dotnet tool update --global ZYC.Framework.CLI --version 1.7.0
 zyc new MyCompany.Tools --template minimal
 ```
 
@@ -136,7 +136,7 @@ zyc new MyCompany.Tools --template minimal
 For manual integration, the core package can still be added directly with NuGet:
 
 ```bash
-dotnet add package ZYC.Framework.Alpha --version 1.6.9
+dotnet add package ZYC.Framework.Alpha --version 1.7.0
 ```
 
 ---

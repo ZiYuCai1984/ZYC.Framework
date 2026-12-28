@@ -7,29 +7,40 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Data;
 using System.Windows.Input;
+using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.Logging;
-using ZYC.CoreToolkit.Extensions.Autofac.Attributes;
 using ZYC.Framework.Abstractions.Notification.Toast;
 using ZYC.Framework.Core;
+using ZYC.Framework.Modules.Settings.Abstractions;
 
 namespace ZYC.Framework.Modules.Settings.UI;
 
-[Register]
-internal partial class SettingsPreviewView
+internal partial class SettingsEditorView : ISettingsEditorView
 {
-    public SettingsPreviewView(
-        SettingsPreviewManager settingsPreviewManager,
-        SettingsPreviewTabItem settingsPreviewTabItem,
+    private const string FilterQueryKey = "q";
+
+    public SettingsEditorView(
+        ISettingsEditor settingsEditor,
+        Uri baseUri,
+        Func<Uri, Task> updateTabUriAsync,
         IToastManager toastManager,
-        ILogger<SettingsPreviewView> logger)
+        ILogger<SettingsEditorView> logger)
     {
-        SettingsPreviewManager = settingsPreviewManager.DisposeWith(CompositeDisposable);
-        SettingsPreviewTabItem = settingsPreviewTabItem;
+        SettingsEditor = settingsEditor.DisposeWith(CompositeDisposable);
+        SettingGroups = SettingsEditor.GetGroups();
+        PageUri = baseUri;
+        UpdateTabUriAsync = updateTabUriAsync;
         ToastManager = toastManager;
         Logger = logger;
         GroupNavigation = new SerialDisposable().DisposeWith(CompositeDisposable);
 
+        InitializeComponent();
+        EditorSplitView.DisposeWith(CompositeDisposable);
+
         GroupItems.ItemContainerGenerator.StatusChanged += OnGroupContainersChanged;
+        Disposable.Create(() => GroupItems.ItemContainerGenerator.StatusChanged -= OnGroupContainersChanged)
+            .DisposeWith(CompositeDisposable);
+
         this.ObservePropertyChanged()
             .Where(e => e.PropertyName == nameof(FilterText))
             .Select(_ => FilterText)
@@ -39,17 +50,25 @@ internal partial class SettingsPreviewView
             .DisposeWith(CompositeDisposable);
     }
 
-    private SettingsPreviewManager SettingsPreviewManager { get; }
+    private CompositeDisposable CompositeDisposable { get; } = new();
 
-    private SettingsPreviewTabItem SettingsPreviewTabItem { get; }
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+    object ISettingsEditorView.View => this;
+
+    private ISettingsEditor SettingsEditor { get; }
+
+    private Uri PageUri { get; }
+
+    private Func<Uri, Task> UpdateTabUriAsync { get; }
 
     private IToastManager ToastManager { get; }
 
-    private ILogger<SettingsPreviewView> Logger { get; }
+    private ILogger<SettingsEditorView> Logger { get; }
 
     private SerialDisposable GroupNavigation { get; }
 
-    public ICollectionView SettingGroupsView => SettingsPreviewManager.SettingGroupsView;
+    public SettingEditorGroup[] SettingGroups { get; private set; }
 
     public string FilterText
     {
@@ -62,20 +81,62 @@ internal partial class SettingsPreviewView
             }
 
             field = value;
-            OnPropertyChanged();
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(FilterText)));
         }
     } = string.Empty;
 
     private string AppliedFilterText { get; set; } = string.Empty;
 
-    private SettingGroupPreview? CurrentGroup { get; set; }
+    private SettingEditorGroup? CurrentGroup { get; set; }
 
     private bool IsSyncingGroupSelection { get; set; }
 
-    public Task NavigateAsync(string filterText, string groupName)
+    public Task NavigateAsync(Uri uri)
     {
+        var query = QueryHelpers.ParseQuery(uri.Query);
+        var filterText = query.GetValueOrDefault(FilterQueryKey).FirstOrDefault()?.Trim() ?? string.Empty;
+        var groupName = Uri.UnescapeDataString(uri.Fragment.TrimStart('#'));
         FilterText = filterText;
-        return ApplyFilterAsync(filterText, groupName);
+        return ApplyFilterAsync(filterText, groupName.Length == 0
+            ? null
+            : group => string.Equals(group.Name, groupName, StringComparison.OrdinalIgnoreCase));
+    }
+
+    private Task UpdateUriAsync(SettingEditorGroup? group)
+    {
+        var uri = new UriBuilder(PageUri)
+        {
+            Query = AppliedFilterText.Length == 0
+                ? string.Empty
+                : $"{FilterQueryKey}={Uri.EscapeDataString(AppliedFilterText)}",
+            Fragment = group == null ? string.Empty : Uri.EscapeDataString(group.Name)
+        }.Uri;
+
+        return UpdateTabUriAsync(uri);
+    }
+
+    async void ISettingsEditorView.BringIntoView(Type configType)
+    {
+        try
+        {
+            await Dispatcher.InvokeAsync(() =>
+            {
+                if (CompositeDisposable.IsDisposed)
+                {
+                    return Task.CompletedTask;
+                }
+
+                FilterText = string.Empty;
+                return ApplyFilterAsync(string.Empty, group => group.Type == configType);
+            }).Task.Unwrap();
+        }
+        catch (OperationCanceledException)
+        {
+        }
+        catch (Exception ex)
+        {
+            ToastManager.PromptException(ex, Logger);
+        }
     }
 
     private async void OnFilterChanged(string text)
@@ -89,7 +150,7 @@ internal partial class SettingsPreviewView
 
         try
         {
-            await ApplyFilterAsync(filterText, string.Empty);
+            await ApplyFilterAsync(filterText);
         }
         catch (OperationCanceledException)
         {
@@ -100,23 +161,21 @@ internal partial class SettingsPreviewView
         }
     }
 
-    private Task ApplyFilterAsync(string filterText, string groupName)
+    private Task ApplyFilterAsync(string filterText, Func<SettingEditorGroup, bool>? matchGroup = null)
     {
         if (filterText != AppliedFilterText)
         {
-            SettingsPreviewManager.ApplyFilter(filterText);
+            SettingGroups = SettingsEditor.GetGroups(filterText);
             AppliedFilterText = filterText;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(SettingGroups)));
         }
 
-        var groups = SettingGroupsView.Cast<SettingGroupPreview>();
-        var first = groups.FirstOrDefault();
-        var group = groupName.Length == 0
-            ? first
-            : groups.FirstOrDefault(g => string.Equals(g.Name, groupName, StringComparison.OrdinalIgnoreCase)) ?? first;
+        var first = SettingGroups.FirstOrDefault();
+        var group = matchGroup == null ? first : SettingGroups.FirstOrDefault(matchGroup) ?? first;
 
         CurrentGroup = group;
         GroupNavigation.Disposable = GroupItems.OnFirstLoaded(() => SyncGroupSelection(group, scrollToGroup: true));
-        return SettingsPreviewTabItem.UpdateUriAsync(AppliedFilterText, group);
+        return UpdateUriAsync(group);
     }
 
     private void OnGroupContainersChanged(object? sender, EventArgs e)
@@ -139,11 +198,11 @@ internal partial class SettingsPreviewView
             return;
         }
 
-        if (GroupList.SelectedItem is SettingGroupPreview group)
+        if (GroupList.SelectedItem is SettingEditorGroup group)
         {
             ScrollToGroup(group);
         }
-        else if (e.RemovedItems is [SettingGroupPreview previous] && GroupList.Items.Contains(previous))
+        else if (e.RemovedItems is [SettingEditorGroup previous] && GroupList.Items.Contains(previous))
         {
             // Restore a deselected group only while it is still visible in the filtered list.
             SyncGroupSelection(previous);
@@ -155,13 +214,13 @@ internal partial class SettingsPreviewView
         // Clicking the selected group again does not raise SelectionChanged.
         var list = (ListBox)sender;
         if (e.OriginalSource is DependencyObject source &&
-            list.ContainerFromElement(source) is ListBoxItem { IsSelected: true, Content: SettingGroupPreview group })
+            list.ContainerFromElement(source) is ListBoxItem { IsSelected: true, Content: SettingEditorGroup group })
         {
             ScrollToGroup(group);
         }
     }
 
-    private void ScrollToGroup(SettingGroupPreview group)
+    private void ScrollToGroup(SettingEditorGroup group)
     {
         if (GroupItems.ItemContainerGenerator.ContainerFromItem(group) is FrameworkElement container)
         {
@@ -184,14 +243,16 @@ internal partial class SettingsPreviewView
         }
 
         CurrentGroup = group;
+#pragma warning disable CS0252, CS0253
         if (GroupList.SelectedItem != group)
+#pragma warning restore CS0252, CS0253
         {
             SyncGroupSelection(group);
         }
 
         try
         {
-            await SettingsPreviewTabItem.UpdateUriAsync(AppliedFilterText, group);
+            await UpdateUriAsync(group);
         }
         catch (OperationCanceledException)
         {
@@ -202,7 +263,7 @@ internal partial class SettingsPreviewView
         }
     }
 
-    private void SyncGroupSelection(SettingGroupPreview? group, bool scrollToGroup = false)
+    private void SyncGroupSelection(SettingEditorGroup? group, bool scrollToGroup = false)
     {
         IsSyncingGroupSelection = true;
         try
@@ -234,7 +295,7 @@ internal partial class SettingsPreviewView
         }
     }
 
-    private SettingGroupPreview? GetCurrentGroup(double offset)
+    private SettingEditorGroup? GetCurrentGroup(double offset)
     {
         const double alignmentTolerance = 0.5;
         for (var i = GroupItems.Items.Count - 1; i >= 0; i--)
@@ -242,36 +303,16 @@ internal partial class SettingsPreviewView
             if (GroupItems.ItemContainerGenerator.ContainerFromIndex(i) is FrameworkElement container &&
                 container.TranslatePoint(new Point(), GroupItems).Y <= offset + alignmentTolerance)
             {
-                return (SettingGroupPreview)GroupItems.Items[i];
+                // ReSharper disable once AssignNullToNotNullAttribute
+                return (SettingEditorGroup)GroupItems.Items[i];
             }
         }
 
         return null;
     }
-}
 
-// Select by value type while keeping the whole setting as the editor's data context.
-internal class SettingItemTemplateSelector : SettingValueTemplateSelector
-{
-    public override DataTemplate? SelectTemplate(object? item, DependencyObject container)
+    public void Dispose()
     {
-        if (item is not SettingItemPreview setting)
-        {
-            return base.SelectTemplate(item, container);
-        }
-
-        if (setting.IsMultiline)
-        {
-            return MultilineTextTemplate;
-        }
-
-        if (setting.IsStringArray)
-        {
-            return ArrayTemplate;
-        }
-
-        return setting.Property.PropertyType == typeof(string)
-            ? StringTemplate
-            : base.SelectTemplate(setting.Value, container);
+        CompositeDisposable.Dispose();
     }
 }
