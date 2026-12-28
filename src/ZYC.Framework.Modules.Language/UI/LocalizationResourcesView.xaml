@@ -14,23 +14,21 @@
                Title="{localizations:L Localization Resources}"
                DataContext="{Binding RelativeSource={RelativeSource Self}}">
     <page:PageBase.HeaderAdditionContent>
-        <Grid Margin="16 0 0 0">
+        <Grid Margin="16 0 0 0" 
+              VerticalAlignment="Center">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition />
             </Grid.ColumnDefinitions>
             <ComboBox Width="160"
-                      Height="24"
-                      VerticalAlignment="Center"
                       ItemsSource="{Binding LanguageTypes}"
                       SelectedItem="{Binding LanguageType}" />
             <TextBox Grid.Column="1"
                      Text="{Binding FilterText, UpdateSourceTrigger=PropertyChanged}"
                      Width="256"
-                     Height="24"
                      HorizontalAlignment="Right"
-                     VerticalAlignment="Center"
-                     Style="{DynamicResource MahApps.Styles.TextBox.Search}" 
+                     VerticalContentAlignment="Center"
+                     Style="{DynamicResource MahApps.Styles.TextBox.Search}"
                      mah:TextBoxHelper.Watermark="{localizations:L Search localization}"/>
         </Grid>
     </page:PageBase.HeaderAdditionContent>

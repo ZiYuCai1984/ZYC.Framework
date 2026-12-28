@@ -1,4 +1,5 @@
 ﻿using System.Windows;
+using System.Windows.Input;
 using System.Windows.Threading;
 using ZYC.CoreToolkit;
 using ZYC.Framework.Abstractions;
@@ -65,6 +66,8 @@ internal partial class AppContext
 
     protected override async void OnExit(ExitEventArgs e)
     {
+        InputManager.Current.PostProcessInput -= OnFireworkInput;
+
         try
         {
             base.OnExit(e);

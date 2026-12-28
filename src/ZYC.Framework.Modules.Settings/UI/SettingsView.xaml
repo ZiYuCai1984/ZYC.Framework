@@ -21,7 +21,9 @@
     <page:PageBase.HeaderAdditionContent>
         <TextBox Text="{Binding FilterText, UpdateSourceTrigger=PropertyChanged}"
                  Width="256"
-                 Height="24"
+                 MinHeight="32"
+                 VerticalAlignment="Center"
+                 VerticalContentAlignment="Center"
                  HorizontalAlignment="Right"
                  mah:TextBoxHelper.Watermark="{localizations:L Search config}"
                  Style="{DynamicResource MahApps.Styles.TextBox.Search}" />

@@ -123,6 +123,26 @@
         </Setter>
     </Style>
 
+    <Style TargetType="{x:Type ComboBox}"
+           BasedOn="{StaticResource {x:Type ComboBox}}">
+        <Setter Property="MinHeight" Value="32" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+
+    <Style TargetType="{x:Type TextBox}"
+           BasedOn="{StaticResource {x:Type TextBox}}">
+        <Style.Triggers>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="AcceptsReturn" Value="False" />
+                    <Condition Property="TextWrapping" Value="NoWrap" />
+                </MultiTrigger.Conditions>
+                <Setter Property="MinHeight" Value="32" />
+                <Setter Property="VerticalContentAlignment" Value="Center" />
+            </MultiTrigger>
+        </Style.Triggers>
+    </Style>
+
     <!-- Emoji.Wpf.TextBox assigns its emoji template locally; style its internal editor instead. -->
     <Style TargetType="{x:Type wpf:TextBox}"
            BasedOn="{StaticResource {x:Type TextBox}}">

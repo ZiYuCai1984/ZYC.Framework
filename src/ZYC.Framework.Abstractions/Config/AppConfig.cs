@@ -58,6 +58,11 @@ public class AppConfig : IConfig
     public bool ShowInTaskbar { get; set; } = true;
 
     /// <summary>
+    ///     Gets or sets whether left clicks display fireworks in WPF windows.
+    /// </summary>
+    public bool EnableClickFireworks { get; set; } = true;
+
+    /// <summary>
     ///     Gets or sets the window corner preference used by the application.
     /// </summary>
     public CornerPreference CornerPreference { get; set; } = CornerPreference.DoNotRound;
