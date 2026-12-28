@@ -16,13 +16,12 @@
                     VerticalAlignment="Center"
                     Orientation="Horizontal">
             <ComboBox Width="200"
-                      Height="24"
                       DisplayMemberPath="Title"
                       ItemsSource="{Binding ThreadOptions}"
                       SelectedItem="{Binding SelectedThreadOption,Mode=TwoWay}" />
             <TextBox Width="200"
-                     Height="24"
                      Margin="16 0 0 0"
+                     VerticalContentAlignment="Center"
                      mah:TextBoxHelper.Watermark="Method"
                      Style="{DynamicResource MahApps.Styles.TextBox.Search}"
                      Text="{Binding MethodFilter,UpdateSourceTrigger=PropertyChanged}" />

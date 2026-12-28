@@ -67,6 +67,8 @@ internal partial class TabManager : ITabManager
     // the callback. Subsequent opens/reloads are also blocked.
     private SemaphoreSlim NavigationSemaphore { get; } = new(1, 1);
 
+    private readonly AsyncLocal<ReusedTabNavigation?> _reusedTabNavigation = new();
+
     private ITabItemFactory[] TabItemFactories => TabItemFactoryManager.GetTabItemFactories();
 
     /// <summary>
@@ -302,7 +304,9 @@ internal partial class TabManager : ITabManager
             workspaceId,
             uri,
             insertIndex,
-            factory);
+            factory,
+            restoring: true,
+            callerPublishesCompletion: target => wasFocused || ReferenceEquals(target, focusedInstance));
 
         if (existingInstances.Contains(newInstance))
         {
@@ -374,8 +378,17 @@ internal partial class TabManager : ITabManager
             navigationState.Focus = instance.Uri;
         }
 
-        AppendToHistory(workspaceId, instance.Uri);
-        InvokeNavigateCompletedEvent(workspaceId, instance);
+        if (!IsViewStateUri(instance, instance.Uri))
+        {
+            AppendToHistory(workspaceId, instance.Uri);
+        }
+
+        // The outer navigation publishes completion after it has resolved the target and focus.
+        if (!ReferenceEquals(_reusedTabNavigation.Value?.Target, instance))
+        {
+            InvokeNavigateCompletedEvent(workspaceId, instance);
+        }
+
         return Task.CompletedTask;
     }
 
@@ -480,7 +493,7 @@ internal partial class TabManager : ITabManager
                 // ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract
                 if (item != null)
                 {
-                    var instance = await InternalNavigateAsync(workspaceId, item);
+                    var instance = await InternalNavigateAsync(workspaceId, item, restoring: true);
                     var ownerWorkspaceId = GetWorkspaceIdFromTabItemInstance(instance);
                     InvokeNavigateCompletedEvent(ownerWorkspaceId, instance);
                     if (item == focusUri && ownerWorkspaceId == workspaceId)
@@ -579,12 +592,12 @@ internal partial class TabManager : ITabManager
     }
 
 
-    private async Task<ITabItemInstance> InternalNavigateAsync(Guid workspaceId, Uri uri)
+    private async Task<ITabItemInstance> InternalNavigateAsync(Guid workspaceId, Uri uri, bool restoring = false)
     {
         await NavigationSemaphore.WaitAsync();
         try
         {
-            return await CreateOrReuseTabItemAsync(workspaceId, uri);
+            return await CreateOrReuseTabItemAsync(workspaceId, uri, restoring: restoring);
         }
         finally
         {
@@ -596,10 +609,10 @@ internal partial class TabManager : ITabManager
         Guid workspaceId,
         Uri uri,
         int? insertIndex = null,
-        ITabItemFactory? factory = null)
+        ITabItemFactory? factory = null,
+        bool restoring = false,
+        Predicate<ITabItemInstance>? callerPublishesCompletion = null)
     {
-        AppendToHistory(workspaceId, uri);
-
         ITabItemInstance? instance = null;
 
         try
@@ -618,7 +631,8 @@ internal partial class TabManager : ITabManager
                 if (existing != null)
                 {
                     instance = existing;
-                    await TryNavigateReusedTabItemAsync(existing, uri);
+                    var deferCompletion = callerPublishesCompletion?.Invoke(existing) ?? true;
+                    await TryNavigateReusedTabItemAsync(existing, uri, deferCompletion);
                 }
                 else
                 {
@@ -680,20 +694,45 @@ internal partial class TabManager : ITabManager
             Debug.Assert(instance != null);
         }
 
+        // Only the resolved tab knows whether the requested URI represents view state.
+        if (instance is not INavigableTabItemInstance { TracksViewStateInUri: true } &&
+            !(restoring && IsPositionFragment(instance, uri)))
+        {
+            AppendToHistory(workspaceId, uri);
+        }
+
         return instance;
     }
 
-    /// <summary>
-    ///     Passes a URI that reuses a single-instance tab to that tab, so that it can apply the parts the tab's
-    ///     own URI does not have, such as a query that selects an item.
-    /// </summary>
-    private async Task TryNavigateReusedTabItemAsync(ITabItemInstance instance, Uri uri)
+    private static bool IsViewStateUri(ITabItemInstance instance, Uri uri)
     {
-        if (instance is not INavigableTabItemInstance navigable || UriTools.Equals(instance.Uri, uri))
+        return instance is INavigableTabItemInstance { TracksViewStateInUri: true } || IsPositionFragment(instance, uri);
+    }
+
+    private static bool IsPositionFragment(ITabItemInstance instance, Uri uri)
+    {
+        return instance is INavigableTabItemInstance { TracksPositionInFragment: true } &&
+               uri.IsAbsoluteUri && uri.Fragment.Length > 1;
+    }
+
+    /// <summary>
+    ///     Lets a reused tab handle a new URI or jump back to the same position within a page.
+    /// </summary>
+    private async Task TryNavigateReusedTabItemAsync(ITabItemInstance instance, Uri uri, bool deferCompletion)
+    {
+        if (instance is not INavigableTabItemInstance navigable)
         {
             return;
         }
 
+        if (!IsViewStateUri(instance, uri) && UriTools.Equals(instance.Uri, uri))
+        {
+            return;
+        }
+
+        var previous = _reusedTabNavigation.Value;
+        var navigation = new ReusedTabNavigation { Target = deferCompletion ? instance : null };
+        _reusedTabNavigation.Value = navigation;
         try
         {
             await navigable.TryNavigateAsync(uri);
@@ -703,6 +742,17 @@ internal partial class TabManager : ITabManager
             // The tab stays as it was; a failed navigation must not replace a reused tab with an error tab.
             Logger.Error(e);
         }
+        finally
+        {
+            // Delayed callbacks can retain the captured execution context after TryNavigateAsync returns.
+            navigation.Target = null;
+            _reusedTabNavigation.Value = previous;
+        }
+    }
+
+    private class ReusedTabNavigation
+    {
+        public ITabItemInstance? Target { get; set; }
     }
 
     private void AttachTabItemInstance(Guid workspaceId, ITabItemInstance instance, int? insertIndex = null)

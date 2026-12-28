@@ -99,12 +99,12 @@ internal class StarQuickBarProvider : IStarQuickBarItemsProvider
 
     public bool CheckIsStarred(Uri uri)
     {
-        return QuickMenuTitleItems.Any(item => item.Uri == uri);
+        return QuickMenuTitleItems.Any(item => UriTools.Equals(item.Uri, uri));
     }
 
     public void DetachMenuItem(Uri uri)
     {
-        DetachItems(item => item.Uri == uri);
+        DetachItems(item => UriTools.Equals(item.Uri, uri));
     }
 
     private void DetachItems(Predicate<StarQuickBarItem> match)

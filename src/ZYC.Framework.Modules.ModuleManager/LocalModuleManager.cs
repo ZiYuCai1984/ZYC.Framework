@@ -79,6 +79,7 @@ internal class LocalModuleManager : ILocalModuleManager
         var modules = ModuleConfig.DisabledAssemblyNames.ToList();
         modules.Add(moduleInfo.ModuleAssemblyName);
 
+        // TODO-zyc: Notify settings observers so the preview cannot edit stale array indices.
         ModuleConfig.DisabledAssemblyNames = modules.ToArray();
         EventAggregator.Publish(new DisableModuleEvent(moduleInfo));
 
@@ -90,6 +91,7 @@ internal class LocalModuleManager : ILocalModuleManager
         var modules = ModuleConfig.DisabledAssemblyNames.ToList();
         modules.Remove(moduleInfo.ModuleAssemblyName);
 
+        // TODO-zyc: Notify settings observers so the preview cannot edit stale array indices.
         ModuleConfig.DisabledAssemblyNames = modules.ToArray();
         EventAggregator.Publish(new EnableModuleEvent(moduleInfo));
 

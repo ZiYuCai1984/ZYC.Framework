@@ -175,13 +175,29 @@
                                 <ToggleButton HorizontalAlignment="Left"
                                               Padding="0"
                                               Background="Transparent"
+                                              BorderBrush="Transparent"
+                                              BorderThickness="0"
+                                              mah:ControlsHelper.FocusBorderBrush="Transparent"
+                                              mah:ControlsHelper.MouseOverBorderBrush="Transparent"
                                               Click="OnActivityClick"
                                               IsChecked="{Binding IsExpanded, Mode=TwoWay}">
+                                    <ToggleButton.Style>
+                                        <Style TargetType="ToggleButton" 
+                                               BasedOn="{StaticResource {x:Type ToggleButton}}">
+                                            <Style.Triggers>
+                                                <Trigger Property="IsChecked" Value="True">
+                                                    <Setter Property="BorderBrush" Value="Transparent" />
+                                                </Trigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </ToggleButton.Style>
                                     <StackPanel Orientation="Horizontal"
                                                 Opacity="0.72">
                                         <TextBlock VerticalAlignment="Center"
                                                    Text="{Binding DurationMs, Converter={threadConverters:CodexActivityDurationConverter}}" />
-                                        <Grid Width="16" Height="16" Margin="4,0,0,0"
+                                        <Grid Width="16" 
+                                              Height="16" 
+                                              Margin="4,0,0,0"
                                               VerticalAlignment="Center">
                                             <mah:PathIcon x:Name="Chevron"
                                                           Style="{StaticResource ZYC.Styles.Chevron.Right}" />

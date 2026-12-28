@@ -1,20 +1,29 @@
-﻿using Autofac;
-using ZYC.CoreToolkit.Extensions.Autofac.Attributes;
+﻿using ZYC.CoreToolkit.Extensions.Autofac.Attributes;
 using ZYC.Framework.Abstractions.Tab;
 using ZYC.Framework.Core;
-using ZYC.Framework.Modules.Settings.Abstractions;
 
 namespace ZYC.Framework.Modules.Settings;
 
 [RegisterSingleInstance]
-[TabItemRoute(Host = SettingsModuleConstants.Host)]
 internal class SettingsTabItemFactory : TabItemFactoryBase
 {
+    public override Task<bool> CheckUriMatchedAsync(Uri uri)
+    {
+        return Task.FromResult(SettingsTabItem.CanNavigate(uri));
+    }
+
     public override async Task<ITabItemInstance> CreateTabItemInstanceAsync(TabItemCreationContext context)
     {
-        await Task.CompletedTask;
-
-        return context.Resolve<SettingsTabItem>(
-            new TypedParameter(typeof(TabReference), new TabReference(context.Uri)));
+        var tabItem = context.Resolve<SettingsTabItem>();
+        try
+        {
+            await tabItem.TryNavigateAsync(context.Uri);
+            return tabItem;
+        }
+        catch
+        {
+            tabItem.Dispose();
+            throw;
+        }
     }
 }

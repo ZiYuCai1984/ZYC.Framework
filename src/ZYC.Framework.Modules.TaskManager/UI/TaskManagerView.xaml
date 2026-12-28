@@ -27,7 +27,6 @@
             <ComboBox Width="128"
                       ItemsSource="{markupEx:EnumBindingSource {x:Type local:FilterType}}"
                       Margin="16 0 0 0"
-                      Height="24"
                       SelectedItem="{Binding FilterType,Mode=TwoWay}">
                 <ComboBox.ItemTemplate>
                     <DataTemplate>
@@ -40,8 +39,8 @@
             <TextBox Text="{Binding FilterText,UpdateSourceTrigger=PropertyChanged}"
                      mah:TextBoxHelper.Watermark="{localizations:L Search task}"
                      Width="256"
-                     Height="24"
                      Margin="16 0 0 0"
+                     VerticalContentAlignment="Center"
                      Style="{DynamicResource MahApps.Styles.TextBox.Search}" />
 
         </StackPanel>

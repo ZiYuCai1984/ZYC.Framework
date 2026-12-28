@@ -4,6 +4,7 @@ using System.IO;
 using System.Reactive.Linq;
 using System.Reflection;
 using System.Windows;
+using System.Windows.Input;
 using System.Windows.Threading;
 using ZYC.CoreToolkit;
 using ZYC.CoreToolkit.Abstractions.Settings;
@@ -12,8 +13,10 @@ using ZYC.CoreToolkit.Extensions.Autofac.Attributes;
 using ZYC.CoreToolkit.Extensions.Settings;
 using ZYC.Framework.Abstractions;
 using ZYC.Framework.Abstractions.Config;
+using ZYC.Framework.Abstractions.Notification.Toast;
 using ZYC.Framework.Abstractions.State;
 using ZYC.Framework.Core;
+using ZYC.Framework.Overlay;
 
 namespace ZYC.Framework;
 
@@ -240,7 +243,52 @@ internal partial class AppContext : IAppContext
     protected override void OnStartup(StartupEventArgs e)
     {
         AppDomain.CurrentDomain.AssemblyResolve += OnAssemblyResolve;
+        InputManager.Current.PostProcessInput += OnFireworkInput;
         base.OnStartup(e);
+    }
+
+    private void OnFireworkInput(object sender, ProcessInputEventArgs e)
+    {
+        if (e.StagingItem.Input is not MouseButtonEventArgs { ChangedButton: MouseButton.Left } mouse
+            || mouse.RoutedEvent != Mouse.PreviewMouseDownEvent
+            || !AppConfig.EnableClickFireworks)
+        {
+            return;
+        }
+
+        try
+        {
+            var target = FireworkAdorner.FindTarget(mouse.OriginalSource as DependencyObject);
+            if (target == null)
+            {
+                return;
+            }
+
+            var position = mouse.GetPosition(target);
+            Dispatcher.BeginInvoke(DispatcherPriority.Background,
+                new Action(() => ShowFirework(target, position)));
+        }
+        catch (Exception ex)
+        {
+            LifetimeScope.Resolve<IToastManager>().PromptException(ex, Logger);
+        }
+    }
+
+    private void ShowFirework(UIElement target, Point position)
+    {
+        if (!AppConfig.EnableClickFireworks || Dispatcher.HasShutdownStarted || !target.IsVisible)
+        {
+            return;
+        }
+
+        try
+        {
+            FireworkAdorner.Show(target, position);
+        }
+        catch (Exception ex)
+        {
+            LifetimeScope.Resolve<IToastManager>().PromptException(ex, Logger);
+        }
     }
 
     private Assembly? OnAssemblyResolve(object? sender, ResolveEventArgs args)

@@ -105,7 +105,9 @@ public partial interface ITabManager
     Task NavigateAsync(ITabItemInstance instance, Uri uri);
 
     /// <summary>
-    ///     Synchronizes history and persisted state after the instance's tab reference URI changes.
+    ///     Synchronizes the displayed URI and persisted state after the instance's tab reference URI changes.
+    ///     Skips history for <see cref="INavigableTabItemInstance.TracksViewStateInUri" /> tabs and for
+    ///     position fragments indicated by <see cref="INavigableTabItemInstance.TracksPositionInFragment" />.
     ///     Does not request navigation, create a tab, or change focus. Closed instances are ignored.
     /// </summary>
     /// <param name="instance">The tab instance whose reference already contains the new URI.</param>

@@ -12,78 +12,47 @@ public partial class SettingsManager
     public async Task ResetStatesAsync()
     {
         await Task.CompletedTask;
-
-        var states = LifetimeScope.Resolve<IState[]>();
-        foreach (var state in states)
-        {
-            if (state.GetType().ExistAttribute<SkipResetAttribute>())
-            {
-                continue;
-            }
-
-            ResetObject(state);
-        }
+        ResetObjects(LifetimeScope.Resolve<IState[]>());
     }
 
     public async Task ResetConfigsAsync()
     {
         await Task.CompletedTask;
-
-        var config = Configs.ToArray();
-
-        foreach (var c in config)
-        {
-            if (c.GetType().ExistAttribute<SkipResetAttribute>())
-            {
-                continue;
-            }
-
-            ResetObject(c);
-        }
+        ResetObjects(Configs);
     }
 
     public async Task ResetSecretsAsync()
     {
         await Task.CompletedTask;
-
-        var secretsManager = LifetimeScope.Resolve<ISecretsManager>();
-        var secrets = secretsManager.GetSecretsConfigs();
-        foreach (var s in secrets)
-        {
-            if (s.GetType().ExistAttribute<SkipResetAttribute>())
-            {
-                continue;
-            }
-
-            ResetObject(s);
-        }
+        ResetObjects(LifetimeScope.Resolve<ISecretsManager>().GetSecretsConfigs());
     }
 
-    /// <summary>
-    ///     Reset property value to new object instance's property value.
-    /// </summary>
-    private static void ResetObject(object obj)
+    private static void ResetObjects(object[] targets)
     {
-        var type = obj.GetType();
-        var defaultInstance = Activator.CreateInstance(type);
-
-        if (defaultInstance == null)
+        foreach (var target in targets)
         {
-            return;
-        }
-
-        var props = type.GetProperties(BindingFlags.Public | BindingFlags.Instance)
-            .Where(p => p.CanRead && p.CanWrite);
-
-        foreach (var prop in props)
-        {
-            if (prop.ExistAttribute<SkipResetAttribute>())
+            var type = target.GetType();
+            if (type.ExistAttribute<SkipResetAttribute>())
             {
                 continue;
             }
 
-            var defaultValue = prop.GetValue(defaultInstance);
-            prop.SetValue(obj, defaultValue);
+            var defaults = Activator.CreateInstance(type);
+            if (defaults == null)
+            {
+                continue;
+            }
+
+            foreach (var property in type.GetProperties(BindingFlags.Public | BindingFlags.Instance))
+            {
+                if (!property.CanRead || !property.CanWrite || property.GetIndexParameters().Length != 0 ||
+                    property.ExistAttribute<SkipResetAttribute>())
+                {
+                    continue;
+                }
+
+                property.SetValue(target, property.GetValue(defaults));
+            }
         }
     }
 }
